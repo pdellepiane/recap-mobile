@@ -3,6 +3,7 @@
  */
 import type { EventDetailData, HomeEventGuestItem, HomeEventItem } from '@/src/core/api/types';
 import type { Event } from '@/src/domain/entities';
+import { normalizeEventApiDateTime } from './eventDateTime';
 
 const SHARE_EVENT_BASE = 'https://recap.sinenvolturas.com/event';
 
@@ -47,9 +48,6 @@ export function mapHomeEventApiItemToDomain(remote: HomeEventItem): Event {
   const venue = remote.location?.trim() ?? '';
   const city = remote.city?.trim() ?? '';
   const location = locationFromParts(remote.location, remote.city);
-  const descriptionParts = [remote.type, remote.stage].filter((p): p is string =>
-    Boolean(p && String(p).trim().length > 0),
-  );
   const guests = Array.isArray(remote.guests) ? remote.guests : [];
   const cover = typeof remote.cover === 'string' ? remote.cover.trim() : '';
   const hosts = (Array.isArray(remote.hosts) ? remote.hosts : [])
@@ -74,11 +72,10 @@ export function mapHomeEventApiItemToDomain(remote: HomeEventItem): Event {
   return {
     id,
     title: remote.name,
-    date: remote.datetime ?? '',
+    date: normalizeEventApiDateTime(remote.datetime),
     location,
     ...(city.length > 0 ? { city } : {}),
     ...(venue.length > 0 ? { venue } : {}),
-    description: descriptionParts.join(' · '),
     shareUrl: shareUrlFromIdentity(id, remote.slug),
     ...(cover.length > 0 ? { coverImageUrl: cover } : {}),
     ...(hasHostUserIds ? { organizerUserIdsResolved: true } : {}),
@@ -92,9 +89,6 @@ export function mapEventDetailDataToDomain(data: EventDetailData): Event {
   const venue = data.location?.trim() ?? '';
   const city = data.city?.trim() ?? '';
   const location = locationFromParts(data.location, data.city);
-  const descriptionParts = [data.type, data.type_detail, data.stage].filter((p): p is string =>
-    Boolean(p && String(p).trim().length > 0),
-  );
   const { going: goingGuests, notGoing: notGoingGuests } = safeGuestPayload(data);
 
   const cover = data.cover?.trim();
@@ -130,11 +124,10 @@ export function mapEventDetailDataToDomain(data: EventDetailData): Event {
   return {
     id,
     title: data.name,
-    date: data.datetime ?? '',
+    date: normalizeEventApiDateTime(data.datetime),
     location,
     ...(city.length > 0 ? { city } : {}),
     ...(venue.length > 0 ? { venue } : {}),
-    description: descriptionParts.join(' · '),
     shareUrl: shareUrlFromIdentity(id, data.slug),
     ...(data.user_id != null ? { ownerUserId: String(data.user_id) } : {}),
     organizerUserIdsResolved: hasHostUserIds || data.user_id != null,

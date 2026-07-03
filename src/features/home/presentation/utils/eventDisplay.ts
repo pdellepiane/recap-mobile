@@ -1,9 +1,11 @@
 import { EventType } from '@/src/core/api';
+import { parseEventApiDateMs } from '@/src/features/events/data/eventDateTime';
 import {
   isBeforeEventStartInstant,
   isDuringEventStartPlus24hWindow,
   isSameEventCalendarDayBeforeStartInstant,
 } from '@/src/features/home/presentation/components/utils/eventCalendar';
+import type { TFunction } from 'i18next';
 
 const MONTHS_ES = [
   'ENE',
@@ -20,7 +22,7 @@ const MONTHS_ES = [
   'DIC',
 ] as const;
 
-const DATE_BADGE_FALLBACK = { day: 'TBD', month: '' } as const;
+const DATE_BADGE_FALLBACK = { day: '-', month: 'TBD' } as const;
 
 /** Parses ISO datetimes or `YYYY-MM-DD` into day + short Spanish month for the date badge. */
 export function eventDateBadgeParts(isoDate: string | null | undefined): {
@@ -31,8 +33,8 @@ export function eventDateBadgeParts(isoDate: string | null | undefined): {
   if (!raw) {
     return DATE_BADGE_FALLBACK;
   }
-  const ms = Date.parse(raw);
-  if (!Number.isNaN(ms)) {
+  const ms = parseEventApiDateMs(raw);
+  if (ms !== null) {
     const dt = new Date(ms);
     const month = MONTHS_ES[dt.getMonth()] ?? '---';
     return { day: String(dt.getDate()), month };
@@ -46,14 +48,14 @@ export function eventDateBadgeParts(isoDate: string | null | undefined): {
 }
 
 /** Home carousel guest line: “+N invitados” for plural (pixel layout). */
-export function formatCarouselGuestCountLabel(guestCount: number): string {
+export function formatCarouselGuestCountLabel(guestCount: number, t: TFunction): string {
   if (guestCount <= 0) {
-    return 'Sin invitados';
+    return t('home.carouselGuestsNone');
   }
   if (guestCount === 1) {
     return '1 invitado';
   }
-  return `+${String(guestCount)} invitados`;
+  return t('home.carouselGuestsMany', { count: guestCount });
 }
 
 /**

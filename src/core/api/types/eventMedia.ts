@@ -78,3 +78,11 @@ export type EventMediaLikeResponse = {
   errors: unknown;
   error: string | null;
 };
+
+/** POST /api/events/:id/media/search — matched media rows (similarity order). */
+export type EventMediaSearchResponse = {
+  data: EventMediaApiItem[];
+  status: boolean;
+  errors: unknown;
+  error: string | null;
+};

@@ -45,6 +45,11 @@ export const useCoordinator = () => {
         trackNav('navigate', routePaths.profile);
         router.navigate(routePaths.profile as Href);
       },
+      /** Pops back to Home and selects the profile tab (e.g. leaving event detail without push). */
+      goToProfileTab: () => {
+        trackNav('dismissTo', routePaths.profile);
+        router.dismissTo(routePaths.profile as Href);
+      },
       goToProfileEdit: () => {
         trackNav('push', routePaths.profileEdit);
         router.push(routePaths.profileEdit as Href);

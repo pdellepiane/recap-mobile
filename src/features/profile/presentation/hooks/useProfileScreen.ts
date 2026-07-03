@@ -18,7 +18,14 @@ export function useProfileScreen() {
   const { profile, isLoading } = useProfile();
   const { logout, refreshUser } = useAuth();
   const { goToProfileEdit } = useCoordinator();
-  const { isUploadingAvatar, handleChangeAvatar } = useProfileAvatarUpload();
+  const {
+    isAvatarPickerSheetOpen,
+    isUploadingAvatar,
+    openAvatarPickerSheet,
+    closeAvatarPickerSheet,
+    pickAvatarFromCamera,
+    pickAvatarFromGallery,
+  } = useProfileAvatarUpload();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -70,8 +77,8 @@ export function useProfileScreen() {
     }
   }, []);
 
-  const handleLegal = useCallback(async () => {
-    await Linking.openURL('https://sinenvolturas.com/legal/terms-and-conditions');
+  const handleOpenExternalLink = useCallback(async (url: string) => {
+    await Linking.openURL(url);
   }, []);
 
   const handleRefresh = useCallback(async () => {
@@ -91,12 +98,16 @@ export function useProfileScreen() {
     initials,
     avatarUrl,
     isUploadingAvatar,
-    handleChangeAvatar,
+    openAvatarPickerSheet,
+    isAvatarPickerSheetOpen,
+    closeAvatarPickerSheet,
+    pickAvatarFromCamera,
+    pickAvatarFromGallery,
     version,
     handleLogout,
     handleAccountPress,
     handleRate,
-    handleLegal,
+    handleOpenExternalLink,
     handleRefresh,
   };
 }

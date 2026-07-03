@@ -36,6 +36,7 @@ type Props = {
   albumPhotos: AlbumPhoto[];
   arePhotosLoaded: boolean;
   isLoadingMoreAlbum: boolean;
+  eventId: string;
   isOrganizer: boolean;
   onAlbumPhotoLike?: (photoId: string) => void;
   onAlbumPhotoPress?: (photoId: string) => void;
@@ -64,6 +65,7 @@ export const EventDetailTabsPanel = memo(function EventDetailTabsPanel({
   albumPhotos,
   arePhotosLoaded,
   isLoadingMoreAlbum,
+  eventId,
   isOrganizer,
   onAlbumPhotoLike,
   onAlbumPhotoPress,
@@ -109,6 +111,7 @@ export const EventDetailTabsPanel = memo(function EventDetailTabsPanel({
         />
       ) : activeTab === EventDetailTab.Album ? (
         <EventDetailAlbumTab
+          eventId={eventId}
           photos={albumPhotos}
           arePhotosLoaded={arePhotosLoaded}
           isLoadingMore={isLoadingMoreAlbum}

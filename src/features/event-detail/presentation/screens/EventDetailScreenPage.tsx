@@ -1,3 +1,4 @@
+import { EventDetailAlbumFaceSearchProvider } from '../components/detail/EventDetailAlbumFaceSearchContext';
 import { EventDetailLiveReactionProvider } from '../components/detail/EventDetailLiveReactionContext';
 import { EventDetailScreenScrollContent } from '../components/detail/EventDetailScreenScrollContent';
 import { EventDetailTab, useEventDetailScreen } from '../hooks/useEventDetailScreen';
@@ -45,6 +46,7 @@ export const EventDetailScreenPage = ({
     event,
     isLoading,
     isOrganizerRoleLoading,
+    isOrganizerRoleKnown,
     isDetailRefreshing,
     activeTab,
     completedByChallengeId,
@@ -109,51 +111,54 @@ export const EventDetailScreenPage = ({
         isOrganizer={isOrganizer}
         onLiveReaction={onLiveReaction}
       >
-        <EventDetailScreenScrollContent
-          event={event}
-          insetsTop={HERO_TOP_PADDING}
-          scrollBottomPadding={SCROLL_BOTTOM_PADDING}
-          isDetailRefreshing={isDetailRefreshing}
-          activeTab={activeTab}
-          completedByChallengeId={completedByChallengeId}
-          countdownEndsAt={countdownEndsAt}
-          challenges={challenges}
-          isChallengesLoaded={isChallengesLoaded}
-          rankingRows={rankingRows}
-          isRankingLoaded={isRankingLoaded}
-          albumPhotos={albumPhotos}
-          arePhotosLoaded={arePhotosLoaded}
-          albumHasMore={albumHasMore}
-          isLoadingMoreAlbum={isLoadingMoreAlbum}
-          detailVisibleTabs={detailVisibleTabs}
-          isOrganizer={isOrganizer}
-          showChallengesPendingDot={showChallengesPendingDot}
-          hostsLine={hostsLine}
-          goingGuests={goingGuests}
-          guestsAttendingCount={guestsAttendingCount}
-          guestsPendingCount={guestsPendingCount}
-          participantNamesLine={participantNamesLine}
-          organizerGuestList={organizerGuestList}
-          isShareSheetOpen={isShareSheetOpen}
-          isCreateChallengeSheetOpen={isCreateChallengeSheetOpen}
-          onDetailRefresh={onDetailRefresh}
-          onBackPress={onBackPress}
-          onTabPress={setActiveTab}
-          onChallengePress={onChallengePress}
-          onProfileAvatarPress={onProfileAvatarPress}
-          onParticipantsModalOpen={onParticipantsModalOpen}
-          onSharePress={onSharePress}
-          onShareSheetClose={onShareSheetClose}
-          onShareConfirmPress={onShareConfirmPress}
-          onCreateChallengeSheetOpen={onCreateChallengeSheetOpen}
-          onCreateChallengeSheetClose={onCreateChallengeSheetClose}
-          onCreateQuizChallengeSelect={onCreateQuizChallengeSelect}
-          onCreatePhotoChallengeSelect={onCreatePhotoChallengeSelect}
-          onAlbumPhotoLike={onAlbumPhotoLike}
-          onAlbumPhotoPress={onAlbumPhotoPress}
-          onAlbumLoadMore={onAlbumLoadMore}
-          createChallengeLabel={createChallengeLabel}
-        />
+        <EventDetailAlbumFaceSearchProvider>
+          <EventDetailScreenScrollContent
+            event={event}
+            insetsTop={HERO_TOP_PADDING}
+            scrollBottomPadding={SCROLL_BOTTOM_PADDING}
+            isDetailRefreshing={isDetailRefreshing}
+            activeTab={activeTab}
+            completedByChallengeId={completedByChallengeId}
+            countdownEndsAt={countdownEndsAt}
+            challenges={challenges}
+            isChallengesLoaded={isChallengesLoaded}
+            rankingRows={rankingRows}
+            isRankingLoaded={isRankingLoaded}
+            albumPhotos={albumPhotos}
+            arePhotosLoaded={arePhotosLoaded}
+            albumHasMore={albumHasMore}
+            isLoadingMoreAlbum={isLoadingMoreAlbum}
+            detailVisibleTabs={detailVisibleTabs}
+            isOrganizerRoleKnown={isOrganizerRoleKnown}
+            isOrganizer={isOrganizer}
+            showChallengesPendingDot={showChallengesPendingDot}
+            hostsLine={hostsLine}
+            goingGuests={goingGuests}
+            guestsAttendingCount={guestsAttendingCount}
+            guestsPendingCount={guestsPendingCount}
+            participantNamesLine={participantNamesLine}
+            organizerGuestList={organizerGuestList}
+            isShareSheetOpen={isShareSheetOpen}
+            isCreateChallengeSheetOpen={isCreateChallengeSheetOpen}
+            onDetailRefresh={onDetailRefresh}
+            onBackPress={onBackPress}
+            onTabPress={setActiveTab}
+            onChallengePress={onChallengePress}
+            onProfileAvatarPress={onProfileAvatarPress}
+            onParticipantsModalOpen={onParticipantsModalOpen}
+            onSharePress={onSharePress}
+            onShareSheetClose={onShareSheetClose}
+            onShareConfirmPress={onShareConfirmPress}
+            onCreateChallengeSheetOpen={onCreateChallengeSheetOpen}
+            onCreateChallengeSheetClose={onCreateChallengeSheetClose}
+            onCreateQuizChallengeSelect={onCreateQuizChallengeSelect}
+            onCreatePhotoChallengeSelect={onCreatePhotoChallengeSelect}
+            onAlbumPhotoLike={onAlbumPhotoLike}
+            onAlbumPhotoPress={onAlbumPhotoPress}
+            onAlbumLoadMore={onAlbumLoadMore}
+            createChallengeLabel={createChallengeLabel}
+          />
+        </EventDetailAlbumFaceSearchProvider>
         {isCameraFabVisible && (
           <FloatingCameraFab
             onPress={onFabCameraPress}

@@ -35,6 +35,7 @@ import type {
   EventMediaLikeResponse,
   EventMediaListResponse,
   EventMediaPostResponse,
+  EventMediaSearchResponse,
   EventMediaUploadParams,
   EventRankingListResponse,
   EventReactionKind,
@@ -50,6 +51,7 @@ import type { FetchOpts } from '@/src/core/http/FetchOpts';
 import type { HttpClient } from '@/src/core/http/HttpClient';
 import { isAbortError } from '@/src/core/http/isAbortError';
 import type { Event as DomainEvent } from '@/src/domain/entities';
+import { buildEventMediaSelfieFormData } from '@/src/features/event-detail/data/eventMediaSelfieUpload';
 import type { AlbumPhoto } from '@/src/features/event-detail/data/eventAlbum';
 import {
   cacheEventChallengesFromRemote,
@@ -235,6 +237,31 @@ export class EventRepository {
         throw e;
       }
       return null;
+    }
+  }
+
+  /** POST /api/events/:id/media/search — find event media by selfie (AWS Rekognition). */
+  async searchEventMediaBySelfie(
+    eventId: string,
+    selfieUri: string,
+    opts?: FetchOpts,
+  ): Promise<AlbumPhoto[]> {
+    try {
+      const formData = buildEventMediaSelfieFormData(selfieUri);
+      const res = await this.api.postFormData<EventMediaSearchResponse>(
+        eventPaths.mediaSearch(eventId),
+        formData,
+        bearer(opts),
+      );
+      if (!res.status || !Array.isArray(res.data)) {
+        return [];
+      }
+      return mapEventMediaApiToAlbumPhotos(res.data);
+    } catch (e) {
+      if (isAbortError(e)) {
+        throw e;
+      }
+      return [];
     }
   }
 

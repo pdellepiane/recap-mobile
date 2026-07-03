@@ -1,15 +1,14 @@
-import { useEventDetailAlbumScrollLoadMore } from '../../hooks/useEventDetailAlbumScrollLoadMore';
 import { EventDetailTab } from '../../hooks/useEventDetailScreen';
+import { useEventDetailScrollBody } from '../../hooks/useEventDetailScrollBody';
 import { EventDetailHero } from './EventDetailHero';
-import { useEventDetailLiveReactionPress } from './EventDetailLiveReactionContext';
 import { EventDetailOrganizerShareButton } from './EventDetailOrganizerShareButton';
 import { EventDetailTabsPanel } from './EventDetailTabsPanel';
 import { AlbumPhoto } from '@/src/features/event-detail/data/eventAlbum';
 import { EventChallenge } from '@/src/features/event-detail/data/eventChallenges';
-import type { EventGuestListRow } from '@/src/features/event-detail/data/eventDetailDerived';
+import { type EventGuestListRow } from '@/src/features/event-detail/data/eventDetailDerived';
 import { RankingRow } from '@/src/features/event-detail/data/eventRanking';
 import { AppRefreshControl } from '@/src/ui';
-import { memo, useMemo } from 'react';
+import { memo } from 'react';
 import type { ImageSourcePropType } from 'react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -48,12 +47,12 @@ export type Props = {
   arePhotosLoaded: boolean;
   albumHasMore?: boolean;
   isLoadingMoreAlbum?: boolean;
-  /** When set, only these tabs are shown (e.g. Detalle + Álbum for hosted events on a future calendar day). */
+  /** Organizer (event in “My events”): distinct copy and empty states in Challenges. */
   visibleTabs?: readonly EventDetailTab[];
   /** Host names line from API / derived organizer copy. */
   hostsLine: string;
   /** Organizer (event in “My events”): distinct copy and empty states in Challenges. */
-  isOrganizer?: boolean;
+  isOrganizer: boolean;
   participantNamesLine?: string;
   confirmedGuestsCount?: number;
   totalInvitedGuestsCount?: number;
@@ -101,7 +100,7 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
   isLoadingMoreAlbum = false,
   visibleTabs,
   hostsLine,
-  isOrganizer = false,
+  isOrganizer,
   participantNamesLine,
   confirmedGuestsCount,
   totalInvitedGuestsCount,
@@ -114,19 +113,23 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
   onAlbumLoadMore,
   showChallengesPendingDot = false,
 }: Props) {
-  const onReactionPress = useEventDetailLiveReactionPress();
-  const handleScroll = useEventDetailAlbumScrollLoadMore({
+  const {
+    onReactionPress,
+    handleScroll,
+    refreshControlProps,
+    bottomSpacerStyle,
+    isOrganizerAnSomeDayBeforeStartFlag,
+  } = useEventDetailScrollBody({
     activeTab,
     albumHasMore,
     isLoadingMoreAlbum,
     onAlbumLoadMore,
+    onRefresh,
+    refreshing,
+    scrollBottomPadding,
+    eventDateIso,
+    isOrganizer,
   });
-  const refreshControl = useMemo(
-    () =>
-      onRefresh ? <AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined,
-    [onRefresh, refreshing],
-  );
-  const bottomSpacerStyle = useMemo(() => ({ height: scrollBottomPadding }), [scrollBottomPadding]);
 
   return (
     <ScrollView
@@ -136,7 +139,9 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
       bounces
       alwaysBounceVertical
       overScrollMode="always"
-      refreshControl={refreshControl}
+      refreshControl={
+        refreshControlProps ? <AppRefreshControl {...refreshControlProps} /> : undefined
+      }
       onScroll={handleScroll}
       scrollEventThrottle={16}
     >
@@ -149,19 +154,15 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
         onReactionPress={onReactionPress}
         onProfileAvatarPress={onProfileAvatarPress}
         liveReactionImages={liveReactionImages}
-        isOrganizer={isOrganizer}
-        participantNamesLine={participantNamesLine}
-        confirmedGuestsCount={confirmedGuestsCount}
-        totalInvitedGuestsCount={totalInvitedGuestsCount}
-        onOpenGuestsModal={onOpenParticipantsModal}
+        isOrganizerAnSomeDayBeforeStartFlag={isOrganizerAnSomeDayBeforeStartFlag}
+        participantNamesLine={isOrganizer ? participantNamesLine : undefined}
+        confirmedGuestsCount={isOrganizer ? confirmedGuestsCount : undefined}
+        totalInvitedGuestsCount={isOrganizer ? totalInvitedGuestsCount : undefined}
+        onOpenGuestsModal={isOrganizer ? onOpenParticipantsModal : undefined}
       />
 
-      {onShareEventPress ? (
-        <EventDetailOrganizerShareButton
-          eventDateIso={eventDateIso}
-          isOrganizer={isOrganizer}
-          onPress={onShareEventPress}
-        />
+      {isOrganizerAnSomeDayBeforeStartFlag && onShareEventPress ? (
+        <EventDetailOrganizerShareButton onPress={onShareEventPress} />
       ) : null}
 
       <EventDetailTabsPanel
@@ -187,6 +188,7 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
         albumPhotos={albumPhotos}
         arePhotosLoaded={arePhotosLoaded}
         isLoadingMoreAlbum={isLoadingMoreAlbum}
+        eventId={eventId}
         isOrganizer={isOrganizer}
         onAlbumPhotoLike={onAlbumPhotoLike}
         onAlbumPhotoPress={onAlbumPhotoPress}
@@ -204,6 +206,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 20,
+    paddingBottom: 80,
     flexGrow: 1,
   },
   hostActionsWrap: {

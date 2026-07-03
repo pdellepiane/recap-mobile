@@ -1,6 +1,7 @@
 import type { EventDetailParticipantRow } from './participantRow';
 import { EventType } from '@/src/core/api';
 import type { Event, EventGuest } from '@/src/domain/entities';
+import { parseEventApiDateMs } from '@/src/features/events/data/eventDateTime';
 import {
   isBeforeEventStartInstant,
   isDuringEventStartPlus24hWindow,
@@ -40,8 +41,8 @@ export function countdownEndsAtForEvent(event: Event | null): Date {
   if (!event?.date) {
     return new Date();
   }
-  const ms = Date.parse(event.date);
-  if (Number.isNaN(ms)) {
+  const ms = parseEventApiDateMs(event.date);
+  if (ms === null) {
     return new Date();
   }
   return new Date(ms);
@@ -69,14 +70,13 @@ export function isEventDetailCameraFabVisible(
   now: Date,
 ): boolean {
   const d = eventDateIso?.trim() ?? '';
-  if (!d || Number.isNaN(Date.parse(d))) {
+  if (!d || parseEventApiDateMs(d) === null) {
     return false;
   }
   return getEventType(d, now) === EventType.EventLive;
 }
 
-/** Anfitrión y {@link EventType.EventToStart}: pill invitados + botón compartir. */
-export function isEventDetailOrganizerScheduledVisible(
+export function isOrganizerAnSomeDayBeforeStart(
   eventDateIso: string | null | undefined,
   isOrganizer: boolean,
   now: Date,
@@ -85,7 +85,7 @@ export function isEventDetailOrganizerScheduledVisible(
     return false;
   }
   const trimmed = eventDateIso?.trim() ?? '';
-  if (!trimmed || Number.isNaN(Date.parse(trimmed))) {
+  if (!trimmed || parseEventApiDateMs(trimmed) === null) {
     return false;
   }
   return getEventType(trimmed, now) === EventType.EventToStart;
@@ -100,7 +100,7 @@ export function isNonOrganizerDuringStartPlus24hWindow(
     return false;
   }
   const raw = event?.date?.trim();
-  if (!raw || Number.isNaN(Date.parse(raw))) {
+  if (!raw || parseEventApiDateMs(raw) === null) {
     return false;
   }
   return isDuringEventStartPlus24hWindow(raw, now);

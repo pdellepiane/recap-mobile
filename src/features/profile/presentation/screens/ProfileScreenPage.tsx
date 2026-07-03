@@ -1,3 +1,4 @@
+import { ProfileAvatarPickerSheet } from '../components/ProfileAvatarPickerSheet';
 import { ProfileFooter } from '../components/ProfileFooter';
 import { ProfileHeader } from '../components/ProfileHeader';
 import { ProfileMenuRow } from '../components/ProfileMenuRow';
@@ -19,12 +20,16 @@ export const ProfileScreenPage = () => {
     initials,
     avatarUrl,
     isUploadingAvatar,
-    handleChangeAvatar,
+    openAvatarPickerSheet,
+    isAvatarPickerSheetOpen,
+    closeAvatarPickerSheet,
+    pickAvatarFromCamera,
+    pickAvatarFromGallery,
     version,
     handleLogout,
     handleAccountPress,
     handleRate,
-    handleLegal,
+    handleOpenExternalLink,
     handleRefresh,
   } = useProfileScreen();
 
@@ -44,7 +49,7 @@ export const ProfileScreenPage = () => {
           initials={initials}
           avatarUrl={avatarUrl}
           isUploadingAvatar={isUploadingAvatar}
-          onChangeAvatar={handleChangeAvatar}
+          onChangeAvatar={openAvatarPickerSheet}
         />
 
         <Text style={styles.sectionTitle}>{t('profile.sectionAccount')}</Text>
@@ -64,13 +69,43 @@ export const ProfileScreenPage = () => {
         />
 
         <ProfileMenuRow
-          label={t('profile.menuLegal')}
+          label={t('profile.menuTermsAndConditions')}
           iconSource={images.profile.termsConditions}
-          onPress={handleLegal}
+          onPress={() =>
+            handleOpenExternalLink('https://sinenvolturas.com/legal/terminos-y-condiciones')
+          }
+        />
+
+        <ProfileMenuRow
+          label={t('profile.menuPrivacyPolicy')}
+          iconSource={images.profile.termsConditions}
+          onPress={() =>
+            handleOpenExternalLink('https://sinenvolturas.com/legal/politica-de-privacidad')
+          }
+        />
+
+        <ProfileMenuRow
+          label={t('profile.menuConsent')}
+          iconSource={images.profile.termsConditions}
+          onPress={() =>
+            handleOpenExternalLink('https://sinenvolturas.com/legal/consentimiento-adicional')
+          }
+        />
+
+        <ProfileMenuRow
+          label={t('profile.menuComplaintsBook')}
+          iconSource={images.profile.termsConditions}
+          onPress={() => handleOpenExternalLink('https://pontureclamo.com/sinenvolturas/')}
         />
 
         <ProfileFooter version={version} isSigningOut={isSigningOut} onLogout={handleLogout} />
       </ScrollView>
+      <ProfileAvatarPickerSheet
+        visible={isAvatarPickerSheetOpen}
+        onClose={closeAvatarPickerSheet}
+        onPickFromCamera={pickAvatarFromCamera}
+        onPickFromGallery={pickAvatarFromGallery}
+      />
     </SafeAreaView>
   );
 };

@@ -12,6 +12,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 export const useEventDetail = (eventId: string) => {
   const [event, setEvent] = useState<Event | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasRemoteDetailLoaded, setHasRemoteDetailLoaded] = useState(false);
   const loadGenerationRef = useRef(0);
   const { beginRequest, endRequest, abortAll } = useAbortController();
 
@@ -36,6 +37,7 @@ export const useEventDetail = (eventId: string) => {
         setEvent(null);
         if (!silent) {
           setIsLoading(false);
+          setHasRemoteDetailLoaded(true);
         }
         endRequest(controller);
         return;
@@ -73,6 +75,7 @@ export const useEventDetail = (eventId: string) => {
         endRequest(controller);
         if (generation === loadGenerationRef.current && !silent) {
           setIsLoading(false);
+          setHasRemoteDetailLoaded(true);
         }
       }
     },
@@ -80,6 +83,7 @@ export const useEventDetail = (eventId: string) => {
   );
 
   useEffect(() => {
+    setHasRemoteDetailLoaded(false);
     void reload();
     return () => {
       loadGenerationRef.current += 1;
@@ -94,6 +98,7 @@ export const useEventDetail = (eventId: string) => {
   return {
     event,
     isLoading,
+    hasRemoteDetailLoaded,
     reload,
     setEventShowGuestList,
   };

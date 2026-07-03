@@ -123,16 +123,9 @@ export function countFilledAnswerOptions(q: QuizCreateAddedQuestion): number {
   return q.answerOptions.filter((o) => o.text.trim().length > 0).length;
 }
 
+/** At least two non-empty answer options (correct choice is optional). */
 export function questionHasValidAnswers(q: QuizCreateAddedQuestion): boolean {
-  const nonEmpty = q.answerOptions.filter((o) => o.text.trim().length > 0);
-  if (nonEmpty.length < 2) {
-    return false;
-  }
-  if (!q.correctOptionId) {
-    return false;
-  }
-  const correct = q.answerOptions.find((o) => o.id === q.correctOptionId);
-  return Boolean(correct?.text.trim().length);
+  return countFilledAnswerOptions(q) >= 2;
 }
 
 function buildAnswerOptionsForQuestion(
@@ -187,11 +180,10 @@ export function buildQuizChallengeBody(
   if (sourceOptions.length < 2) {
     return null;
   }
-  const correctIndex = sourceOptions.findIndex((opt) => opt.id === q.correctOptionId);
-  if (correctIndex < 0) {
-    return null;
-  }
-  return {
+  const correctIndex = q.correctOptionId
+    ? sourceOptions.findIndex((opt) => opt.id === q.correctOptionId)
+    : -1;
+  const body: EventChallengePostBody = {
     type: 'question',
     title: q.text.trim(),
     question: q.text.trim(),
@@ -203,8 +195,11 @@ export function buildQuizChallengeBody(
       position: optionPosition,
       points,
     })),
-    correct_option_index: correctIndex,
   };
+  if (correctIndex >= 0) {
+    body.correct_option_index = correctIndex;
+  }
+  return body;
 }
 
 export function useEventChallengeQuizCreateScreen({ eventId, editRemoteChallengeId }: Params) {
@@ -359,13 +354,15 @@ export function useEventChallengeQuizCreateScreen({ eventId, editRemoteChallenge
     Keyboard.dismiss();
   }, []);
 
-  const commitDraftQuestion = useCallback(() => {
+  const commitDraftQuestion = useCallback((): string | null => {
     const text = draft.trim();
     if (!text) {
-      return;
+      return null;
     }
-    setAddedQuestions((prev) => [buildQuestion(text), ...prev]);
+    const question = buildQuestion(text);
+    setAddedQuestions((prev) => [question, ...prev]);
     resetComposerIdle();
+    return question.id;
   }, [draft, resetComposerIdle]);
 
   const addQuestionFromSuggestion = useCallback(

@@ -2,6 +2,7 @@
  * Single registry for local image modules (`require`). Add new assets here instead of scattered paths.
  */
 export const images = {
+  appIcon: require('@/assets/images/icon.png'),
   common: {
     back: require('@/assets/images/common/back-icon.png'),
     start: require('@/assets/images/common/start-icon.png'),
@@ -94,6 +95,9 @@ export const images = {
     },
     ranking: {
       badgeScallop: require('@/assets/images/event-detail/ranking/ranking-badge-scallop.png'),
+    },
+    album: {
+      searchFace: require('@/assets/images/event-detail/album/search-face-icon.png'),
     },
   },
   onboarding: {

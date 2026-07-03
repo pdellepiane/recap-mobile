@@ -70,6 +70,14 @@
           "cameraPermission": "Recap usa la cámara para que tomes fotos durante el evento.",
           "recordAudioAndroid": false
         }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Recap puede guardar el código QR del evento en tu galería.",
+          "savePhotosPermission": "Recap puede guardar el código QR del evento en tu galería.",
+          "isAccessMediaLocationEnabled": false
+        }
       ]
     ],
     "experiments": {

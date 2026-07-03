@@ -1,28 +1,22 @@
-import { images } from '@/src/assets/images';
 import { colors } from './colors';
-import { radii } from './radii';
-import {
-  getUserToastSnapshot,
-  subscribeUserToast,
-  type UserToastVariant,
-} from './userToast';
 import { fontFamilies } from './typography';
+import { getUserToastSnapshot, subscribeUserToast, type UserToastVariant } from './userToast';
+import { images } from '@/src/assets/images';
 import { useSyncExternalStore } from 'react';
-import { Image, Platform, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
-function toastPalette(variant: UserToastVariant) {
+function toastStyles(variant: UserToastVariant) {
   if (variant === 'success') {
     return {
-      surface: colors.accent[500],
-      message: colors.neutral.onLime,
-      iconWrap: colors.background.primary,
+      toast: styles.successToast,
+      message: styles.successMessage,
+      showCheck: true,
     };
   }
   return {
-    surface: colors.background.elevated,
-    message: colors.neutral.primary,
-    iconWrap: colors.brand[600],
+    toast: styles.defaultToast,
+    message: styles.defaultMessage,
+    showCheck: false,
   };
 }
 
@@ -30,7 +24,6 @@ function toastPalette(variant: UserToastVariant) {
  * Global toast overlay — mount inside the event stack layout (above modals).
  */
 export function UserToastHost() {
-  const insets = useSafeAreaInsets();
   const toast = useSyncExternalStore(
     subscribeUserToast,
     getUserToastSnapshot,
@@ -41,26 +34,20 @@ export function UserToastHost() {
     return null;
   }
 
-  const palette = toastPalette(toast.variant);
-  const showSuccessIcon = toast.variant === 'success';
+  const { toast: toastStyle, message: messageStyle, showCheck } = toastStyles(toast.variant);
 
   return (
-    <View
-      style={[styles.host, { paddingTop: Math.max(insets.top, 16) + 8 }]}
-      pointerEvents="box-none"
-    >
-      <View style={[styles.toast, { backgroundColor: palette.surface }]}>
-        {showSuccessIcon ? (
-          <View style={[styles.iconWrap, { backgroundColor: palette.iconWrap }]}>
-            <Image
-              source={images.common.check}
-              style={styles.checkIcon}
-              resizeMode="contain"
-              accessibilityElementsHidden
-            />
-          </View>
+    <View style={styles.host} pointerEvents="box-none">
+      <View style={toastStyle}>
+        {showCheck ? (
+          <Image
+            source={images.common.check}
+            style={styles.checkIcon}
+            resizeMode="contain"
+            accessibilityElementsHidden
+          />
         ) : null}
-        <Text style={[styles.message, { color: palette.message }]} numberOfLines={3}>
+        <Text style={messageStyle} numberOfLines={2}>
           {toast.message}
         </Text>
       </View>
@@ -75,42 +62,53 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 9999,
     elevation: 9999,
+    paddingTop: 14,
   },
-  toast: {
+  successToast: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    maxWidth: 360,
-    width: '92%',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderRadius: radii.card,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.28,
-        shadowRadius: 16,
-      },
-      android: { elevation: 10 },
-      default: {},
-    }),
+    alignSelf: 'center',
+    gap: 10,
+    maxWidth: '92%',
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    borderRadius: 24,
+    backgroundColor: colors.accent[500],
+    borderWidth: 1,
+    borderColor: colors.accent[200],
   },
-  iconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+  defaultToast: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    alignSelf: 'center',
+    gap: 10,
+    maxWidth: '92%',
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    borderRadius: 999,
+    backgroundColor: colors.background.elevated,
+    borderWidth: 1,
+    borderColor: colors.background.tertiary,
   },
   checkIcon: {
-    width: 22,
-    height: 22,
+    width: 18,
+    height: 18,
+    tintColor: colors.neutral.onLime,
   },
-  message: {
-    flex: 1,
-    fontFamily: fontFamilies.semiBold,
-    fontSize: 15,
-    lineHeight: 20,
+  successMessage: {
+    flexShrink: 1,
+    color: colors.neutral.onLime,
+    fontFamily: fontFamilies.signikaMedium,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '500',
+  },
+  defaultMessage: {
+    flexShrink: 1,
+    color: colors.neutral.primary,
+    fontFamily: fontFamilies.signikaMedium,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '500',
   },
 });

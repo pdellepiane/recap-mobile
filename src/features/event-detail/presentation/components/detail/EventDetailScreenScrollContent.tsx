@@ -1,5 +1,6 @@
 import { EventDetailTab, useEventDetailScreen } from '../../hooks/useEventDetailScreen';
 import { EventDetailCreateChallengeSheet } from './EventDetailCreateChallengeSheet';
+import { EventDetailAlbumFaceSearchOverlays } from './EventDetailAlbumFaceSearchOverlays';
 import { EventDetailScrollBody } from './EventDetailScrollBody';
 import { EventDetailShareSheet } from './EventDetailShareSheet';
 import { images } from '@/src/assets/images';
@@ -26,6 +27,7 @@ export type EventDetailScreenScrollContentProps = {
   albumHasMore: boolean;
   isLoadingMoreAlbum: boolean;
   detailVisibleTabs: readonly EventDetailTab[];
+  isOrganizerRoleKnown: boolean;
   isOrganizer: boolean;
   showChallengesPendingDot: boolean;
   hostsLine: string;
@@ -72,6 +74,7 @@ export const EventDetailScreenScrollContent = memo(function EventDetailScreenScr
   albumHasMore,
   isLoadingMoreAlbum,
   detailVisibleTabs,
+  isOrganizerRoleKnown,
   isOrganizer,
   showChallengesPendingDot,
   hostsLine,
@@ -146,7 +149,8 @@ export const EventDetailScreenScrollContent = memo(function EventDetailScreenScr
         onAlbumLoadMore={onAlbumLoadMore}
         showChallengesPendingDot={showChallengesPendingDot}
       />
-      {isOrganizer && (
+      {activeTab === EventDetailTab.Album ? <EventDetailAlbumFaceSearchOverlays /> : null}
+      {isOrganizerRoleKnown && isOrganizer && activeTab !== EventDetailTab.Album && (
         <Button
           title={createChallengeLabel}
           onPress={onCreateChallengeSheetOpen}

@@ -8,6 +8,7 @@ import {
 import { EventType } from '@/src/core/api';
 import type { Event } from '@/src/domain/entities';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
+import { useTranslation } from '@/src/i18n';
 import { initialsFromFullName } from '@/src/ui';
 import { useMemo } from 'react';
 
@@ -29,10 +30,11 @@ export function useHomeEventCarouselCard(
   variant: HomeEventVariant = HomeEventVariant.Hosted,
 ): HomeEventCarouselCardView {
   const { session } = useAuth();
+  const { t } = useTranslation();
 
   return useMemo(() => {
     const { day, month } = eventDateBadgeParts(event.date);
-    const guestLabel = formatCarouselGuestCountLabel(event.guests?.length ?? 0);
+    const guestLabel = formatCarouselGuestCountLabel(event.guests?.length ?? 0, t);
     const type = getEventType(event.date);
 
     const hostNames = (event.hosts ?? [])
@@ -66,5 +68,5 @@ export function useHomeEventCarouselCard(
       coverInitials,
       coverLabel,
     };
-  }, [event.date, event.hosts, event.guests, variant, session?.user.name]);
+  }, [event.date, event.hosts, event.guests, t, variant, session?.user.name]);
 }

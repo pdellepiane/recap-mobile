@@ -52,7 +52,9 @@ export function HomeEventCarouselCard({
           />
 
           <View style={styles.body}>
-            <HomeEventCarouselScheduleBadge type={type} />
+            <View style={styles.badgeSlot}>
+              <HomeEventCarouselScheduleBadge type={type} />
+            </View>
 
             <Text style={styles.title} numberOfLines={1} ellipsizeMode="tail">
               {event.title}
@@ -92,6 +94,10 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 16,
     gap: 8,
+  },
+  badgeSlot: {
+    minHeight: 20,
+    justifyContent: 'center',
   },
   title: {
     color: colors.neutral.primary,

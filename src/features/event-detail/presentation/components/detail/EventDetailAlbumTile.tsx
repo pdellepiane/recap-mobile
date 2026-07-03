@@ -12,6 +12,9 @@ const TILE_RADIUS = 12;
 type Props = {
   photo: AlbumPhoto;
   width: number;
+  /** When set, overrides height from `width / aspectRatio` (e.g. 3-photo hero grid). */
+  height?: number;
+  marginBottom?: number;
   onAlbumPhotoLike?: (photoId: string) => void;
   onAlbumPhotoPress?: (photoId: string) => void;
 };
@@ -19,6 +22,8 @@ type Props = {
 export const EventDetailAlbumTile = memo(function EventDetailAlbumTile({
   photo,
   width,
+  height: heightProp,
+  marginBottom = COL_GAP,
   onAlbumPhotoLike,
   onAlbumPhotoPress,
 }: Props) {
@@ -37,26 +42,24 @@ export const EventDetailAlbumTile = memo(function EventDetailAlbumTile({
     () => Boolean(onAlbumPhotoLike && !photo.id.startsWith('local-')),
     [onAlbumPhotoLike, photo.id],
   );
-  const tileH = useMemo(() => width / photo.aspectRatio, [photo.aspectRatio, width]);
+  const tileH = useMemo(
+    () => heightProp ?? width / photo.aspectRatio,
+    [heightProp, photo.aspectRatio, width],
+  );
   const photoUri = useMemo(
     () => appendRemoteImageEpoch(photo.uri, mediaCacheEpoch),
     [mediaCacheEpoch, photo.uri],
   );
   const liked = photo.likedByMe === true;
-  const heartColor = useMemo(
-    () => (liked ? colors.states.error : colors.neutral.primary),
-    [liked],
-  );
+  const heartColor = useMemo(() => (liked ? colors.states.error : colors.neutral.primary), [liked]);
   const authorAvatarUri = useMemo(
     () =>
-      photo.authorAvatarUrl
-        ? appendRemoteImageEpoch(photo.authorAvatarUrl, mediaCacheEpoch)
-        : null,
+      photo.authorAvatarUrl ? appendRemoteImageEpoch(photo.authorAvatarUrl, mediaCacheEpoch) : null,
     [mediaCacheEpoch, photo.authorAvatarUrl],
   );
   const tileWrapStyle = useMemo(
-    () => [styles.tileWrap, { width, marginBottom: COL_GAP }],
-    [width],
+    () => [styles.tileWrap, { width, marginBottom }],
+    [marginBottom, width],
   );
   const tileImageStyle = useMemo(
     () => [styles.tileImage, { width, height: tileH }],
@@ -134,7 +137,6 @@ export const EventDetailAlbumTile = memo(function EventDetailAlbumTile({
 
 const styles = StyleSheet.create({
   tileWrap: {
-    borderRadius: TILE_RADIUS,
     overflow: 'hidden',
     backgroundColor: colors.background.tertiary,
   },

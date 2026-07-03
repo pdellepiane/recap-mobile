@@ -8,13 +8,14 @@ import { getEventOrganizerStatus } from '../../data/eventOrganizer';
 import { useGuestEventDayOrPastTabBlocked } from './useGuestEventDayOrPastTabBlocked';
 import type { Event } from '@/src/domain/entities';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 type Params = {
   eventId: string;
   event: Event | null | undefined;
   initialTab?: EventDetailTab;
   reloadEventDetail: (opts?: { silent?: boolean }) => void | Promise<unknown>;
+  hasRemoteDetailLoaded: boolean;
 };
 
 /**
@@ -26,6 +27,7 @@ export function useEventDetailTabsAccess({
   event,
   initialTab,
   reloadEventDetail,
+  hasRemoteDetailLoaded,
 }: Params) {
   const { session } = useAuth();
   const [activeTab, setActiveTab] = useState<EventDetailTab>(initialTab ?? EventDetailTab.Overview);
@@ -40,6 +42,9 @@ export function useEventDetailTabsAccess({
   const organizerStatus = getEventOrganizerStatus(event, session?.user.id);
   const isOrganizer = organizerStatus === 'organizer';
   const isOrganizerRoleLoading = Boolean(event?.id && organizerStatus === 'unknown');
+  const isOrganizerRoleKnown = Boolean(
+    event?.id && organizerStatus !== 'unknown' && hasRemoteDetailLoaded,
+  );
 
   /**
    * GET /api/events/:id — only when entering Detalle from another tab
@@ -63,7 +68,15 @@ export function useEventDetailTabsAccess({
     setActiveTab(initialTab ?? EventDetailTab.Overview);
   }, [initialTab, eventId]);
 
-  const detailVisibleTabs = isOrganizer ? FULL_DETAIL_TABS : GUEST_PRE_EVENT_DAY_TABS;
+  const detailVisibleTabs = useMemo(
+    () =>
+      isOrganizer
+        ? FULL_DETAIL_TABS
+        : guestEventDayOrPastTabBlocked
+          ? GUEST_PRE_EVENT_DAY_TABS
+          : FULL_DETAIL_TABS,
+    [guestEventDayOrPastTabBlocked, isOrganizer],
+  );
 
   useEffect(() => {
     if (!detailVisibleTabs.includes(activeTab)) {
@@ -88,5 +101,6 @@ export function useEventDetailTabsAccess({
     guestEventDayOrPastTabBlocked,
     isOrganizer,
     isOrganizerRoleLoading,
+    isOrganizerRoleKnown,
   };
 }

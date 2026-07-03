@@ -56,6 +56,7 @@ export type EventDetailScreenData = {
   event: Event | null;
   isLoading: boolean;
   isOrganizerRoleLoading: boolean;
+  isOrganizerRoleKnown: boolean;
   isDetailRefreshing: boolean;
   isOrganizer: boolean;
   activeTab: EventDetailTab;
@@ -145,6 +146,7 @@ export function useEventDetailScreen({
   const {
     event,
     isLoading,
+    hasRemoteDetailLoaded,
     reload: reloadEventDetail,
     isPublicGuestListEnabled,
     setIsPublicGuestListEnabled,
@@ -165,11 +167,13 @@ export function useEventDetailScreen({
     guestEventDayOrPastTabBlocked,
     isOrganizer,
     isOrganizerRoleLoading,
+    isOrganizerRoleKnown,
   } = useEventDetailTabsAccess({
     eventId,
     event,
     initialTab,
     reloadEventDetail,
+    hasRemoteDetailLoaded,
   });
 
   const {
@@ -442,6 +446,7 @@ export function useEventDetailScreen({
     event,
     isLoading,
     isOrganizerRoleLoading,
+    isOrganizerRoleKnown,
     isDetailRefreshing,
     isOrganizer,
     activeTab,

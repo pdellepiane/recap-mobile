@@ -5,7 +5,7 @@ import type { Event } from '@/src/domain/entities';
 import { seedHomeEventCache } from '@/src/features/events/data/homeEventCache';
 import { partitionHomeFeedEvents } from '@/src/features/home/presentation/utils/homeFeedPartition';
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
 export type HomeFeed = {
   /** Top-of-home banner slider (from GET /api/home/banners). */

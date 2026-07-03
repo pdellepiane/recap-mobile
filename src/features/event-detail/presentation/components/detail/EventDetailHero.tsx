@@ -3,7 +3,6 @@ import { EventDetailLiveAvatarRow } from './EventDetailLiveAvatarRow';
 import { EventDetailParticipantsConfirmedPill } from './EventDetailParticipantsConfirmedPill';
 import { images } from '@/src/assets/images';
 import { EventType } from '@/src/core/api';
-import { isEventDetailOrganizerScheduledVisible } from '@/src/features/event-detail/data/eventDetailDerived';
 import { getEventType } from '@/src/features/home/presentation/utils/eventDisplay';
 import { useTranslation } from '@/src/i18n';
 import {
@@ -34,8 +33,7 @@ type Props = {
     ImageSourcePropType,
     ImageSourcePropType,
   ];
-  /** Organizer (event in “My events”): pill de invitados cuando está programado. */
-  isOrganizer?: boolean;
+  isOrganizerAnSomeDayBeforeStartFlag: boolean;
   /** Comma / " y " separated display names for the facepile (invited participants). */
   participantNamesLine?: string;
   confirmedGuestsCount?: number;
@@ -56,17 +54,13 @@ export const EventDetailHero = memo(function EventDetailHero({
   onReactionPress,
   onProfileAvatarPress,
   liveReactionImages,
-  isOrganizer = false,
+  isOrganizerAnSomeDayBeforeStartFlag,
   participantNamesLine = '',
   confirmedGuestsCount = 0,
   totalInvitedGuestsCount = 0,
   onOpenGuestsModal,
 }: Props) {
   const { t } = useTranslation();
-  const showOrganizerGuestsPill = useMemo(
-    () => isEventDetailOrganizerScheduledVisible(eventDateIso, isOrganizer, new Date()),
-    [eventDateIso, isOrganizer],
-  );
   const mediaCacheEpoch = useRemoteImageCacheEpoch();
   const cachedHeroSource = useMemo(() => {
     const heroSource: ImageSourcePropType | undefined = coverImageUrl
@@ -135,7 +129,7 @@ export const EventDetailHero = memo(function EventDetailHero({
         </View>
       </View>
 
-      {showOrganizerGuestsPill ? (
+      {isOrganizerAnSomeDayBeforeStartFlag ? (
         <View style={styles.participantsConfirmedSlot}>
           <EventDetailParticipantsConfirmedPill
             participantNames={participantNames}
@@ -211,6 +205,11 @@ const styles = StyleSheet.create({
   participantsConfirmedSlot: {
     marginTop: -28,
     alignItems: 'center',
+  },
+  /** Reserves hero overlap space while organizer role is still resolving. */
+  heroRolePendingSlot: {
+    marginTop: -28,
+    height: 56,
   },
   heroStatusRow: {
     flexDirection: 'row',

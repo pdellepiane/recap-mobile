@@ -4,6 +4,8 @@ export { Button } from './Button';
 export { CloseButton } from './CloseButton';
 export { colors } from './colors';
 export { CountdownTimer } from './CountdownTimer';
+export { FabTooltip } from './FabTooltip';
+export type { FabTooltipProps } from './FabTooltip';
 export { FloatingCameraFab } from './FloatingCameraFab';
 export type { FloatingCameraFabProps } from './FloatingCameraFab';
 export { FloatingReactions, useFloatingReactions } from './FloatingReactions';

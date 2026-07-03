@@ -25,7 +25,7 @@ export function EventChallengeQuizCreateScreenPage({ eventId }: Props) {
     listedQuestions,
     availableSuggestions,
     openComposer,
-    commitDraftQuestion,
+    onCommitDraft,
     addQuestionFromSuggestion,
     goBack,
   } = useEventChallengeQuizCreateScreenPage({ eventId });
@@ -52,7 +52,7 @@ export function EventChallengeQuizCreateScreenPage({ eventId }: Props) {
             draft={draft}
             setDraft={setDraft}
             canCommitDraft={canCommitDraft}
-            onCommit={commitDraftQuestion}
+            onCommit={onCommitDraft}
           />
         ) : (
           <EventChallengeQuizCreateComposerIdle onPress={openComposer} />
