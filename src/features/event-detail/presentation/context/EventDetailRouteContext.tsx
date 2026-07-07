@@ -51,7 +51,10 @@ export function EventDetailRouteProvider({
           try {
             const updated = await eventRepository.patchEventSettings(
               eventId,
-              { show_guest_list: resolved },
+              {
+                is_visible: resolved,
+                is_public: detailRest.event?.isPublic ?? resolved,
+              },
               { signal: controller.signal },
             );
             if (patchId !== patchGenerationRef.current) {
@@ -62,9 +65,9 @@ export function EventDetailRouteProvider({
               showShortUserMessage(t('eventDetail.guestListSettingsUpdateError'));
               return;
             }
-            confirmedGuestListRef.current = updated.show_guest_list;
-            setIsPublicGuestListEnabledState(updated.show_guest_list);
-            setEventShowGuestList(updated.show_guest_list);
+            confirmedGuestListRef.current = updated.is_visible;
+            setIsPublicGuestListEnabledState(updated.is_visible);
+            setEventShowGuestList(updated.is_visible);
           } catch (e) {
             if (isAbortError(e) || patchId !== patchGenerationRef.current) {
               return;
@@ -80,7 +83,7 @@ export function EventDetailRouteProvider({
         return resolved;
       });
     },
-    [eventId, setEventShowGuestList, t],
+    [eventId, detailRest.event?.isPublic, setEventShowGuestList, t],
   );
 
   const value: EventDetailRouteContextValue = {

@@ -1,5 +1,5 @@
-import { setPendingEventAlbumPhoto } from '../../data/pendingEventAlbumPhoto';
 import { showEventMediaUploadErrorAlert } from '../../data/eventMediaUploadErrorMessage';
+import { setPendingEventAlbumPhoto } from '../../data/pendingEventAlbumPhoto';
 import { useEventDetailRoute } from '../context/EventDetailRouteContext';
 import { usePhotoCaptureFlow } from './usePhotoCaptureFlow';
 import { useUploadEventPhoto } from './useUploadEventPhoto';

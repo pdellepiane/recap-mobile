@@ -49,6 +49,8 @@ export const eventPaths = {
     `api/events/${encodeURIComponent(String(id))}/media/search`,
   /** PATCH /api/events/:id/settings — event settings (Bearer). */
   settings: (id: string | number) => `api/events/${encodeURIComponent(String(id))}/settings`,
+  /** POST /api/events/join-by-code — join event via invitation code (Bearer). */
+  joinByCode: 'api/events/join-by-code',
   /** GET /api/event-challenge-suggestions/questions — suggested quiz questions (Bearer). */
   challengeQuestionSuggestions: 'api/event-challenge-suggestions/questions',
   /** GET /api/event-challenge-suggestions/photos — suggested photo challenges (Bearer). */

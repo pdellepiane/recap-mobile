@@ -5,6 +5,11 @@ export const routePaths = {
   login: '/login',
   verifyCode: '/verify-code',
   home: '/home',
+  joinEventCode: (code?: string) =>
+    code?.trim()
+      ? `/join-event-code?code=${encodeURIComponent(code.trim().toUpperCase())}`
+      : '/join-event-code',
+  qrScanner: '/qr-scanner',
   notFound: '/not-found',
   profile: '/home/profile',
   profileEdit: '/home/profile/edit',

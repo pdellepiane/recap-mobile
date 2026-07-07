@@ -25,6 +25,7 @@ type Props = {
   eventDateIso?: string;
   title: string;
   onBackPress: () => void;
+  onSharePress?: () => void;
   onReactionPress?: (payload: EventDetailReactionPressPayload) => void;
   onProfileAvatarPress: () => void;
   liveReactionImages: readonly [
@@ -51,6 +52,7 @@ export const EventDetailHero = memo(function EventDetailHero({
   eventDateIso,
   title,
   onBackPress,
+  onSharePress,
   onReactionPress,
   onProfileAvatarPress,
   liveReactionImages,
@@ -121,11 +123,20 @@ export const EventDetailHero = memo(function EventDetailHero({
         <View style={heroTopRowStyle}>
           <Button
             onPress={onBackPress}
-            style={styles.backCircle}
+            style={styles.heroIconCircle}
             accessibilityLabel={t('common.back')}
           >
-            <ExpoImage source={images.common.back} style={styles.backIcon} contentFit="contain" />
+            <ExpoImage source={images.common.back} style={styles.heroIcon} contentFit="contain" />
           </Button>
+          {onSharePress ? (
+            <Button
+              onPress={onSharePress}
+              style={styles.heroIconCircle}
+              accessibilityLabel={t('eventDetail.shareEvent')}
+            >
+              <ExpoImage source={images.common.share} style={styles.heroIcon} contentFit="contain" />
+            </Button>
+          ) : null}
         </View>
       </View>
 
@@ -189,7 +200,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  backCircle: {
+  heroIconCircle: {
     width: 48,
     height: 48,
     borderRadius: 24,
@@ -197,7 +208,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backIcon: {
+  heroIcon: {
     width: 20,
     height: 20,
   },

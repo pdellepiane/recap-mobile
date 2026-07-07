@@ -14,12 +14,11 @@ export type EventDetailData = {
   name: string;
   hosts: string | EventDetailHostItem[];
   type: string;
-  type_detail: string;
   datetime: string;
   with_time: number;
   stage: string;
   city: string;
-  country_id: number;
+  country_code?: string;
   location: string;
   cover: string;
   is_visible: number;

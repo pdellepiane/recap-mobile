@@ -60,16 +60,16 @@ export function EventDetailCameraScreenPage({ eventId, eventTitle }: Props) {
     <View style={styles.root}>
       <EventDetailCameraCaptureSection
         cameraRef={cameraRef}
-        showCamera={showCamera}
+        showCamera
         showPreview={showPreview && !isUploading}
-        selectedPhotoUri={selectedPhoto?.uri}
-        isUploading={isUploading}
-        uploadingLabel={t('challenges.uploading')}
         facing={facing}
         flashForCamera={flashForCamera}
         flash={flash}
         cameraReady={cameraReady}
         capturing={capturing}
+        selectedPhotoUri={selectedPhoto?.uri}
+        isUploading={isUploading}
+        uploadingLabel={t('challenges.uploading')}
         eventTitle={eventTitle}
         closeLabel={t('common.close')}
         discardLabel={t('challenges.discardRetake')}

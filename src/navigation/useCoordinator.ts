@@ -40,6 +40,21 @@ export const useCoordinator = () => {
         trackNav('replace', routePaths.home);
         router.replace(routePaths.home as Href);
       },
+      /** Presents the home QR scanner modal. */
+      goToHomeQrScanner: () => {
+        trackNav('push', routePaths.qrScanner);
+        router.push(routePaths.qrScanner as Href);
+      },
+      /** Presents the invitation-code entry modal. */
+      goToJoinEventCode: () => {
+        trackNav('push', routePaths.joinEventCode());
+        router.push(routePaths.joinEventCode() as Href);
+      },
+      /** Replaces QR scanner modal with invitation-code entry. */
+      goToJoinEventCodeFromQrScanner: () => {
+        trackNav('replace', routePaths.joinEventCode());
+        router.replace(routePaths.joinEventCode() as Href);
+      },
       /** Opens the profile tab under the Home stack (avoids stacking `/profile` separately). */
       goToProfile: () => {
         trackNav('navigate', routePaths.profile);

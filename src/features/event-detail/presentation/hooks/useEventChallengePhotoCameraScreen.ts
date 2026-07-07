@@ -88,14 +88,14 @@ export function useEventChallengePhotoCameraScreen({
       const upload = await uploadPhoto({
         fileUri: selectedPhotoUri,
       });
-      if (!upload.ok || !upload.path) {
+      if (!upload.ok || upload.mediaId == null) {
         showEventMediaUploadErrorAlert(null, t);
         return;
       }
 
       try {
         const answer = await eventRepository.submitEventChallengeAnswer(eventId, challengeId, {
-          photos: [upload.path],
+          media_ids: [upload.mediaId],
         });
         if (!answer) {
           showChallengeAnswerErrorAlert(null, t);

@@ -4,7 +4,6 @@ import { EventDetailMapAppPickerSheet } from './EventDetailMapAppPickerSheet';
 import { EventDetailOverviewAddressCard } from './EventDetailOverviewAddressCard';
 import { EventDetailOverviewCreatorsRow } from './EventDetailOverviewCreatorsRow';
 import { EventDetailOverviewDateCard } from './EventDetailOverviewDateCard';
-import { EventDetailOverviewGuestListSection } from './EventDetailOverviewGuestListSection';
 import { EventDetailOverviewGuestsSummaryCard } from './EventDetailOverviewGuestsSummaryCard';
 import {
   isEventDetailBeforeStartCountdownVisible,
@@ -90,7 +89,7 @@ export const EventDetailOverviewTab = memo(function EventDetailOverviewTab({
         guestsPendingCount={guestsPendingCount}
       />
 
-      <EventDetailOverviewGuestListSection goingGuests={goingGuests} />
+      {/* <EventDetailOverviewGuestListSection goingGuests={goingGuests} /> */}
     </>
   );
 });

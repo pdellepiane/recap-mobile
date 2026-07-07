@@ -1,5 +1,6 @@
 import { firstNameFromDisplayName } from '../utils/eventDisplay';
 import { useHomeFeed } from './useHomeFeed';
+import { useHomeJoinEvent } from './useHomeJoinEvent';
 import { EventType } from '@/src/core/api/types';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
@@ -15,6 +16,13 @@ const SIN_ENVOLTURAS_MARKETING_URL = 'https://sinenvolturas.com/evento/crear/tip
 export function useHomeScreen() {
   const { session, refreshUser } = useAuth();
   const { goToEventDetail } = useCoordinator();
+  const {
+    isJoinEventSheetOpen,
+    onOpenJoinEvent,
+    onJoinEventSheetClose,
+    onJoinEventScanQrPress,
+    onJoinEventEnterCodePress,
+  } = useHomeJoinEvent();
   const invalidateRemoteImageCache = useInvalidateRemoteImageCache();
   const {
     banners,
@@ -73,5 +81,10 @@ export function useHomeScreen() {
     handleRefresh,
     handleOpenEvent,
     handleSlidePress,
+    handleOpenJoinEvent: onOpenJoinEvent,
+    isJoinEventSheetOpen,
+    onJoinEventSheetClose,
+    onJoinEventScanQrPress,
+    onJoinEventEnterCodePress,
   };
 }

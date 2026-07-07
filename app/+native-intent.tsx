@@ -21,7 +21,11 @@ export function redirectSystemPath({ path, initial }: RedirectSystemPathOptions)
 
   // If the resolved path is not found, return the not found path.
   if (!appActionPath) {
-    return actionPath.startsWith('/events/') ? routePaths.notFound : path;
+    const isKnownMissing =
+      actionPath.startsWith('/events/') ||
+      actionPath.startsWith('/join') ||
+      actionPath.startsWith('join');
+    return isKnownMissing ? routePaths.notFound : path;
   }
 
   /*

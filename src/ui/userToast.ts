@@ -8,7 +8,7 @@ export type UserToastPayload = {
   variant: UserToastVariant;
 };
 
-const DEFAULT_DURATION_MS = 1500;
+const DEFAULT_DURATION_MS = 3000;
 
 type Listener = () => void;
 

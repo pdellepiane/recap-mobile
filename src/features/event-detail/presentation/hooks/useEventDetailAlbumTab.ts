@@ -44,7 +44,7 @@ export function useEventDetailAlbumTab({
     displayPhotos,
     onFaceSearchFabPress,
     onUploadSheetClose,
-    onGoToProfilePress,
+    onGoToProfile,
     onClearFaceSearch,
     onFaceSearchPhotoLike,
   } = useEventDetailAlbumFaceSearch({ eventId, avatarUrl, t });
@@ -60,13 +60,13 @@ export function useEventDetailAlbumTab({
       onFabPress: onFaceSearchFabPress,
       isUploadSheetOpen,
       onUploadSheetClose,
-      onGoToProfilePress,
+      onGoToProfile,
     });
     return () => setOverlay?.(null);
   }, [
     isUploadSheetOpen,
     onFaceSearchFabPress,
-    onGoToProfilePress,
+    onGoToProfile,
     onUploadSheetClose,
     setOverlay,
   ]);

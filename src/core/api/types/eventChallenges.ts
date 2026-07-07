@@ -89,7 +89,7 @@ export type EventChallengeCreateResponse = {
 /** POST /api/events/:id/challenges/:challengeId/answers */
 export type EventChallengeAnswerPostBody = {
   event_challenge_option_id?: number;
-  photos?: string[];
+  media_ids?: number[];
 };
 
 export type EventChallengeAnswerPostResponse = {

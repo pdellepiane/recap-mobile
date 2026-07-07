@@ -20,8 +20,6 @@ export function userFromApiPayload(remote: LoginCodeUserPayload): User {
         ? fullNameTrimmed
         : remote.email;
   const role: AppMemberRole = 'assistant';
-  const phone = remote.full_phone?.trim();
-  const lang = remote.language?.name?.trim();
   const avatarRaw = trimOrUndefined(remote.avatar ?? undefined);
   return {
     id: String(remote.id),
@@ -31,7 +29,5 @@ export function userFromApiPayload(remote: LoginCodeUserPayload): User {
     lastName,
     avatarUrl: avatarRaw ? resolveApiAssetUrl(avatarRaw) : undefined,
     role,
-    fullPhone: phone && phone.length > 0 ? phone : undefined,
-    languageName: lang && lang.length > 0 ? lang : undefined,
   };
 }

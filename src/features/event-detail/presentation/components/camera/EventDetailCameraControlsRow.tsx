@@ -15,6 +15,7 @@ type Props = {
   flashOffLabel: string;
   takePictureLabel: string;
   switchCameraLabel: string;
+  isQrScanner: boolean;
   onToggleFlash: () => void;
   onToggleFacing: () => void;
   onCapture: () => void | Promise<void>;
@@ -29,6 +30,7 @@ export function EventDetailCameraControlsRow({
   flashOffLabel,
   takePictureLabel,
   switchCameraLabel,
+  isQrScanner,
   onToggleFlash,
   onToggleFacing,
   onCapture,
@@ -58,20 +60,22 @@ export function EventDetailCameraControlsRow({
           resizeMode="contain"
         />
       </Pressable>
-      <Pressable
-        onPress={() => void onCapture()}
-        disabled={!cameraReady || capturing}
-        hitSlop={12}
-        style={({ pressed }) => [
-          styles.shutterOuter,
-          (!cameraReady || capturing) && styles.shutterDisabled,
-          pressed && styles.pressed,
-        ]}
-        accessibilityRole="button"
-        accessibilityLabel={takePictureLabel}
-      >
-        <View style={styles.shutterInner} />
-      </Pressable>
+      {!isQrScanner ? (
+        <Pressable
+          onPress={() => void onCapture()}
+          disabled={!cameraReady || capturing}
+          hitSlop={12}
+          style={({ pressed }) => [
+            styles.shutterOuter,
+            (!cameraReady || capturing) && styles.shutterDisabled,
+            pressed && styles.pressed,
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel={takePictureLabel}
+        >
+          <View style={styles.shutterInner} />
+        </Pressable>
+      ) : null}
       <Pressable
         onPress={onToggleFacing}
         hitSlop={10}

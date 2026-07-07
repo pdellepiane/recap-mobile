@@ -9,8 +9,4 @@ export type User = {
   lastName?: string;
   /** Resolved URL for API `avatar` when present. */
   avatarUrl?: string;
-  /** From API `full_phone` when present. */
-  fullPhone?: string;
-  /** From API `language.name` when present. */
-  languageName?: string;
 };

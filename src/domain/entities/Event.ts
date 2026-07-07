@@ -33,7 +33,9 @@ export type Event = {
   organizerUserIdsResolved?: boolean;
   hosts?: EventHost[];
   guests?: EventGuest[];
-  /** From GET /api/events/:id `show_guest_list` when present. */
+  /** From GET /api/events/:id `is_visible` (legacy: `show_guest_list`). */
   showGuestList?: boolean;
+  /** From GET /api/events/:id `is_public`. */
+  isPublic?: boolean;
   shareUrl: string;
 };

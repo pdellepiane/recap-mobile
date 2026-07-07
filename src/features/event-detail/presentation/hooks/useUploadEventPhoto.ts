@@ -16,6 +16,7 @@ type UploadPhotoParams = {
 export type UploadEventPhotoResult = {
   ok: boolean;
   path?: string;
+  mediaId?: number;
 };
 
 /**

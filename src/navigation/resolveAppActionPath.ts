@@ -1,3 +1,4 @@
+import { resolveJoinEventCodeAppPath } from './resolveJoinCodeActionPath';
 import { routePaths } from './routes';
 import { EventDetailTab } from '@/src/navigation/eventDetailTabs';
 
@@ -18,11 +19,17 @@ function isSafeAppActionPath(path: string): boolean {
  * - `/events/:eventId/media` — event_recap_active
  * - `/events/:eventId/media/:mediaId` — media_liked, media_uploaded
  * - `/events/:eventId/challenges/:challengeId` — challenge_added, challenge_deadline, challenge_answered, challenge_reminder
+ * - `/join?code=:code` or `/join/:code` — join event via invitation code
  */
 export function resolveAppActionPath(actionPath: string): string | null {
   const path = actionPath;
   if (!path || !isSafeAppActionPath(path)) {
     return null;
+  }
+
+  const joinPath = resolveJoinEventCodeAppPath(path);
+  if (joinPath) {
+    return joinPath;
   }
 
   const eventsMatch = path.match(/^\/events\/(\d+)(?:\/(.*))?$/);

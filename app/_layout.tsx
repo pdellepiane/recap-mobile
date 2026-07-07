@@ -87,6 +87,14 @@ export default function RootLayout() {
                   name="in-app-web"
                   options={{ headerShown: false, presentation: 'modal' }}
                 />
+                <Stack.Screen
+                  name="join-event-code"
+                  options={{ headerShown: false, presentation: 'modal' }}
+                />
+                <Stack.Screen
+                  name="qr-scanner"
+                  options={{ headerShown: false, presentation: 'modal' }}
+                />
                 <Stack.Screen name="event/[id]" options={{ headerShown: false }} />
                 <Stack.Screen name="not-found" options={{ headerShown: false }} />
               </Stack>

@@ -4,6 +4,7 @@ export * from './EventDetailCameraGalleryButton';
 export * from './EventDetailCameraHeader';
 export * from './EventDetailCameraInfoButton';
 export * from './EventDetailCameraLoadingView';
-export * from './EventDetailCameraUploadOverlay';
 export * from './EventDetailCameraPermissionView';
 export * from './EventDetailCameraPreviewFooter';
+// export * from './EventDetailCameraQrOverlay';
+export * from './EventDetailCameraUploadOverlay';

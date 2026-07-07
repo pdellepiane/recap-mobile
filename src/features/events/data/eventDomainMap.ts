@@ -120,7 +120,12 @@ export function mapEventDetailDataToDomain(data: EventDetailData): Event {
 
   const id = String(data.id);
   const showGuestList =
-    typeof data.show_guest_list === 'boolean' ? data.show_guest_list : undefined;
+    typeof data.show_guest_list === 'boolean'
+      ? data.show_guest_list
+      : data.is_visible != null
+        ? Boolean(data.is_visible)
+        : undefined;
+  const isPublic = data.is_public != null ? Boolean(data.is_public) : undefined;
   return {
     id,
     title: data.name,
@@ -135,5 +140,6 @@ export function mapEventDetailDataToDomain(data: EventDetailData): Event {
     ...(hosts.length > 0 ? { hosts } : {}),
     ...(eventGuests.length > 0 ? { guests: eventGuests } : {}),
     ...(showGuestList !== undefined ? { showGuestList } : {}),
+    ...(isPublic !== undefined ? { isPublic } : {}),
   };
 }

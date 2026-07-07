@@ -1,10 +1,12 @@
 /** PATCH /api/events/:id/settings */
 export type EventSettingsPatchBody = {
-  show_guest_list: boolean;
+  is_public: boolean;
+  is_visible: boolean;
 };
 
 export type EventSettingsPatchData = {
-  show_guest_list: boolean;
+  is_public: boolean;
+  is_visible: boolean;
 };
 
 export type EventSettingsPatchResponse = {

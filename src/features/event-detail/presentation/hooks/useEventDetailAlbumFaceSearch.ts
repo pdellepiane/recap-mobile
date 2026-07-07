@@ -64,7 +64,7 @@ export function useEventDetailAlbumFaceSearch({ eventId, avatarUrl, t }: Params)
     setIsUploadSheetOpen(false);
   }, []);
 
-  const onGoToProfilePress = useCallback(() => {
+  const onGoToProfile = useCallback(() => {
     setIsUploadSheetOpen(false);
     goToProfileTab();
   }, [goToProfileTab]);
@@ -108,7 +108,7 @@ export function useEventDetailAlbumFaceSearch({ eventId, avatarUrl, t }: Params)
     displayPhotos,
     onFaceSearchFabPress,
     onUploadSheetClose,
-    onGoToProfilePress,
+    onGoToProfile,
     onClearFaceSearch,
     onFaceSearchPhotoLike,
   };

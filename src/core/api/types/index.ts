@@ -11,3 +11,4 @@ export * from './eventReactions';
 export * from './eventSettings';
 export * from './homeEvents';
 export * from './notifications';
+export * from './eventJoin';

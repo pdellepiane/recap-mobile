@@ -1,6 +1,7 @@
 import { HomeBannerCarousel } from '../components/HomeBannerCarousel';
 import { HomeFeedCarouselSections } from '../components/HomeFeedCarouselSections';
 import { HomeHeader } from '../components/HomeHeader';
+import { JoinEventSheet } from '../components/JoinEventSheet';
 import { useHomeScreen } from '../hooks/useHomeScreen';
 import { images } from '@/src/assets/images';
 import { useTranslation } from '@/src/i18n';
@@ -23,6 +24,11 @@ export function HomeScreenPage() {
     handleRefresh,
     handleOpenEvent,
     handleSlidePress,
+    handleOpenJoinEvent,
+    isJoinEventSheetOpen,
+    onJoinEventSheetClose,
+    onJoinEventScanQrPress,
+    onJoinEventEnterCodePress,
   } = useHomeScreen();
   const { t } = useTranslation();
 
@@ -45,7 +51,11 @@ export function HomeScreenPage() {
         contentContainerStyle={styles.contentContainer}
         refreshControl={<AppRefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
       >
-        <HomeHeader greeting={t('home.greeting', { name: displayName })} />
+        <HomeHeader
+          greeting={t('home.greeting', { name: displayName })}
+          joinEventAccessibilityLabel={t('home.joinEventOpen')}
+          onOpenJoinEvent={handleOpenJoinEvent}
+        />
         <HomeBannerCarousel banners={banners} onSlidePress={handleSlidePress} />
         <HomeFeedCarouselSections
           hasEvents={hasEvents}
@@ -56,6 +66,12 @@ export function HomeScreenPage() {
           onOpenEvent={handleOpenEvent}
         />
       </ScrollView>
+      <JoinEventSheet
+        visible={isJoinEventSheetOpen}
+        onClose={onJoinEventSheetClose}
+        onScanQrPress={onJoinEventScanQrPress}
+        onEnterCodePress={onJoinEventEnterCodePress}
+      />
     </SafeAreaView>
   );
 }

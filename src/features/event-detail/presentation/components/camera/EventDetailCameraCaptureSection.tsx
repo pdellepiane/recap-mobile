@@ -51,6 +51,8 @@ type Props = {
   onToggleFacing: () => void;
   onCapture: () => void;
   onOpenGallery: () => void;
+  /** When set, enables QR scan mode (hides capture controls, scans barcodes). */
+  onBarcodeScanned?: (result: { data: string }) => void;
 };
 
 export function EventDetailCameraCaptureSection({
@@ -87,14 +89,13 @@ export function EventDetailCameraCaptureSection({
   onToggleFacing,
   onCapture,
   onOpenGallery,
+  onBarcodeScanned,
 }: Props) {
+  const isQrScanner = Boolean(onBarcodeScanned);
   const resolvedStageOverlay =
     stageOverlay ??
     (isUploading && selectedPhotoUri && uploadingLabel ? (
-      <EventDetailCameraUploadOverlay
-        photoUri={selectedPhotoUri}
-        uploadingLabel={uploadingLabel}
-      />
+      <EventDetailCameraUploadOverlay photoUri={selectedPhotoUri} uploadingLabel={uploadingLabel} />
     ) : null);
 
   return (
@@ -105,11 +106,13 @@ export function EventDetailCameraCaptureSection({
             ref={cameraRef}
             style={styles.cameraFrame}
             facing={facing}
-            flash={flashForCamera}
+            flash={isQrScanner ? 'off' : flashForCamera}
             enableTorch={facing === 'back' && flash === 'on'}
-            mode="picture"
+            mode={isQrScanner ? undefined : 'picture'}
             active
             onCameraReady={onCameraReady}
+            barcodeScannerSettings={isQrScanner ? { barcodeTypes: ['qr'] } : undefined}
+            onBarcodeScanned={onBarcodeScanned}
           />
         )}
 
@@ -148,6 +151,7 @@ export function EventDetailCameraCaptureSection({
 
         {showCamera && (
           <EventDetailCameraControlsRow
+            isQrScanner={isQrScanner}
             flash={flash}
             flashAvailable={facing === 'back'}
             cameraReady={cameraReady}
@@ -169,7 +173,7 @@ export function EventDetailCameraCaptureSection({
         ) : null}
       </View>
 
-      {showCamera && (
+      {showCamera && !isQrScanner && (
         <EventDetailCameraGalleryButton
           openPhotoGalleryLabel={openPhotoGalleryLabel}
           onOpenGallery={onOpenGallery}
@@ -219,5 +223,17 @@ const styles = StyleSheet.create({
   stageOverlaySlot: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 5,
+  },
+  cameraBottomRightSlot: {
+    position: 'absolute',
+    right: 20,
+    bottom: 24,
+    zIndex: 4,
+  },
+  cameraBottomLeftSlot: {
+    position: 'absolute',
+    left: 20,
+    bottom: 24,
+    zIndex: 4,
   },
 });

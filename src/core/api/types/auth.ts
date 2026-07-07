@@ -17,17 +17,8 @@ export type LoginCodeBody = {
   code: string;
 };
 
-export type LoginCodeLanguagePayload = {
-  id: number;
-  code: string;
-  region: string;
-  locale: string;
-  name: string;
-};
-
 /**
  * User resource from POST /api/auth/login-code or GET /api/user/me (`data`).
- * `language` may be omitted on some responses.
  */
 export type LoginCodeUserPayload = {
   id: number;
@@ -35,11 +26,8 @@ export type LoginCodeUserPayload = {
   firstname: string | null;
   lastname: string | null;
   full_name: string;
-  full_phone: string;
   /** Profile image path or URL from GET /api/user/me */
   avatar?: string | null;
-  language_id: number | null;
-  language?: LoginCodeLanguagePayload | null;
   created_at: string | null;
   updated_at: string | null;
 };

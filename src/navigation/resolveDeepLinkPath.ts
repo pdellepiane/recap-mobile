@@ -7,6 +7,8 @@
  * - `recap://events/:eventId/media`
  * - `recap://events/:eventId/media/:mediaId`
  * - `recap://events/:eventId/challenges/:challengeId`
+ * - `recap://join?code=:code` or `recap://join/:code`
+ * - `https://recap.sinenvolturas.com/join?code=:code`
  */
 export function resolveActionPathFromDeepLink(value: string): string {
   const trimmed = value.trim();
@@ -19,8 +21,8 @@ export function resolveActionPathFromDeepLink(value: string): string {
   }
 
   // Expo Router native-intent may pass custom scheme paths without a leading slash.
-  if (trimmed.startsWith('events/')) {
-    return `/${trimmed}`;
+  if (trimmed.startsWith('events/') || trimmed.startsWith('join')) {
+    return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
   }
 
   try {

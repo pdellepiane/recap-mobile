@@ -4,6 +4,9 @@ import { getUserToastSnapshot, subscribeUserToast, type UserToastVariant } from 
 import { images } from '@/src/assets/images';
 import { useSyncExternalStore } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const TOAST_TOP_GAP = 8;
 
 function toastStyles(variant: UserToastVariant) {
   if (variant === 'success') {
@@ -24,6 +27,7 @@ function toastStyles(variant: UserToastVariant) {
  * Global toast overlay — mount inside the event stack layout (above modals).
  */
 export function UserToastHost() {
+  const insets = useSafeAreaInsets();
   const toast = useSyncExternalStore(
     subscribeUserToast,
     getUserToastSnapshot,
@@ -37,7 +41,7 @@ export function UserToastHost() {
   const { toast: toastStyle, message: messageStyle, showCheck } = toastStyles(toast.variant);
 
   return (
-    <View style={styles.host} pointerEvents="box-none">
+    <View style={[styles.host, { paddingTop: insets.top + TOAST_TOP_GAP }]} pointerEvents="box-none">
       <View style={toastStyle}>
         {showCheck ? (
           <Image
@@ -62,7 +66,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 9999,
     elevation: 9999,
-    paddingTop: 14,
   },
   successToast: {
     flexDirection: 'row',

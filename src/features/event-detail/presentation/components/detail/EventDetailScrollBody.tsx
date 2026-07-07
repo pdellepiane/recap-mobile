@@ -1,7 +1,6 @@
 import { EventDetailTab } from '../../hooks/useEventDetailScreen';
 import { useEventDetailScrollBody } from '../../hooks/useEventDetailScrollBody';
 import { EventDetailHero } from './EventDetailHero';
-import { EventDetailOrganizerShareButton } from './EventDetailOrganizerShareButton';
 import { EventDetailTabsPanel } from './EventDetailTabsPanel';
 import { AlbumPhoto } from '@/src/features/event-detail/data/eventAlbum';
 import { EventChallenge } from '@/src/features/event-detail/data/eventChallenges';
@@ -151,6 +150,7 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
         eventDateIso={eventDateIso}
         title={title}
         onBackPress={onBackPress}
+        onSharePress={onShareEventPress}
         onReactionPress={onReactionPress}
         onProfileAvatarPress={onProfileAvatarPress}
         liveReactionImages={liveReactionImages}
@@ -160,10 +160,6 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
         totalInvitedGuestsCount={isOrganizer ? totalInvitedGuestsCount : undefined}
         onOpenGuestsModal={isOrganizer ? onOpenParticipantsModal : undefined}
       />
-
-      {isOrganizerAnSomeDayBeforeStartFlag && onShareEventPress ? (
-        <EventDetailOrganizerShareButton onPress={onShareEventPress} />
-      ) : null}
 
       <EventDetailTabsPanel
         activeTab={activeTab}
@@ -208,9 +204,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 80,
     flexGrow: 1,
-  },
-  hostActionsWrap: {
-    marginTop: -8,
-    marginBottom: 18,
   },
 });

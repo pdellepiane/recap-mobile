@@ -37,6 +37,8 @@ import type {
   EventMediaPostResponse,
   EventMediaSearchResponse,
   EventMediaUploadParams,
+  EventJoinByCodePostBody,
+  EventJoinByCodePostResponse,
   EventRankingListResponse,
   EventReactionKind,
   EventReactionPostResponse,
@@ -108,14 +110,19 @@ export class EventRepository {
     eventId: string,
     body: EventSettingsPatchBody,
     opts?: FetchOpts,
-  ): Promise<{ show_guest_list: boolean } | null> {
+  ): Promise<{ is_public: boolean; is_visible: boolean } | null> {
     try {
       const res = await this.api.patch<EventSettingsPatchResponse>(
         eventPaths.settings(eventId),
         body,
         bearer(opts),
       );
-      if (!res.status || !res.data || typeof res.data.show_guest_list !== 'boolean') {
+      if (
+        !res.status ||
+        !res.data ||
+        typeof res.data.is_public !== 'boolean' ||
+        typeof res.data.is_visible !== 'boolean'
+      ) {
         return null;
       }
       return res.data;
@@ -320,7 +327,7 @@ export class EventRepository {
   async uploadEventMedia(
     eventId: string,
     params: EventMediaUploadParams,
-  ): Promise<{ ok: boolean; path?: string }> {
+  ): Promise<{ ok: boolean; path?: string; mediaId?: number }> {
     try {
       const prepared = await prepareEventMediaUploadFile(params.fileUri);
       const formData = buildEventMediaFormData({
@@ -335,7 +342,12 @@ export class EventRepository {
         { auth: 'bearer' },
       );
       const path = res.data?.path?.trim();
-      return { ok: Boolean(res.status), path: path || undefined };
+      const mediaId = res.data?.id;
+      return {
+        ok: Boolean(res.status && mediaId != null),
+        path: path || undefined,
+        mediaId,
+      };
     } catch (e) {
       if (isApiRequestError(e)) {
         throw e;
@@ -544,5 +556,19 @@ export class EventRepository {
   async getHomeBanners(opts?: FetchOpts): Promise<HomeBannerItem[]> {
     const res = await this.api.get<HomeBannersListResponse>(homePaths.banners, bearer(opts));
     return parseHomeBannersBody(res);
+  }
+
+  /** POST /api/events/join-by-code — returns event id when join succeeds. */
+  async joinEventByInvitationCode(code: string, opts?: FetchOpts): Promise<string | null> {
+    const body: EventJoinByCodePostBody = { code: code.trim().toUpperCase() };
+    const res = await this.api.post<EventJoinByCodePostResponse>(
+      eventPaths.joinByCode,
+      body,
+      bearer(opts),
+    );
+    if (!res.status || res.data?.event_id == null) {
+      return null;
+    }
+    return String(res.data.event_id);
   }
 }
