@@ -1,6 +1,6 @@
+import { images } from '@/src/assets/images';
 import { colors, ScreenTitle } from '@/src/ui';
-import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 type Props = {
   greeting: string;
@@ -20,7 +20,7 @@ export function HomeHeader({ greeting, joinEventAccessibilityLabel, onOpenJoinEv
           accessibilityRole="button"
           accessibilityLabel={joinEventAccessibilityLabel}
         >
-          <Ionicons name="person-add-outline" size={24} color={colors.accent[500]} />
+          <Image source={images.home.joinEvent} style={styles.joinIcon} resizeMode="contain" />
         </Pressable>
       </View>
     </View>
@@ -50,6 +50,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.background.elevated,
     marginTop: 4,
+  },
+  joinIcon: {
+    width: 25,
+    height: 25,
+    tintColor: colors.accent[500],
   },
   pressed: {
     opacity: 0.86,

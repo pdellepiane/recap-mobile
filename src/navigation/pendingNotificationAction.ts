@@ -1,13 +1,29 @@
 /** Queued notification/deeplink action path for cold-start navigation after bootstrap. */
 
 let pendingAction: string | null = null;
+const listeners = new Set<() => void>();
 
-/** Queue an `action` path from a push tap or initial deeplink. */
+function notifyPendingListeners() {
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
+/** Subscribe to pending action queue updates (push, AppsFlyer, custom scheme). */
+export function subscribePendingNotificationAction(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** Queue an `action` path from a push tap, AppsFlyer link, or initial deeplink. */
 export function enqueueNotificationAction(actionPath: string): boolean {
   if (!actionPath) {
     return false;
   }
   pendingAction = actionPath;
+  notifyPendingListeners();
   return true;
 }
 

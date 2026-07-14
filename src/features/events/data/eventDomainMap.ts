@@ -1,9 +1,14 @@
 /**
  * Maps API event payloads (home lists + GET /api/events/:id) to domain {@link Event}.
  */
+import { buildEventInviteShareUrl } from './buildEventInviteShareUrl';
+import { normalizeEventApiDateTime } from './eventDateTime';
 import type { EventDetailData, HomeEventGuestItem, HomeEventItem } from '@/src/core/api/types';
 import type { Event } from '@/src/domain/entities';
-import { normalizeEventApiDateTime } from './eventDateTime';
+import {
+  isValidInvitationCode,
+  normalizeInvitationCode,
+} from '@/src/features/home/data/invitationCode';
 
 const SHARE_EVENT_BASE = 'https://recap.sinenvolturas.com/event';
 
@@ -126,6 +131,11 @@ export function mapEventDetailDataToDomain(data: EventDetailData): Event {
         ? Boolean(data.is_visible)
         : undefined;
   const isPublic = data.is_public != null ? Boolean(data.is_public) : undefined;
+  const invitationCodeRaw = data.invitation_code?.trim() ?? 'JOHN12';
+  console.log('invitationCodeRaw', invitationCodeRaw);
+  const invitationCode = invitationCodeRaw ? normalizeInvitationCode(invitationCodeRaw) : undefined;
+  console.log('invitationCode', invitationCode);
+  const hasInvitationCode = Boolean(invitationCode && isValidInvitationCode(invitationCode));
   return {
     id,
     title: data.name,
@@ -133,7 +143,9 @@ export function mapEventDetailDataToDomain(data: EventDetailData): Event {
     location,
     ...(city.length > 0 ? { city } : {}),
     ...(venue.length > 0 ? { venue } : {}),
-    shareUrl: shareUrlFromIdentity(id, data.slug),
+    shareUrl: hasInvitationCode
+      ? buildEventInviteShareUrl(invitationCode!)
+      : shareUrlFromIdentity(id, data.slug),
     ...(data.user_id != null ? { ownerUserId: String(data.user_id) } : {}),
     organizerUserIdsResolved: hasHostUserIds || data.user_id != null,
     ...(cover ? { coverImageUrl: cover } : {}),
@@ -141,5 +153,6 @@ export function mapEventDetailDataToDomain(data: EventDetailData): Event {
     ...(eventGuests.length > 0 ? { guests: eventGuests } : {}),
     ...(showGuestList !== undefined ? { showGuestList } : {}),
     ...(isPublic !== undefined ? { isPublic } : {}),
+    ...(hasInvitationCode ? { invitationCode } : {}),
   };
 }

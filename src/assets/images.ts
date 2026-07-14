@@ -52,6 +52,7 @@ export const images = {
   },
   home: {
     background: require('@/assets/images/home/background.png'),
+    joinEvent: require('@/assets/images/home/join-event-icon.png'),
     noEvents: require('@/assets/images/home/no-events-icon.png'),
   },
   notifications: {

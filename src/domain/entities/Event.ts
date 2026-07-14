@@ -37,5 +37,7 @@ export type Event = {
   showGuestList?: boolean;
   /** From GET /api/events/:id `is_public`. */
   isPublic?: boolean;
+  /** From GET /api/events/:id `invitation_code`. */
+  invitationCode?: string;
   shareUrl: string;
 };

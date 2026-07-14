@@ -1,9 +1,9 @@
-/** POST /api/events/join-by-code — join an event with a 6-character invitation code. */
-export type EventJoinByCodePostBody = {
-  code: string;
+/** POST /api/events/join — join an event with a 6-character invitation code. */
+export type EventJoinPostBody = {
+  invitation_code: string;
 };
 
-export type EventJoinByCodePostResponse = {
+export type EventJoinPostResponse = {
   status: boolean;
   data?: {
     event_id: number | string;

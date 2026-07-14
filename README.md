@@ -49,13 +49,29 @@ Expo inlines `EXPO_PUBLIC_*` at **build time**. After changing them, restart Met
 |----------|---------|
 | `EXPO_PUBLIC_API_BASE_URL` | e.g. `https://dev.api.recap.sinenvolturas.com` for dev |
 | `EXPO_PUBLIC_MIXPANEL_TOKEN` | Analytics (optional locally) |
+| `EXPO_PUBLIC_APPSFLYER_DEV_KEY` | AppsFlyer dev key — required for native attribution / OneLink builds |
+| `EXPO_PUBLIC_APPSFLYER_APP_ID` | iOS App Store numeric ID (required on iOS) |
+| `EXPO_PUBLIC_APPSFLYER_UNIVERSAL_LINK_DOMAINS` | Comma-separated hosts, e.g. `recap.onelink.me,recap.sinenvolturas.com` |
+| `EXPO_PUBLIC_APPSFLYER_ONELINK_PATH_PREFIX` | Optional Android path prefix for OneLink template, e.g. `/DvWi` |
 
 Example `.env` in the project root (not committed if secrets differ per dev):
 
 ```bash
 EXPO_PUBLIC_API_BASE_URL=https://dev.api.recap.sinenvolturas.com
 EXPO_PUBLIC_MIXPANEL_TOKEN=
+EXPO_PUBLIC_APPSFLYER_DEV_KEY=K2xxxxxxxx
+EXPO_PUBLIC_APPSFLYER_APP_ID=1234567890
+EXPO_PUBLIC_APPSFLYER_UNIVERSAL_LINK_DOMAINS=recap.onelink.me,recap.sinenvolturas.com
+EXPO_PUBLIC_APPSFLYER_ONELINK_PATH_PREFIX=/DvWi
 ```
+
+### AppsFlyer (OneLink / deferred deep links)
+
+AppsFlyer is wired through `AppsFlyerSync` and reuses the same `/events/:id/...` and `/join?code=...` action paths as push notifications. Set OneLink custom parameters in the AppsFlyer dashboard:
+
+- `action` or `deep_link_value` — e.g. `/events/42`, `/events/42/media/99`, `/join?code=ABC123`
+
+After adding or changing AppsFlyer env vars, create a **new native build** (`eas build` or `npx expo prebuild`). AppsFlyer does not run in Expo Go.
 
 ### Scripts
 

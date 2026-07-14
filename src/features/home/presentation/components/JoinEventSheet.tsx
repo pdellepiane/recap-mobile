@@ -31,11 +31,7 @@ export const JoinEventSheet = memo(function JoinEventSheet({
       />
 
       <View style={styles.heroIconWrap}>
-        <Image
-          source={images.homeBanner.state3.emojiParty}
-          style={styles.heroIcon}
-          resizeMode="contain"
-        />
+        <Image source={images.home.joinEvent} style={styles.heroIcon} resizeMode="contain" />
       </View>
 
       <Text style={styles.title}>{t('home.joinEventTitle')}</Text>
@@ -76,8 +72,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   heroIcon: {
-    width: 40,
-    height: 40,
+    width: 45,
+    height: 45,
+    tintColor: colors.accent[500],
   },
   title: {
     color: colors.neutral.primary,

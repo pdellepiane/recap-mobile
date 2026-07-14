@@ -37,8 +37,8 @@ import type {
   EventMediaPostResponse,
   EventMediaSearchResponse,
   EventMediaUploadParams,
-  EventJoinByCodePostBody,
-  EventJoinByCodePostResponse,
+  EventJoinPostBody,
+  EventJoinPostResponse,
   EventRankingListResponse,
   EventReactionKind,
   EventReactionPostResponse,
@@ -558,14 +558,10 @@ export class EventRepository {
     return parseHomeBannersBody(res);
   }
 
-  /** POST /api/events/join-by-code — returns event id when join succeeds. */
+  /** POST /api/events/join — returns event id when join succeeds (201). */
   async joinEventByInvitationCode(code: string, opts?: FetchOpts): Promise<string | null> {
-    const body: EventJoinByCodePostBody = { code: code.trim().toUpperCase() };
-    const res = await this.api.post<EventJoinByCodePostResponse>(
-      eventPaths.joinByCode,
-      body,
-      bearer(opts),
-    );
+    const body: EventJoinPostBody = { invitation_code: code.trim().toUpperCase() };
+    const res = await this.api.post<EventJoinPostResponse>(eventPaths.join, body, bearer(opts));
     if (!res.status || res.data?.event_id == null) {
       return null;
     }

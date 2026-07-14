@@ -1,4 +1,5 @@
 import { ProfileAvatarPickerSheet } from '../components/ProfileAvatarPickerSheet';
+import { ProfileDeleteAccountSheet } from '../components/ProfileDeleteAccountSheet';
 import { ProfileFooter } from '../components/ProfileFooter';
 import { ProfileHeader } from '../components/ProfileHeader';
 import { ProfileMenuRow } from '../components/ProfileMenuRow';
@@ -16,6 +17,8 @@ export const ProfileScreenPage = () => {
     isLoading,
     isRefreshing,
     isSigningOut,
+    isDeleteAccountSheetOpen,
+    isDeletingAccount,
     displayName,
     initials,
     avatarUrl,
@@ -27,6 +30,9 @@ export const ProfileScreenPage = () => {
     pickAvatarFromGallery,
     version,
     handleLogout,
+    openDeleteAccountSheet,
+    closeDeleteAccountSheet,
+    confirmDeleteAccount,
     handleAccountPress,
     handleRate,
     handleOpenExternalLink,
@@ -58,6 +64,12 @@ export const ProfileScreenPage = () => {
           label={t('profile.menuAccount')}
           iconSource={images.profile.username}
           onPress={handleAccountPress}
+        />
+
+        <ProfileMenuRow
+          label={t('profile.menuDeleteAccount')}
+          iconSource={images.common.remove}
+          onPress={openDeleteAccountSheet}
         />
 
         <Text style={styles.sectionTitle}>{t('profile.sectionOther')}</Text>
@@ -105,6 +117,14 @@ export const ProfileScreenPage = () => {
         onClose={closeAvatarPickerSheet}
         onPickFromCamera={pickAvatarFromCamera}
         onPickFromGallery={pickAvatarFromGallery}
+      />
+      <ProfileDeleteAccountSheet
+        visible={isDeleteAccountSheetOpen}
+        isDeleting={isDeletingAccount}
+        onClose={closeDeleteAccountSheet}
+        onConfirm={() => {
+          void confirmDeleteAccount();
+        }}
       />
     </SafeAreaView>
   );

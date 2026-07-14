@@ -16,7 +16,7 @@ import { Alert, Platform } from 'react-native';
 export function useProfileScreen() {
   const { t } = useTranslation();
   const { profile, isLoading } = useProfile();
-  const { logout, refreshUser } = useAuth();
+  const { logout, deleteAccount, refreshUser } = useAuth();
   const { goToProfileEdit } = useCoordinator();
   const {
     isAvatarPickerSheetOpen,
@@ -27,6 +27,8 @@ export function useProfileScreen() {
     pickAvatarFromGallery,
   } = useProfileAvatarUpload();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isDeleteAccountSheetOpen, setIsDeleteAccountSheetOpen] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const displayName = profile?.name ?? '-';
@@ -61,6 +63,35 @@ export function useProfileScreen() {
     ]);
   }, [performLogout, t]);
 
+  const openDeleteAccountSheet = useCallback(() => {
+    if (isDeletingAccount || isSigningOut) {
+      return;
+    }
+    setIsDeleteAccountSheetOpen(true);
+  }, [isDeletingAccount, isSigningOut]);
+
+  const closeDeleteAccountSheet = useCallback(() => {
+    if (isDeletingAccount) {
+      return;
+    }
+    setIsDeleteAccountSheetOpen(false);
+  }, [isDeletingAccount]);
+
+  const confirmDeleteAccount = useCallback(async () => {
+    if (isDeletingAccount) {
+      return;
+    }
+    setIsDeletingAccount(true);
+    try {
+      await deleteAccount();
+      setIsDeleteAccountSheetOpen(false);
+    } catch {
+      Alert.alert(t('profile.deleteAccountError'));
+    } finally {
+      setIsDeletingAccount(false);
+    }
+  }, [deleteAccount, isDeletingAccount, t]);
+
   const handleAccountPress = useCallback(() => {
     goToProfileEdit();
   }, [goToProfileEdit]);
@@ -94,6 +125,8 @@ export function useProfileScreen() {
     isLoading,
     isRefreshing,
     isSigningOut,
+    isDeleteAccountSheetOpen,
+    isDeletingAccount,
     displayName,
     initials,
     avatarUrl,
@@ -105,6 +138,9 @@ export function useProfileScreen() {
     pickAvatarFromGallery,
     version,
     handleLogout,
+    openDeleteAccountSheet,
+    closeDeleteAccountSheet,
+    confirmDeleteAccount,
     handleAccountPress,
     handleRate,
     handleOpenExternalLink,

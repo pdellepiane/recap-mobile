@@ -1,0 +1,78 @@
+/** @type {import('expo/config').ExpoConfig} */
+const appJson = require('./app.json');
+
+const appsFlyerDevKey = process.env.EXPO_PUBLIC_APPSFLYER_DEV_KEY;
+const appsFlyerUniversalLinkDomains = process.env.EXPO_PUBLIC_APPSFLYER_UNIVERSAL_LINK_DOMAINS
+  ? process.env.EXPO_PUBLIC_APPSFLYER_UNIVERSAL_LINK_DOMAINS.split(',')
+      .map((domain) => domain.trim())
+      .filter(Boolean)
+  : [];
+const appsFlyerOneLinkPathPrefix = process.env.EXPO_PUBLIC_APPSFLYER_ONELINK_PATH_PREFIX?.trim();
+
+const plugins = [...(appJson.expo.plugins ?? [])];
+
+if (appsFlyerDevKey) {
+  plugins.push([
+    'react-native-appsflyer',
+    {
+      shouldUseStrictMode: false,
+      shouldUsePurchaseConnector: false,
+      preferAppsFlyerBackupRules: false,
+    },
+  ]);
+  plugins.push('./plugins/withAppsFlyerAndroidOnNewIntent');
+  plugins.push('./plugins/withAndroidBackupRulesManifestMerge');
+}
+
+function buildAndroidIntentFilters() {
+  if (appsFlyerUniversalLinkDomains.length === 0) {
+    return undefined;
+  }
+
+  const httpsFilters = appsFlyerUniversalLinkDomains.map((host) => ({
+    action: 'VIEW',
+    autoVerify: true,
+    category: ['BROWSABLE', 'DEFAULT'],
+    data: [
+      {
+        scheme: 'https',
+        host,
+        ...(appsFlyerOneLinkPathPrefix ? { pathPrefix: appsFlyerOneLinkPathPrefix } : {}),
+      },
+    ],
+  }));
+
+  return [
+    ...httpsFilters,
+    {
+      action: 'VIEW',
+      category: ['BROWSABLE', 'DEFAULT'],
+      data: [{ scheme: appJson.expo.scheme ?? 'recap' }],
+    },
+  ];
+}
+
+const androidIntentFilters = buildAndroidIntentFilters();
+console.log('appsFlyerUniversalLinkDomains', appsFlyerUniversalLinkDomains);
+/** @param {import('expo/config').ConfigContext} ctx */
+module.exports = ({ config }) => ({
+  ...appJson.expo,
+  ...config,
+  ios: {
+    ...appJson.expo.ios,
+    ...(appsFlyerUniversalLinkDomains.length > 0
+      ? {
+          associatedDomains: appsFlyerUniversalLinkDomains.map((domain) => `applinks:${domain}`),
+        }
+      : {}),
+  },
+  android: {
+    ...appJson.expo.android,
+    ...(androidIntentFilters
+      ? {
+          intentFilters: androidIntentFilters,
+        }
+      : {}),
+  },
+  plugins,
+});

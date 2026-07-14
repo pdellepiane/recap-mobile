@@ -28,6 +28,8 @@ type AuthContextValue = {
   requestLoginCode: (email: string) => Promise<void>;
   loginWithCode: (email: string, code: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** DELETE /api/user — schedules deletion, then clears local session (signed out). */
+  deleteAccount: () => Promise<void>;
   /** GET /api/user/me — updates session + SecureStore when successful. */
   refreshUser: () => Promise<boolean>;
 };
@@ -137,6 +139,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [refreshUser],
   );
 
+  const clearLocalSession = useCallback(async () => {
+    setAuthAccessToken(null);
+    await clearPersistedSession();
+    analytics.clearAll();
+    setSession(null);
+  }, []);
+
   const logout = useCallback(async () => {
     refreshGenerationRef.current += 1;
     refreshAbortRef.current?.abort();
@@ -149,12 +158,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       await authRepository.logout();
     } finally {
-      setAuthAccessToken(null);
-      await Promise.all([clearPersistedSession()]);
-      analytics.clearAll();
-      setSession(null);
+      await clearLocalSession();
     }
-  }, []);
+  }, [clearLocalSession]);
+
+  const deleteAccount = useCallback(async () => {
+    refreshGenerationRef.current += 1;
+    refreshAbortRef.current?.abort();
+    refreshAbortRef.current = null;
+    try {
+      await notificationRepository.deletePushToken();
+    } catch {
+      // Best effort — proceed with account deletion even if token removal fails.
+    }
+    await authRepository.deleteAccount();
+    await clearLocalSession();
+  }, [clearLocalSession]);
 
   const value = useMemo(
     () => ({
@@ -163,9 +182,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       requestLoginCode,
       loginWithCode,
       logout,
+      deleteAccount,
       refreshUser,
     }),
-    [isReady, session, requestLoginCode, loginWithCode, logout, refreshUser],
+    [isReady, session, requestLoginCode, loginWithCode, logout, deleteAccount, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

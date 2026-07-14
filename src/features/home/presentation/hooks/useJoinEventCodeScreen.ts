@@ -1,13 +1,15 @@
 import { eventRepository } from '@/src/core/di/container';
-import { isApiRequestError } from '@/src/core/http/ApiRequestError';
 import { useMountedRef } from '@/src/core/hooks/useMountedRef';
 import {
   INVITATION_CODE_LENGTH,
   isValidInvitationCode,
   normalizeInvitationCode,
 } from '@/src/features/home/data/invitationCode';
+import {
+  attemptJoinEventByInvitationCode,
+  resolveJoinEventInvitationErrorMessage,
+} from '@/src/features/home/presentation/utils/joinEventInvitationFeedback';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
-import { showShortUserMessage } from '@/src/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TFunction } from 'i18next';
 import type { TextInput } from 'react-native';
@@ -53,6 +55,20 @@ export function useJoinEventCodeScreen({ t, initialCode }: Params) {
       setErrorMessage('');
 
       try {
+        if (options?.fromDeepLink) {
+          const eventId = await attemptJoinEventByInvitationCode(normalized, t);
+          if (!mountedRef.current) {
+            return;
+          }
+          if (!eventId) {
+            goBack();
+            return;
+          }
+          goBack();
+          goToEventDetail(eventId);
+          return;
+        }
+
         const eventId = await eventRepository.joinEventByInvitationCode(normalized);
         if (!mountedRef.current) {
           return;
@@ -68,12 +84,8 @@ export function useJoinEventCodeScreen({ t, initialCode }: Params) {
         if (!mountedRef.current) {
           return;
         }
-        if (isApiRequestError(error)) {
-          setHasError(true);
-          setErrorMessage(error.message || t('home.joinEventCodeInvalid'));
-          return;
-        }
-        showShortUserMessage(t('home.joinEventCodeError'));
+        setHasError(true);
+        setErrorMessage(resolveJoinEventInvitationErrorMessage(error, t));
       } finally {
         if (mountedRef.current) {
           setIsSubmitting(false);

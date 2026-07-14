@@ -53,6 +53,16 @@ export type LogoutSuccessResponse = {
   message: string;
 };
 
+/** DELETE /api/user — schedules account deletion. */
+export type DeleteAccountResponse = {
+  data: {
+    deletion_scheduled_at: string;
+  } | null;
+  status: boolean;
+  errors: unknown;
+  error: string | null;
+};
+
 export type ValidationErrorResponse = {
   status: boolean;
   errors: Record<string, string[] | string>;

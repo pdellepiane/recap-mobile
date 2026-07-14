@@ -1,5 +1,5 @@
-import { EventDetailShareUrlRow } from './EventDetailShareUrlRow';
 import { useEventDetailShareSheet } from '../../hooks/useEventDetailShareSheet';
+import { EventDetailShareUrlRow } from './EventDetailShareUrlRow';
 import { images } from '@/src/assets';
 import { useTranslation } from '@/src/i18n';
 import { Button, CloseButton, SlideUpBottomModal, colors } from '@/src/ui';

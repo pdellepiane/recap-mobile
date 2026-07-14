@@ -29,6 +29,8 @@ export type EventDetailData = {
   guests?: EventDetailGuestsPayload;
   /** When omitted, UI may default until PATCH or a newer payload supplies it. */
   show_guest_list?: boolean;
+  /** Event join invitation code (6-char alphanumeric when present). */
+  invitation_code?: string;
   created_at: string;
   updated_at: string;
 };

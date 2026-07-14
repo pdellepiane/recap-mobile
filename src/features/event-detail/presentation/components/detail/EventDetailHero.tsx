@@ -134,7 +134,12 @@ export const EventDetailHero = memo(function EventDetailHero({
               style={styles.heroIconCircle}
               accessibilityLabel={t('eventDetail.shareEvent')}
             >
-              <ExpoImage source={images.common.share} style={styles.heroIcon} contentFit="contain" />
+              <ExpoImage
+                source={images.common.share}
+                style={styles.heroIcon}
+                contentFit="contain"
+                tintColor={colors.neutral.primary}
+              />
             </Button>
           ) : null}
         </View>
