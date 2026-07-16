@@ -1,3 +1,4 @@
+import { logMixpanelEvent } from './devEventLog';
 import { ANALYTICS_EVENTS } from './events';
 import {
   flush as mpFlush,
@@ -56,8 +57,11 @@ const init = async (appUserID?: string) => {
 };
 
 const trackEvent = async (eventName: string, properties?: Record<string, unknown>) => {
+  // Dev-only mirror to the Metro console + local JSONL file (no-op in production).
+  logMixpanelEvent(eventName, properties);
   mpTrack(eventName, properties);
-  if (AppState.currentState !== 'active') {
+  // Flush immediately in dev (instant dashboard visibility) or when backgrounded.
+  if (__DEV__ || AppState.currentState !== 'active') {
     mpFlush();
   }
 };

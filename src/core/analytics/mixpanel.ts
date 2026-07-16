@@ -7,6 +7,14 @@ if (!projectToken) {
   throw new Error('Mixpanel project token is not set');
 }
 
+/**
+ * Data-residency server URL. If the Mixpanel project is hosted in the EU/IN region,
+ * events silently never appear in the dashboard unless the ingestion host matches.
+ * Set `EXPO_PUBLIC_MIXPANEL_SERVER_URL` (e.g. `https://api-eu.mixpanel.com`) when needed.
+ * Defaults to the US ingestion endpoint.
+ */
+const serverURL = process.env.EXPO_PUBLIC_MIXPANEL_SERVER_URL?.trim() || 'https://api.mixpanel.com';
+
 const trackAutomaticEvents = false;
 let initialized = false;
 let enabled = projectToken.trim().length > 0;
@@ -19,8 +27,16 @@ export const init = async (appUserID?: string) => {
   }
   mixpanel.setLoggingEnabled(__DEV__);
   mixpanel.setFlushOnBackground(true);
-  await mixpanel.init();
+  // In dev, flush every single event so it shows up in the dashboard / debugger immediately.
+  if (__DEV__) {
+    mixpanel.setFlushBatchSize(1);
+  }
+  await mixpanel.init(undefined, undefined, serverURL);
   initialized = true;
+  if (__DEV__) {
+    // eslint-disable-next-line no-console
+    console.log(`📊 [MIXPANEL] initialized (server=${serverURL})`);
+  }
   if (appUserID) {
     mixpanel.identify(appUserID);
   }
