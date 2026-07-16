@@ -35,6 +35,7 @@ export const ProfileDeleteAccountSheet = memo(function ProfileDeleteAccountSheet
           loadingText={t('profile.deletingAccount')}
           onPress={onConfirm}
           style={styles.deleteButton}
+          textStyle={styles.deleteButtonText}
           accessibilityLabel={t('profile.deleteAccountConfirmYes')}
         />
         <Button
@@ -77,5 +78,8 @@ const styles = StyleSheet.create({
   },
   deleteButton: {
     backgroundColor: colors.states.error,
+  },
+  deleteButtonText: {
+    color: colors.neutral.primary,
   },
 });
