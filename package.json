@@ -1,7 +1,7 @@
 {
   "name": "recap",
   "main": "expo-router/entry",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "scripts": {
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
@@ -16,17 +16,20 @@
     "eas:credentials:android": "eas credentials -p android",
     "eas:credentials:ios": "eas credentials -p ios",
     "eas:env:development": "eas env:pull --environment development",
+    "eas:env:qa": "eas env:pull --environment preview",
     "eas:env:production": "eas env:pull --environment production",
     "eas:build:dev:ios": "eas build --profile development --platform ios",
     "eas:build:dev:ios:local": "eas build --profile development --platform ios --local",
     "eas:build:dev:android": "eas build --profile development --platform android",
     "eas:build:dev:android:local": "eas build --profile development --platform android --local",
+    "eas:build:qa:ios": "eas build --profile qa --platform ios",
+    "eas:build:qa:ios:submit": "eas build --profile qa --platform ios --auto-submit",
+    "eas:build:qa:android": "eas build --profile qa --platform android",
+    "eas:build:qa:android:submit": "eas build --profile qa --platform android --auto-submit",
     "eas:build:prod:ios": "eas build --profile production --platform ios",
-    "eas:build:prod:android": "eas build --profile production --platform android",
     "eas:build:prod:ios:submit": "eas build --profile production --platform ios --auto-submit",
-    "eas:build:prod:android:submit": "eas build --profile production --platform android --auto-submit",
-    "eas:submit:ios": "eas submit --platform ios --profile production --latest",
-    "eas:submit:android": "eas submit --platform android --profile production --latest"
+    "eas:build:prod:android": "eas build --profile production --platform android",
+    "eas:build:prod:android:submit": "eas build --profile production --platform android --auto-submit"
   },
   "dependencies": {
     "@react-navigation/bottom-tabs": "^7.4.0",

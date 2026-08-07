@@ -11,6 +11,7 @@ import { fontFamilies } from '@/src/ui/typography';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+//
 export const ProfileScreenPage = () => {
   const { t } = useTranslation();
   const {
@@ -29,6 +30,7 @@ export const ProfileScreenPage = () => {
     pickAvatarFromCamera,
     pickAvatarFromGallery,
     version,
+    apiTargetSuffix,
     handleLogout,
     openDeleteAccountSheet,
     closeDeleteAccountSheet,
@@ -110,7 +112,12 @@ export const ProfileScreenPage = () => {
           onPress={() => handleOpenExternalLink('https://pontureclamo.com/sinenvolturas/')}
         />
 
-        <ProfileFooter version={version} isSigningOut={isSigningOut} onLogout={handleLogout} />
+        <ProfileFooter
+          version={version}
+          apiTargetSuffix={apiTargetSuffix}
+          isSigningOut={isSigningOut}
+          onLogout={handleLogout}
+        />
       </ScrollView>
       <ProfileAvatarPickerSheet
         visible={isAvatarPickerSheetOpen}

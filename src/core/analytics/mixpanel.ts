@@ -34,8 +34,7 @@ export const init = async (appUserID?: string) => {
   await mixpanel.init(undefined, undefined, serverURL);
   initialized = true;
   if (__DEV__) {
-    // eslint-disable-next-line no-console
-    console.log(`📊 [MIXPANEL] initialized (server=${serverURL})`);
+    // console.log(`📊 [MIXPANEL] initialized (server=${serverURL})`);
   }
   if (appUserID) {
     mixpanel.identify(appUserID);

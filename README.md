@@ -4,13 +4,13 @@ React Native app (Expo + Expo Router) for event hosts and guests: home feed, eve
 
 ## Resources
 
-| Resource | Link |
-|----------|------|
-| **API docs** (dev) | [Recap API — Swagger](https://dev.api.recap.sinenvolturas.com/docs/api#/) |
-| **Create events / accounts** (dev web) | [Sin Envolturas](https://se-v2-dev.jnq.io/) — hosts create events on the web; the app consumes the same backend |
-| **Design (Figma)** | [App — S+N](https://www.figma.com/design/LmOrsBZki157jdB1qsYXMA/App---S-N?node-id=1-2844&p=f&t=20gJ8uk9UKHUm54i-0) |
-| **EAS project** | [@sin-envolturas/recap](https://expo.dev/accounts/sin-envolturas/projects/recap) |
-| **Expo Orbit** | [expo.dev/orbit](https://expo.dev/orbit) · [docs](https://docs.expo.dev/build/orbit/) |
+| Resource                               | Link                                                                                                               |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **API docs** (dev)                     | [Recap API — Swagger](https://dev.api.recap.sinenvolturas.com/docs/api#/)                                          |
+| **Create events / accounts** (dev web) | [Sin Envolturas](https://se-v2-dev.jnq.io/) — hosts create events on the web; the app consumes the same backend    |
+| **Design (Figma)**                     | [App — S+N](https://www.figma.com/design/LmOrsBZki157jdB1qsYXMA/App---S-N?node-id=1-2844&p=f&t=20gJ8uk9UKHUm54i-0) |
+| **EAS project**                        | [@sin-envolturas/recap](https://expo.dev/accounts/sin-envolturas/projects/recap)                                   |
+| **Expo Orbit**                         | [expo.dev/orbit](https://expo.dev/orbit) · [docs](https://docs.expo.dev/build/orbit/)                              |
 
 **iOS bundle ID:** `com.sinenvolturas.recap` · **EAS owner:** `sin-envolturas`
 
@@ -18,16 +18,22 @@ React Native app (Expo + Expo Router) for event hosts and guests: home feed, eve
 
 ## Environments
 
-We use two EAS build profiles only: **`development`** and **`production`** (see `eas.json`).
+We use three EAS build profiles: **`development`**, **`qa`**, and **`production`** (see `eas.json`).
 
-The app talks to the backend via `EXPO_PUBLIC_API_BASE_URL`. If unset, `container.ts` falls back to the **dev API**.
+The backend is selected at build time through `EXPO_PUBLIC_API_BASE_URL` and
+`EXPO_PUBLIC_API_TARGET`. Both must be set in the EAS environment used for a release build.
 
-| Profile | Purpose | Env vars (expo.dev) | How you run the app |
-|---------|---------|----------------------|---------------------|
-| **development** | Day-to-day coding (camera, secure store, dev client) | `development` | 1) EAS build → install `.tar.gz` / `.apk` on simulator 2) `npx expo start --dev-client` |
-| **production** | TestFlight, App Store, Play Store | `production` | Standalone `.ipa` / `.aab` — no Metro |
+| Profile         | Build / distribution | EAS environment | Backend target | Version label | How you run the app                            |
+| --------------- | -------------------- | --------------- | -------------- | ------------- | ---------------------------------------------- |
+| **development** | Dev client, internal | `development`   | dev            | `D`           | Build once, then `npx expo start --dev-client` |
+| **qa**          | Store-signed release | `preview`       | dev            | `D`           | TestFlight / Play internal testing; no Metro   |
+| **production**  | Release build, store | `production`    | production     | `P`           | TestFlight, App Store, Play Store              |
 
-Configure **EAS Environment variables** on [expo.dev](https://expo.dev): Project → **Environment variables** → `development` and `production`. The development profile sets `"environment": "development"` in `eas.json`.
+Configure **EAS Environment variables** on [expo.dev](https://expo.dev): Project → **Environment variables** → `development`, `preview`, and `production`. The build profile remains named `qa`; it uses EAS's predefined `preview` environment.
+
+The `qa` build is optimized like production but points to the dev API. It is signed for store
+distribution so it can be uploaded to TestFlight and Play internal testing. It must never be
+released to customers or submitted for App Review.
 
 ### Important: plain `expo start` is not enough
 
@@ -45,19 +51,21 @@ Typical flow:
 
 Expo inlines `EXPO_PUBLIC_*` at **build time**. After changing them, restart Metro or create a **new** EAS build.
 
-| Variable | Purpose |
-|----------|---------|
-| `EXPO_PUBLIC_API_BASE_URL` | e.g. `https://dev.api.recap.sinenvolturas.com` for dev |
-| `EXPO_PUBLIC_MIXPANEL_TOKEN` | Analytics (optional locally) |
-| `EXPO_PUBLIC_APPSFLYER_DEV_KEY` | AppsFlyer dev key — required for native attribution / OneLink builds |
-| `EXPO_PUBLIC_APPSFLYER_APP_ID` | iOS App Store numeric ID (required on iOS) |
-| `EXPO_PUBLIC_APPSFLYER_UNIVERSAL_LINK_DOMAINS` | Comma-separated hosts, e.g. `recap.onelink.me,recap.sinenvolturas.com` |
-| `EXPO_PUBLIC_APPSFLYER_ONELINK_PATH_PREFIX` | Optional Android path prefix for OneLink template, e.g. `/DvWi` |
+| Variable                                       | Purpose                                                                 |
+| ---------------------------------------------- | ----------------------------------------------------------------------- |
+| `EXPO_PUBLIC_API_BASE_URL`                     | e.g. `https://dev.api.recap.sinenvolturas.com` for dev                  |
+| `EXPO_PUBLIC_API_TARGET`                       | `dev` (renders `D`) or `production` (renders `P`) in the profile footer |
+| `EXPO_PUBLIC_MIXPANEL_TOKEN`                   | Analytics (optional locally)                                            |
+| `EXPO_PUBLIC_APPSFLYER_DEV_KEY`                | AppsFlyer dev key — required for native attribution / OneLink builds    |
+| `EXPO_PUBLIC_APPSFLYER_APP_ID`                 | iOS App Store numeric ID (required on iOS)                              |
+| `EXPO_PUBLIC_APPSFLYER_UNIVERSAL_LINK_DOMAINS` | Comma-separated hosts, e.g. `recap.onelink.me,recap.sinenvolturas.com`  |
+| `EXPO_PUBLIC_APPSFLYER_ONELINK_PATH_PREFIX`    | Optional Android path prefix for OneLink template, e.g. `/DvWi`         |
 
 Example `.env` in the project root (not committed if secrets differ per dev):
 
 ```bash
 EXPO_PUBLIC_API_BASE_URL=https://dev.api.recap.sinenvolturas.com
+EXPO_PUBLIC_API_TARGET=dev
 EXPO_PUBLIC_MIXPANEL_TOKEN=
 EXPO_PUBLIC_APPSFLYER_DEV_KEY=K2xxxxxxxx
 EXPO_PUBLIC_APPSFLYER_APP_ID=1234567890
@@ -75,12 +83,17 @@ After adding or changing AppsFlyer env vars, create a **new native build** (`eas
 
 ### Scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm start` | `expo start` — use with **`npx expo start --dev-client`** after a dev build is installed |
-| `npm run lint` | ESLint |
-| `npm run format` | Prettier (sorted imports) |
-| `npm run format:check` | Check formatting |
+| Command                          | Description                                                                              |
+| -------------------------------- | ---------------------------------------------------------------------------------------- |
+| `npm start`                      | `expo start` — use with **`npx expo start --dev-client`** after a dev build is installed |
+| `npm run eas:env:qa`             | Pull the EAS `preview` environment into `.env.local` for local verification              |
+| `npm run eas:build:qa:ios`       | Store-signed iOS release using the dev backend                                           |
+| `npm run eas:build:qa:android`   | Store-signed Android release using the dev backend                                       |
+| `npm run eas:build:prod:ios`     | Store-ready iOS build using the production backend                                       |
+| `npm run eas:build:prod:android` | Store-ready Android build using the production backend                                   |
+| `npm run lint`                   | ESLint                                                                                   |
+| `npm run format`                 | Prettier (sorted imports)                                                                |
+| `npm run format:check`           | Check formatting                                                                         |
 
 Imports use the `@/` alias → project root (`tsconfig.json`).
 
@@ -264,7 +277,6 @@ Play Console → **Testing** → **Internal testing** → Create release (if nee
 
 ---
 
-
 ## Project structure
 
 ```
@@ -312,13 +324,13 @@ Current features: `auth`, `home`, `events` (shared data/repo), `event-detail`, `
 
 ### Shared layers
 
-| Layer | Role |
-|-------|------|
-| `src/core/api` | API path constants and response types |
-| `src/core/http` | `FetchHttpClient`, auth session, errors |
-| `src/core/di/container.ts` | Singleton repositories (`authRepository`, `eventRepository`) |
-| `src/domain/entities` | App-facing types decoupled from API shapes |
-| `src/ui` | Reusable buttons, modals, colors, typography — import from `@/src/ui` |
+| Layer                      | Role                                                                  |
+| -------------------------- | --------------------------------------------------------------------- |
+| `src/core/api`             | API path constants and response types                                 |
+| `src/core/http`            | `FetchHttpClient`, auth session, errors                               |
+| `src/core/di/container.ts` | Singleton repositories (`authRepository`, `eventRepository`)          |
+| `src/domain/entities`      | App-facing types decoupled from API shapes                            |
+| `src/ui`                   | Reusable buttons, modals, colors, typography — import from `@/src/ui` |
 
 Data flow for remote data:
 
@@ -412,10 +424,10 @@ When several screens under one event route share loaded event data, use a provid
 
 ### 6. Presentation vs data
 
-| `data/` | `presentation/` |
-|---------|------------------|
-| API mapping, caches, pure derived functions | React components, hooks, context |
-| No React imports | No direct `fetch`; use repositories |
+| `data/`                                     | `presentation/`                     |
+| ------------------------------------------- | ----------------------------------- |
+| API mapping, caches, pure derived functions | React components, hooks, context    |
+| No React imports                            | No direct `fetch`; use repositories |
 
 Example: `eventDetailDerived.ts` holds pure rules (countdown, guest list copy); `useEventDetailScreen` wires them to UI state.
 

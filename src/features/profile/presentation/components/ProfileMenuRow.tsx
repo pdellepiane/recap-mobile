@@ -1,14 +1,8 @@
 import { images } from '@/src/assets/images';
+import analytics from '@/src/core/analytics';
 import { colors } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
-import {
-  Image,
-  ImageSourcePropType,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Image, ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
 
 type ProfileMenuRowProps = {
   label: string;
@@ -17,10 +11,21 @@ type ProfileMenuRowProps = {
 };
 
 export function ProfileMenuRow({ label, iconSource, onPress }: ProfileMenuRowProps) {
+  const handlePress = () => {
+    void analytics.trackAction('tap_profile_menu_row', {
+      what: label,
+      why: 'user_press',
+      component: 'ProfileMenuRow',
+    });
+    onPress();
+  };
+
   return (
     <Pressable
-      onPress={onPress}
+      onPress={handlePress}
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
     >
       <View style={styles.rowIconWrap}>
         <View style={styles.rowIcon}>

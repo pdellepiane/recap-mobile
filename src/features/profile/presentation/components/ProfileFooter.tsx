@@ -5,16 +5,22 @@ import { StyleSheet, Text, View } from 'react-native';
 
 type ProfileMenuFooterProps = {
   version: string;
+  apiTargetSuffix: 'D' | 'P';
   isSigningOut: boolean;
   onLogout: () => void;
 };
 
-export function ProfileFooter({ version, isSigningOut, onLogout }: ProfileMenuFooterProps) {
+export function ProfileFooter({
+  version,
+  apiTargetSuffix,
+  isSigningOut,
+  onLogout,
+}: ProfileMenuFooterProps) {
   const { t } = useTranslation();
 
   return (
     <View style={styles.root}>
-      <Text style={styles.versionText}>V.{version}</Text>
+      <Text style={styles.versionText}>{`V ${version}${apiTargetSuffix}`}</Text>
       <Button
         title={t('profile.logout')}
         loadingText={t('profile.loggingOut')}

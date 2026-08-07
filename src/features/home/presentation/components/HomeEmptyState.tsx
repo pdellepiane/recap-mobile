@@ -30,6 +30,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flex: 1,
+    paddingTop: 40,
   },
   illustration: {
     width: ILLUSTRATION_SIZE,

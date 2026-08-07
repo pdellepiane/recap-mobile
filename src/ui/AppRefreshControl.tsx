@@ -8,7 +8,8 @@ const REFRESH_SPINNER_TINT = '#CCFF2D';
 /** Near-identical stub so Fabric registers a tint change without a visible flash. */
 const IOS_TINT_STUB = '#CBFE2C';
 
-type Props = Pick<RefreshControlProps, 'refreshing' | 'onRefresh'>;
+/** Tint props are owned by this component; the rest must stay forwardable (see below). */
+type Props = Omit<RefreshControlProps, 'tintColor' | 'colors' | 'progressBackgroundColor'>;
 
 function scheduleIosTintApply(setTint: (value: string) => void): () => void {
   setTint(IOS_TINT_STUB);
@@ -25,8 +26,11 @@ function scheduleIosTintApply(setTint: (value: string) => void): () => void {
 /**
  * Pull-to-refresh with accent spinner tint.
  * Fabric iOS only applies `tintColor` after a post-mount change — re-run on focus and remount.
+ *
+ * On Android, `ScrollView` clones this element and passes the scrollable content as `children`
+ * plus a wrapper `style`, so every extra prop must be forwarded or the list renders empty.
  */
-export function AppRefreshControl({ refreshing, onRefresh }: Props) {
+export function AppRefreshControl({ refreshing, onRefresh, ...rest }: Props) {
   const [iosKey, setIosKey] = useState(0);
   const [iosTintColor, setIosTintColor] = useState(REFRESH_SPINNER_TINT);
 
@@ -48,6 +52,7 @@ export function AppRefreshControl({ refreshing, onRefresh }: Props) {
 
   return (
     <RefreshControl
+      {...rest}
       key={Platform.OS === 'ios' ? `app-refresh-${iosKey}` : 'app-refresh'}
       refreshing={refreshing}
       onRefresh={onRefresh}

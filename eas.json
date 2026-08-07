@@ -9,12 +9,27 @@
       "distribution": "internal",
       "environment": "development"
     },
+    "qa": {
+      "distribution": "store",
+      "autoIncrement": true,
+      "environment": "preview"
+    },
     "production": {
       "autoIncrement": true,
       "environment": "production"
     }
   },
   "submit": {
+    "qa": {
+      "ios": {
+        "appleId": "buildappspe@gmail.com",
+        "ascAppId": "6771149882"
+      },
+      "android": {
+        "serviceAccountKeyPath": "./google-play-service-account.json",
+        "track": "internal"
+      }
+    },
     "production": {
       "ios": {
         "appleId": "buildappspe@gmail.com",

@@ -30,17 +30,17 @@ export function HomeHeader({ greeting, joinEventAccessibilityLabel, onOpenJoinEv
 const styles = StyleSheet.create({
   header: {
     paddingTop: 16,
+    paddingBottom: 24,
     paddingHorizontal: 20,
   },
   titleRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
   },
   title: {
     flex: 1,
-    marginBottom: 24,
   },
   joinBtn: {
     width: 44,
@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.background.elevated,
-    marginTop: 4,
+    marginBottom: 14,
   },
   joinIcon: {
     width: 25,

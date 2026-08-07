@@ -1,5 +1,6 @@
 import { useProfile } from './useProfile';
 import { useProfileAvatarUpload } from './useProfileAvatarUpload';
+import { apiTargetSuffix } from '@/src/core/config/appEnvironment';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
@@ -137,6 +138,7 @@ export function useProfileScreen() {
     pickAvatarFromCamera,
     pickAvatarFromGallery,
     version,
+    apiTargetSuffix,
     handleLogout,
     openDeleteAccountSheet,
     closeDeleteAccountSheet,
