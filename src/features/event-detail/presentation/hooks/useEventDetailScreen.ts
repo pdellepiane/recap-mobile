@@ -40,6 +40,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from 'react';
+import { Alert } from 'react-native';
 
 export { EventDetailTab } from '../../../../navigation/eventDetailTabs';
 
@@ -51,6 +52,8 @@ type Params = {
   openChallengeId?: string;
   openAlbumPhotoId?: string;
 };
+
+const CHALLENGES_PENDING_DOT_DEBOUNCE_MS = 300;
 
 export type EventDetailScreenData = {
   event: Event | null;
@@ -64,7 +67,6 @@ export type EventDetailScreenData = {
   completedByChallengeId: Record<string, number>;
   challenges: ReturnType<typeof useEventDetailChallenges>['challenges'];
   isChallengesLoaded: ReturnType<typeof useEventDetailChallenges>['isChallengesLoaded'];
-  isCameraFabVisible: boolean;
   rankingRows: ReturnType<typeof useEventDetailRanking>['rankingRows'];
   isRankingLoaded: ReturnType<typeof useEventDetailRanking>['isRankingLoaded'];
   albumPhotos: ReturnType<typeof useEventDetailAlbum>['albumPhotos'];
@@ -95,6 +97,8 @@ export type EventDetailScreenHandlers = {
   onDetailRefresh: () => void;
   onFabCameraPress: () => void;
   onChallengePress: ReturnType<typeof useEventDetailChallenges>['onChallengePress'];
+  onChallengeEdit?: ReturnType<typeof useEventDetailChallenges>['handlers']['onChallengeEdit'];
+  onChallengeDelete?: ReturnType<typeof useEventDetailChallenges>['handlers']['onChallengeDelete'];
   onProfileAvatarPress: () => void;
   onParticipantsModalOpen: () => void;
   onSharePress: () => void;
@@ -218,13 +222,14 @@ export function useEventDetailScreen({
   });
 
   const pendingDotGenerationRef = useRef(0);
+  const pendingDotDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const {
     beginRequest: beginPendingRequest,
     endRequest: endPendingRequest,
     abortAll: abortPending,
   } = useAbortController();
 
-  const refreshChallengesPendingDot = useCallback(async () => {
+  const fetchChallengesPendingDot = useCallback(async () => {
     const generation = ++pendingDotGenerationRef.current;
     const controller = beginPendingRequest();
     const date = event?.date?.trim();
@@ -262,25 +267,39 @@ export function useEventDetailScreen({
     }
   }, [beginPendingRequest, endPendingRequest, event?.date, eventId]);
 
+  const scheduleRefreshChallengesPendingDot = useCallback(() => {
+    if (pendingDotDebounceRef.current !== null) {
+      clearTimeout(pendingDotDebounceRef.current);
+    }
+    pendingDotDebounceRef.current = setTimeout(() => {
+      pendingDotDebounceRef.current = null;
+      void fetchChallengesPendingDot();
+    }, CHALLENGES_PENDING_DOT_DEBOUNCE_MS);
+  }, [fetchChallengesPendingDot]);
+
   useFocusEffect(
     useCallback(() => {
-      void refreshChallengesPendingDot();
-    }, [refreshChallengesPendingDot]),
+      scheduleRefreshChallengesPendingDot();
+    }, [scheduleRefreshChallengesPendingDot]),
   );
 
   useEffect(() => {
     if (!completedChallengeId) {
       return;
     }
-    void refreshChallengesPendingDot();
-  }, [completedChallengeId, refreshChallengesPendingDot]);
+    scheduleRefreshChallengesPendingDot();
+  }, [completedChallengeId, scheduleRefreshChallengesPendingDot]);
 
   useEffect(() => {
-    void refreshChallengesPendingDot();
-  }, [event?.id, event?.date, refreshChallengesPendingDot]);
+    scheduleRefreshChallengesPendingDot();
+  }, [event?.id, event?.date, scheduleRefreshChallengesPendingDot]);
 
   useEffect(() => {
     return () => {
+      if (pendingDotDebounceRef.current !== null) {
+        clearTimeout(pendingDotDebounceRef.current);
+        pendingDotDebounceRef.current = null;
+      }
       pendingDotGenerationRef.current += 1;
       abortPending();
     };
@@ -294,7 +313,7 @@ export function useEventDetailScreen({
   const participantNamesLine = useMemo(() => eventParticipantNamesLine(event), [event]);
   const hostsLine = useMemo(() => hostsLineForDetailView(event), [event]);
   const organizerGuestList = useMemo(() => organizerGuestListCounts(event), [event]);
-  const isCameraFabVisible = useMemo(
+  const isEventLiveForCamera = useMemo(
     () => isEventDetailCameraFabVisible(event?.date, new Date()),
     [event?.date],
   );
@@ -326,6 +345,14 @@ export function useEventDetailScreen({
     if (!eventId) {
       return;
     }
+    if (!isEventLiveForCamera) {
+      Alert.alert(
+        t('eventDetail.cameraOnlyWhenLiveTitle'),
+        t('eventDetail.cameraOnlyWhenLiveMessage'),
+        [{ text: t('common.ok') }],
+      );
+      return;
+    }
     void analytics.trackAction('tap_event_detail_camera_fab', {
       what: 'event_detail_camera_fab',
       why: 'upload_event_photo',
@@ -334,7 +361,14 @@ export function useEventDetailScreen({
     });
     const eventTitle = event?.title ?? '';
     goToEventDetailCamera(eventId, eventTitle);
-  }, [activeTab, event?.title, eventId, goToEventDetailCamera]);
+  }, [
+    activeTab,
+    event?.title,
+    eventId,
+    goToEventDetailCamera,
+    isEventLiveForCamera,
+    t,
+  ]);
 
   const onTabPress = useCallback(
     (tab: EventDetailTab) => {
@@ -384,7 +418,7 @@ export function useEventDetailScreen({
         return;
       }
     } finally {
-      void refreshChallengesPendingDot();
+      scheduleRefreshChallengesPendingDot();
       setIsDetailRefreshing(false);
     }
   }, [
@@ -395,7 +429,7 @@ export function useEventDetailScreen({
     refetchAlbum,
     refetchChallenges,
     refetchRanking,
-    refreshChallengesPendingDot,
+    scheduleRefreshChallengesPendingDot,
   ]);
 
   const onProfileAvatarPress = useCallback(() => {
@@ -454,7 +488,6 @@ export function useEventDetailScreen({
     completedByChallengeId: completedByChallengeIdForUi,
     challenges,
     isChallengesLoaded,
-    isCameraFabVisible,
     rankingRows,
     isRankingLoaded,
     albumPhotos,

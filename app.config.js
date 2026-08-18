@@ -9,6 +9,9 @@ const appsFlyerUniversalLinkDomains = process.env.EXPO_PUBLIC_APPSFLYER_UNIVERSA
   : [];
 const appsFlyerOneLinkPathPrefix = process.env.EXPO_PUBLIC_APPSFLYER_ONELINK_PATH_PREFIX?.trim();
 
+const appClipInvocationHost =
+  process.env.EXPO_PUBLIC_APP_CLIP_INVOCATION_HOST?.trim() || 'clip.recap.sinenvolturas.com';
+
 const plugins = [...(appJson.expo.plugins ?? [])];
 
 if (appsFlyerDevKey) {
@@ -53,16 +56,25 @@ function buildAndroidIntentFilters() {
 }
 
 const androidIntentFilters = buildAndroidIntentFilters();
-console.log('appsFlyerUniversalLinkDomains', appsFlyerUniversalLinkDomains);
+
+const associatedDomainHosts = [
+  ...appsFlyerUniversalLinkDomains,
+  ...(appClipInvocationHost ? [appClipInvocationHost] : []),
+].filter((host, index, all) => all.indexOf(host) === index);
+
 /** @param {import('expo/config').ConfigContext} ctx */
 module.exports = ({ config }) => ({
   ...appJson.expo,
   ...config,
   ios: {
     ...appJson.expo.ios,
-    ...(appsFlyerUniversalLinkDomains.length > 0
+    ...(associatedDomainHosts.length > 0
       ? {
-          associatedDomains: appsFlyerUniversalLinkDomains.map((domain) => `applinks:${domain}`),
+          associatedDomains: [
+            ...associatedDomainHosts.map((domain) => `applinks:${domain}`),
+            // Parent must advertise App Clip association for the invocation host.
+            ...(appClipInvocationHost ? [`appclips:${appClipInvocationHost}`] : []),
+          ],
         }
       : {}),
   },

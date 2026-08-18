@@ -28,14 +28,22 @@ export function useEventChallengeQuizScreen({ eventId, challengeId }: Params) {
   const { goBack } = useCoordinator();
   const { t } = useTranslation();
   const quiz = useMemo(() => getEventChallengeQuiz(challengeId), [challengeId]);
+  const isOpen = quiz?.isOpen === true;
   const existingAnswerPoints = useMemo(() => {
     const challenge = getEventChallenges(eventId).find((row) => row.id === challengeId);
     return challenge?.remoteCompletedPoints;
   }, [eventId, challengeId]);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [textAnswer, setTextAnswer] = useState('');
   const [showResult, setShowResult] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pointsEarned, setPointsEarned] = useState(0);
+
+  useEffect(() => {
+    if (quiz?.priorTextAnswer) {
+      setTextAnswer(quiz.priorTextAnswer);
+    }
+  }, [quiz?.priorTextAnswer]);
 
   useEffect(() => {
     if (existingAnswerPoints !== undefined) {
@@ -45,13 +53,20 @@ export function useEventChallengeQuizScreen({ eventId, challengeId }: Params) {
   }, [existingAnswerPoints]);
 
   const canFinish =
-    existingAnswerPoints === undefined && quiz !== null && selectedIndex !== null && !isSubmitting;
-  const isCorrect = quiz !== null && selectedIndex !== null && pointsEarned > 0;
-  const selectedLabel =
-    quiz !== null && selectedIndex !== null ? (quiz.options[selectedIndex] ?? '') : '';
-  const correctLabel = quiz?.options[quiz.correctIndex] ?? '';
-  const resultHeaderBottomApprox = insets.top + 6 + 44;
-  const resultCircleMarginTop = Math.max(0, 185 - resultHeaderBottomApprox);
+    existingAnswerPoints === undefined &&
+    quiz !== null &&
+    !isSubmitting &&
+    (isOpen ? textAnswer.trim().length > 0 : selectedIndex !== null);
+  const hasCorrectAnswer =
+    quiz != null && !isOpen && quiz.correctIndex != null && quiz.correctIndex >= 0;
+  /** Open / ungraded answers are not marked wrong; MC with a correct option uses earned points. */
+  const isCorrect =
+    isOpen || !hasCorrectAnswer || (quiz !== null && selectedIndex !== null && pointsEarned > 0);
+  const selectedLabel = isOpen
+    ? textAnswer.trim() || quiz?.priorTextAnswer || ''
+    : quiz !== null && selectedIndex !== null
+      ? (quiz.options[selectedIndex] ?? '')
+      : '';
   const contentTopInset = insets.top + 36;
 
   const markCompletion = useCallback(() => {
@@ -81,16 +96,54 @@ export function useEventChallengeQuizScreen({ eventId, challengeId }: Params) {
 
   const onToggleOption = useCallback(
     (idx: number) => {
-      if (isSubmitting || existingAnswerPoints !== undefined) {
+      if (isSubmitting || existingAnswerPoints !== undefined || isOpen) {
         return;
       }
       setSelectedIndex((prev) => (prev === idx ? null : idx));
+    },
+    [existingAnswerPoints, isOpen, isSubmitting],
+  );
+
+  const onChangeTextAnswer = useCallback(
+    (next: string) => {
+      if (isSubmitting || existingAnswerPoints !== undefined) {
+        return;
+      }
+      setTextAnswer(next);
     },
     [existingAnswerPoints, isSubmitting],
   );
 
   const onFinish = useCallback(async () => {
-    if (existingAnswerPoints !== undefined || !quiz || selectedIndex === null || isSubmitting) {
+    if (existingAnswerPoints !== undefined || !quiz || isSubmitting) {
+      return;
+    }
+
+    if (isOpen) {
+      const trimmed = textAnswer.trim();
+      if (!trimmed) {
+        return;
+      }
+      setIsSubmitting(true);
+      try {
+        const result = await eventRepository.submitEventChallengeAnswer(eventId, challengeId, {
+          text_answer: trimmed,
+        });
+        if (!result) {
+          showChallengeAnswerErrorAlert(null, t);
+          return;
+        }
+        setPointsEarned(result.points);
+        setShowResult(true);
+      } catch (e) {
+        showChallengeAnswerErrorAlert(e, t);
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
+    if (selectedIndex === null) {
       return;
     }
 
@@ -116,24 +169,36 @@ export function useEventChallengeQuizScreen({ eventId, challengeId }: Params) {
     } finally {
       setIsSubmitting(false);
     }
-  }, [challengeId, eventId, existingAnswerPoints, isSubmitting, quiz, selectedIndex, t]);
+  }, [
+    challengeId,
+    eventId,
+    existingAnswerPoints,
+    isOpen,
+    isSubmitting,
+    quiz,
+    selectedIndex,
+    t,
+    textAnswer,
+  ]);
 
   return {
     goBack,
     quiz,
+    isOpen,
     selectedIndex,
+    textAnswer,
     showResult,
     canFinish,
     isSubmitting,
     isCorrect,
+    hasCorrectAnswer,
     selectedLabel,
-    correctLabel,
     pointsEarned,
-    resultCircleMarginTop,
     contentTopInset,
     onCloseResult,
     onOpenRanking,
     onToggleOption,
+    onChangeTextAnswer,
     onFinish,
   };
 }

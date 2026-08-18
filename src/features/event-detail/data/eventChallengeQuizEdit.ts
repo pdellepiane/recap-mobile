@@ -19,7 +19,9 @@ export function quizDraftQuestionFromRemoteChallenge(
     text: quiz.options[i] ?? '',
   }));
   const correctOptionId =
-    quiz.correctIndex >= 0 && quiz.correctIndex < answerOptions.length
+    quiz.correctIndex != null &&
+    quiz.correctIndex >= 0 &&
+    quiz.correctIndex < answerOptions.length
       ? answerOptions[quiz.correctIndex].id
       : null;
   return {
@@ -27,6 +29,7 @@ export function quizDraftQuestionFromRemoteChallenge(
     text: quiz.question,
     answerOptions,
     correctOptionId,
+    allowFreeText: quiz.isOpen === true,
     remoteChallengeId,
   };
 }

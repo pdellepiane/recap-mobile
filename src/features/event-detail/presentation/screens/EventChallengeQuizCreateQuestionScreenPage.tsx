@@ -24,6 +24,8 @@ export function EventChallengeQuizCreateQuestionScreenPage({
     onTrash,
     onFinish,
     onSaveAnswerEdit,
+    onQuestionChange,
+    onAllowFreeTextChange,
     modalInitialCorrect,
     canFinish,
     isEditMode,
@@ -58,6 +60,10 @@ export function EventChallengeQuizCreateQuestionScreenPage({
           : t('eventDetail.createQuizNewChallengeKicker')
       }
       question={question.text}
+      questionPlaceholder={t('eventDetail.createQuizQuestionPlaceholder')}
+      questionAccessibilityLabel={t('eventDetail.createQuizQuestionLabel')}
+      onQuestionChange={onQuestionChange}
+      allowFreeText={question.allowFreeText}
       answerOptions={question.answerOptions}
       correctOptionId={question.correctOptionId}
       slotLabels={slotLabels}
@@ -69,6 +75,7 @@ export function EventChallengeQuizCreateQuestionScreenPage({
       }
       editingOption={editingOption}
       modalInitialCorrect={modalInitialCorrect}
+      onAllowFreeTextChange={onAllowFreeTextChange}
       onAnswerPress={onAnswerPress}
       onTrash={onTrash}
       onFinish={onFinish}

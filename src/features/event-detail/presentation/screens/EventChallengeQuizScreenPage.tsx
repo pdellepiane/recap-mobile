@@ -13,19 +13,21 @@ type Props = {
 export function EventChallengeQuizScreenPage({ eventId, challengeId, challengeNumber }: Props) {
   const {
     quiz,
+    isOpen,
     selectedIndex,
+    textAnswer,
     showResult,
     canFinish,
     isSubmitting,
     isCorrect,
+    hasCorrectAnswer,
     selectedLabel,
-    correctLabel,
     pointsEarned,
-    resultCircleMarginTop,
     contentTopInset,
     onCloseResult,
     onOpenRanking,
     onToggleOption,
+    onChangeTextAnswer,
     onFinish,
   } = useEventChallengeQuizScreen({ eventId, challengeId, challengeNumber });
   const { t } = useTranslation();
@@ -39,11 +41,14 @@ export function EventChallengeQuizScreenPage({ eventId, challengeId, challengeNu
       <EventChallengeQuizCompletedView
         quizNumber={quiz.number}
         question={quiz.question}
+        isOpen={isOpen}
         isCorrect={isCorrect}
+        hasCorrectAnswer={hasCorrectAnswer}
         selectedLabel={selectedLabel}
-        correctLabel={correctLabel}
+        answerOptions={quiz.options}
+        selectedIndex={selectedIndex}
+        correctIndex={quiz.correctIndex}
         pointsEarned={pointsEarned}
-        resultCircleMarginTop={resultCircleMarginTop}
         onClose={onCloseResult}
         onOpenRanking={onOpenRanking}
       />
@@ -54,11 +59,15 @@ export function EventChallengeQuizScreenPage({ eventId, challengeId, challengeNu
     <EventChallengeQuizView
       kicker={t('challenges.challengeNumberLabel', { n: quiz.number })}
       question={quiz.question}
+      isOpen={isOpen}
       answerOptions={quiz.options}
       selectedIndex={selectedIndex}
+      textAnswer={textAnswer}
+      textAnswerPlaceholder={t('quiz.openAnswerPlaceholder')}
       canFinish={canFinish}
       isSubmitting={isSubmitting}
       onToggleOption={onToggleOption}
+      onChangeTextAnswer={onChangeTextAnswer}
       onFinish={onFinish}
     />
   );

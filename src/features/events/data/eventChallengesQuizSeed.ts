@@ -1,4 +1,4 @@
-import { mapChallengeApiTypeToKind } from './eventChallengesMap';
+import { isOpenChallengeApiType, mapChallengeApiTypeToKind } from './eventChallengesMap';
 import type { EventChallengeApiItem } from '@/src/core/api/types';
 import type { EventChallengeQuiz } from '@/src/features/event-detail/data/eventChallengeQuiz';
 import { EventChallengeKind } from '@/src/features/event-detail/data/eventChallenges';
@@ -17,7 +17,7 @@ export function getApiQuizOverride(challengeId: string): EventChallengeQuiz | un
 type ParsedOptions = {
   labels: string[];
   optionIds: number[];
-  correctIndex: number;
+  correctIndex: number | null;
 };
 
 function parseOptionId(value: unknown, fallbackIndex: number): number {
@@ -41,12 +41,12 @@ function labelsFromOptionsArray(v: unknown[]): ParsedOptions | null {
     return {
       labels: v.map((x) => String(x)),
       optionIds: v.map((_, i) => i + 1),
-      correctIndex: 0,
+      correctIndex: null,
     };
   }
   const labels: string[] = [];
   const optionIds: number[] = [];
-  let correctIndex = 0;
+  let correctIndex: number | null = null;
   v.forEach((opt: unknown, i: number) => {
     if (opt && typeof opt === 'object') {
       const o = opt as {
@@ -95,6 +95,26 @@ function buildQuizFromApiItem(item: EventChallengeApiItem): EventChallengeQuiz |
   if (mapChallengeApiTypeToKind(item.type) !== EventChallengeKind.Quiz) {
     return null;
   }
+  const position = typeof item.position === 'number' && item.position > 0 ? item.position : 1;
+  const question =
+    item.question?.trim() || item.title?.trim() || i18n.t('quiz.fallbackQuestionTitle');
+  const points = typeof item.points === 'number' ? item.points : 10;
+  const priorTextAnswer = item.current_guest_answer?.text_answer?.trim() || undefined;
+
+  if (isOpenChallengeApiType(item.type)) {
+    return {
+      challengeId: String(item.id),
+      number: position,
+      question,
+      options: [],
+      optionIds: [],
+      correctIndex: null,
+      points,
+      isOpen: true,
+      ...(priorTextAnswer ? { priorTextAnswer } : {}),
+    };
+  }
+
   const parsed = parseChallengeOptionsJson(item.options);
   const labels =
     parsed && parsed.labels.length > 0
@@ -104,15 +124,15 @@ function buildQuizFromApiItem(item: EventChallengeApiItem): EventChallengeQuiz |
     parsed && parsed.optionIds.length === labels.length
       ? parsed.optionIds
       : labels.map((_, i) => i + 1);
-  const position = typeof item.position === 'number' && item.position > 0 ? item.position : 1;
   return {
     challengeId: String(item.id),
     number: position,
-    question: item.question?.trim() || item.title?.trim() || i18n.t('quiz.fallbackQuestionTitle'),
+    question,
     options: labels,
     optionIds,
-    correctIndex: parsed?.correctIndex ?? 0,
-    points: typeof item.points === 'number' ? item.points : 10,
+    correctIndex: parsed?.correctIndex ?? null,
+    points,
+    isOpen: false,
   };
 }
 

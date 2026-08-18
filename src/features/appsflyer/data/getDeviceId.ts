@@ -8,7 +8,6 @@ export async function getDeviceId(): Promise<string | null> {
 
   if (Platform.OS === 'ios') {
     const iosId = await Application.getIosIdForVendorAsync();
-    console.log('iosId for vendor', iosId);
     return iosId?.trim() || null;
   }
 

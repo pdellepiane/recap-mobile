@@ -23,7 +23,7 @@ export function AuthSync() {
       return;
     }
 
-    const root = segments[0];
+    const root = segments[0] as string | undefined;
     if (root === undefined) {
       return;
     }

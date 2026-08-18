@@ -266,6 +266,12 @@ export function useEventChallengePhotoCreateScreen({ eventId, editRemoteChalleng
     setAddedChallenges((prev) => prev.filter((c) => c.id !== challengeId));
   }, []);
 
+  const setChallengeTitle = useCallback((challengeId: string, title: string) => {
+    setAddedChallenges((prev) =>
+      prev.map((c) => (c.id === challengeId ? { ...c, title } : c)),
+    );
+  }, []);
+
   const restoreConsumedPhotoSuggestion = useCallback(
     (suggestion: PhotoCreateChallengeSuggestion) => {
       setAvailableSuggestions((prev) =>
@@ -362,6 +368,7 @@ export function useEventChallengePhotoCreateScreen({ eventId, editRemoteChalleng
     commitDraftChallenge,
     addChallengeFromSuggestion,
     deleteChallenge,
+    setChallengeTitle,
     restoreConsumedPhotoSuggestion,
     confirmSingleChallenge,
     goBack,

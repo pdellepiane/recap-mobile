@@ -7,9 +7,13 @@ export type EventChallengeQuiz = {
   options: string[];
   /** Parallel to `options`; required to POST guest answers. */
   optionIds: number[];
-  /** Index of the correct option (0-based). */
-  correctIndex: number;
+  /** Index of the correct option (0-based), or `null` when the host did not mark one. */
+  correctIndex: number | null;
   points: number;
+  /** API `type: open` — guest submits free text via `text_answer`. */
+  isOpen?: boolean;
+  /** Prior guest text answer when reopening an `open` challenge. */
+  priorTextAnswer?: string;
 };
 
 /**

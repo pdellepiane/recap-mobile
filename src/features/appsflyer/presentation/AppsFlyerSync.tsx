@@ -1,6 +1,6 @@
 import { isAppsFlyerConfigured } from '../data/isAppsFlyerConfigured';
+import { enqueueNotificationAction } from '@/src/navigation/pendingNotificationAction';
 import { resolveActionPathFromAppsFlyerDeepLink } from '@/src/navigation/resolveAppsFlyerActionPath';
-import { usePendingAppActionNavigation } from '@/src/navigation/usePendingAppActionNavigation';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import appsFlyer from 'react-native-appsflyer';
@@ -10,22 +10,18 @@ import appsFlyer from 'react-native-appsflyer';
  * used by push notifications and custom-scheme deeplinks.
  */
 export function AppsFlyerSync() {
-  const { enqueueAction } = usePendingAppActionNavigation();
-
   useEffect(() => {
     if (!isAppsFlyerConfigured()) {
       return undefined;
     }
 
     const devKey = process.env.EXPO_PUBLIC_APPSFLYER_DEV_KEY!.trim();
-    console.log('devKey', devKey);
     const appId = process.env.EXPO_PUBLIC_APPSFLYER_APP_ID?.trim();
 
     const onDeepLinkCanceller = appsFlyer.onDeepLink((result) => {
       const actionPath = resolveActionPathFromAppsFlyerDeepLink(result);
-      console.log('actionPath', actionPath);
       if (actionPath) {
-        enqueueAction(actionPath);
+        enqueueNotificationAction(actionPath);
       }
     });
 
@@ -49,7 +45,7 @@ export function AppsFlyerSync() {
     return () => {
       onDeepLinkCanceller?.();
     };
-  }, [enqueueAction]);
+  }, []);
 
   return null;
 }

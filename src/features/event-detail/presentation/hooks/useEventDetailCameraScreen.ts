@@ -1,11 +1,11 @@
 import { showEventMediaUploadErrorAlert } from '../../data/eventMediaUploadErrorMessage';
 import { setPendingEventAlbumPhoto } from '../../data/pendingEventAlbumPhoto';
 import { useEventDetailRoute } from '../context/EventDetailRouteContext';
-import { usePhotoCaptureFlow } from './usePhotoCaptureFlow';
+import { type CameraCaptureHandle, usePhotoCaptureFlow } from './usePhotoCaptureFlow';
 import { useUploadEventPhoto } from './useUploadEventPhoto';
 import { useTranslation } from '@/src/i18n';
 import { showSuccessToast } from '@/src/ui';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useCameraPermissions } from 'expo-camera';
 import { useRouter } from 'expo-router';
 import { useCallback, useRef } from 'react';
 
@@ -20,7 +20,7 @@ export function useEventDetailCameraScreen({ eventId }: Params) {
   const { t } = useTranslation();
   const router = useRouter();
   const { isLoading: isEventDetailLoading } = useEventDetailRoute();
-  const cameraRef = useRef<InstanceType<typeof CameraView>>(null);
+  const cameraRef = useRef<CameraCaptureHandle>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const {
     cameraReady,
@@ -30,6 +30,12 @@ export function useEventDetailCameraScreen({ eventId }: Params) {
     flashForCamera,
     capturing,
     selectedPhoto,
+    zoom,
+    zoomChips,
+    selectZoomChip,
+    beginPinchZoom,
+    updatePinchZoom,
+    endPinchZoom,
     toggleFlash,
     toggleFacing,
     capturePhoto,
@@ -76,7 +82,7 @@ export function useEventDetailCameraScreen({ eventId }: Params) {
 
   return {
     cameraRef,
-    permission,
+    permission: { granted: permission?.granted ?? false },
     requestPermission,
     isEventDetailLoading,
     cameraReady,
@@ -86,6 +92,12 @@ export function useEventDetailCameraScreen({ eventId }: Params) {
     flashForCamera,
     capturing,
     selectedPhoto,
+    zoom,
+    zoomChips,
+    selectZoomChip,
+    beginPinchZoom,
+    updatePinchZoom,
+    endPinchZoom,
     toggleFlash,
     toggleFacing,
     capturePhoto,

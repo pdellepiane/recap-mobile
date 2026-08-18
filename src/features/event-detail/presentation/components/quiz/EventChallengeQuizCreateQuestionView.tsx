@@ -7,6 +7,10 @@ import { EventChallengeQuizCreateBodyView } from './EventChallengeQuizCreateBody
 type Props = {
   kicker: string;
   question: string;
+  questionPlaceholder?: string;
+  questionAccessibilityLabel?: string;
+  onQuestionChange?: (text: string) => void;
+  allowFreeText: boolean;
   answerOptions: QuizCreateQuestionOption[];
   correctOptionId: string | null;
   slotLabels: string[];
@@ -14,6 +18,7 @@ type Props = {
   finishButtonTitle: string;
   editingOption: QuizCreateQuestionOption | null;
   modalInitialCorrect: boolean;
+  onAllowFreeTextChange: (value: boolean) => void;
   onAnswerPress: (option: QuizCreateQuestionOption) => void;
   onTrash?: () => void;
   onFinish: () => void;
@@ -24,6 +29,10 @@ type Props = {
 export function EventChallengeQuizCreateQuestionView({
   kicker,
   question,
+  questionPlaceholder,
+  questionAccessibilityLabel,
+  onQuestionChange,
+  allowFreeText,
   answerOptions,
   correctOptionId,
   slotLabels,
@@ -31,6 +40,7 @@ export function EventChallengeQuizCreateQuestionView({
   finishButtonTitle,
   editingOption,
   modalInitialCorrect,
+  onAllowFreeTextChange,
   onAnswerPress,
   onTrash,
   onFinish,
@@ -53,19 +63,27 @@ export function EventChallengeQuizCreateQuestionView({
         <EventChallengeQuizCreateBodyView
           kicker={kicker}
           question={question}
+          questionPlaceholder={questionPlaceholder}
+          questionAccessibilityLabel={questionAccessibilityLabel}
+          onQuestionChange={onQuestionChange}
+          allowFreeText={allowFreeText}
           answerOptions={answerOptions}
           correctOptionId={correctOptionId}
           slotLabels={slotLabels}
+          onAllowFreeTextChange={onAllowFreeTextChange}
           onAnswerPress={onAnswerPress}
         />
       </EventChallengeFlowScrollLayout>
 
-      {editingOption ? (
+      {!allowFreeText && editingOption ? (
         <EventChallengeQuizCreateAnswerEditModal
           key={editingOption.id}
           visible
           initialText={editingOption.text}
           initialCorrect={modalInitialCorrect}
+          otherOptionTexts={answerOptions
+            .filter((option) => option.id !== editingOption.id)
+            .map((option) => option.text)}
           onClose={onCloseModal}
           onSave={onSaveAnswerEdit}
         />

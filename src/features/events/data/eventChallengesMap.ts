@@ -13,7 +13,17 @@ export function mapChallengeApiTypeToKind(type: string | null | undefined): Even
   if (t.includes('picture') || t === 'photo') {
     return EventChallengeKind.Photo;
   }
+  /** `question` and `open` both use the quiz guest/host flows. */
   return EventChallengeKind.Quiz;
+}
+
+/** API challenge type for free-text guest answers (no options). */
+export function isOpenChallengeApiType(type: string | null | undefined): boolean {
+  return (
+    String(type ?? '')
+      .trim()
+      .toLowerCase() === 'open'
+  );
 }
 
 function parseGuestAnswerPoints(

@@ -1,11 +1,10 @@
-import { eventRepository } from '@/src/core/di/container';
 import { usePhotoCaptureFlow } from '@/src/features/event-detail/presentation/hooks/usePhotoCaptureFlow';
 import { attemptJoinEventByInvitationCode } from '@/src/features/home/presentation/utils/joinEventInvitationFeedback';
 import { resolveQrScanTarget } from '@/src/navigation/resolveQrScanActionPath';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
 import { showShortUserMessage } from '@/src/ui';
-import { useCameraPermissions } from 'expo-camera';
 import type { TFunction } from 'i18next';
+import { useCameraPermissions } from 'expo-camera';
 import { useCallback, useEffect, useRef } from 'react';
 
 type Params = {
@@ -89,7 +88,7 @@ export function useHomeQrScannerScreen({ t }: Params) {
   );
 
   return {
-    permission,
+    permission: { granted: permission?.granted ?? false },
     requestPermission,
     cameraReady,
     onCameraReady,

@@ -10,49 +10,72 @@ import { StyleSheet, Text, View } from 'react-native';
 type Props = {
   quizNumber: number;
   question: string;
+  isOpen: boolean;
   isCorrect: boolean;
+  hasCorrectAnswer: boolean;
   selectedLabel: string;
-  correctLabel: string;
+  answerOptions: string[];
+  selectedIndex: number | null;
+  correctIndex: number | null;
   pointsEarned: number;
-  resultCircleMarginTop: number;
   onOpenRanking: () => void;
 };
 
 export function EventChallengeQuizCompletedBody({
   quizNumber,
   question,
+  isOpen,
   isCorrect,
+  hasCorrectAnswer,
   selectedLabel,
-  correctLabel,
+  answerOptions,
+  selectedIndex,
+  correctIndex,
   pointsEarned,
-  resultCircleMarginTop,
   onOpenRanking,
 }: Props) {
   const { t } = useTranslation();
   const rankingLabel = t('common.viewRanking');
+  const showVerdict = hasCorrectAnswer && !isOpen;
+  const showAsSuccess = !showVerdict || isCorrect;
 
   return (
     <View style={styles.resultContent}>
-      <EventChallengeQuizResultOutcomeIcon isCorrect={isCorrect} />
+      <EventChallengeQuizResultOutcomeIcon isCorrect={showAsSuccess} />
 
-      <Text style={styles.resultChallenge}>
+      <Text style={[styles.resultChallenge, !showVerdict && styles.resultChallengeNoVerdict]}>
         {t('challenges.challengeNumberLabel', { n: quizNumber })}
       </Text>
-      <Text style={styles.resultTitle}>{isCorrect ? t('quiz.correct') : t('quiz.incorrect')}</Text>
+      {showVerdict ? (
+        <Text style={styles.resultTitle}>
+          {isCorrect ? t('quiz.correct') : t('quiz.incorrect')}
+        </Text>
+      ) : null}
 
-      {isCorrect ? (
-        <EventChallengeQuizResultCorrectCard question={question} selectedLabel={selectedLabel} />
+      {showAsSuccess ? (
+        <EventChallengeQuizResultCorrectCard
+          question={question}
+          isOpen={isOpen}
+          selectedLabel={selectedLabel}
+          answerOptions={answerOptions}
+          selectedIndex={selectedIndex}
+          correctIndex={correctIndex}
+        />
       ) : (
         <EventChallengeQuizResultWrongCard
           question={question}
-          selectedLabel={selectedLabel}
-          correctLabel={correctLabel}
+          answerOptions={answerOptions}
+          selectedIndex={selectedIndex}
+          correctIndex={correctIndex}
         />
       )}
 
-      <View style={[styles.pointsPill, !isCorrect && styles.pointsPillWrong]} pointerEvents="none">
+      <View
+        style={[styles.pointsPill, !showAsSuccess && styles.pointsPillWrong]}
+        pointerEvents="none"
+      >
         <Text style={styles.pointsText}>
-          {isCorrect
+          {showAsSuccess
             ? t('quiz.pointsCorrect', { points: pointsEarned })
             : t('challenges.gotZeroPoints')}
         </Text>
@@ -71,10 +94,9 @@ export function EventChallengeQuizCompletedBody({
 
 const styles = StyleSheet.create({
   resultContent: {
-    flex: 1,
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingTop: 30,
+    paddingTop: 12,
   },
   resultChallenge: {
     fontSize: 20,
@@ -84,6 +106,9 @@ const styles = StyleSheet.create({
     color: colors.background.primary,
     marginBottom: 10,
     marginTop: 10,
+  },
+  resultChallengeNoVerdict: {
+    marginBottom: 18,
   },
   resultTitle: {
     fontSize: 28,

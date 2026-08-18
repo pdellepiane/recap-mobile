@@ -32,7 +32,7 @@ export const LoginScreenPage = () => {
         loadingText={t('auth.loading')}
         loading={isLoading}
         onPress={handlePressContinue}
-        style={[styles.button, { marginBottom: keyboardVisible ? 8 : Math.max(insets.bottom, 20) }]}
+        style={[styles.button, { marginBottom: keyboardVisible ? 8 : insets.bottom + 20 }]}
       />
     </Form>
   );

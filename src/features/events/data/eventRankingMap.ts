@@ -22,7 +22,7 @@ export function mapRankingApiItemsToRows(items: EventRankingApiItem[]): RankingR
   }
 
   return items.map((item, index) => {
-    const fullName = `${item.name} ${item.lastname}`.trim() || item.name;
+    const fullName = `${item.name} ${item.lastname ?? ''}`.trim() || item.name;
     const rank = index + 1;
     let medal: RankingMedal | undefined;
     if (rank === 1) {

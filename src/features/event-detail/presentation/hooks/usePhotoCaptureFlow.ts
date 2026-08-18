@@ -1,7 +1,15 @@
-import { type FlashMode } from 'expo-camera';
+import {
+  clampExpoZoom,
+  easeOutCubic,
+  PINCH_ZOOM_STEP_GAIN,
+  resolveZoomChips,
+  ZOOM_CHIP_ANIMATION_MS,
+  type CameraZoomChip,
+} from '../components/camera/cameraZoomChips';
+import { CameraView, type FlashMode } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { type RefObject } from 'react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 export type CapturedPhotoAsset = {
@@ -10,13 +18,17 @@ export type CapturedPhotoAsset = {
   height?: number;
 };
 
+export type CameraFlashMode = FlashMode;
+
+export type CameraCaptureHandle = InstanceType<typeof CameraView>;
+
 type Params = {
   galleryPermissionTitle: string;
   galleryPermissionMessage: string;
 };
 
 /**
- * Shared photo capture state for custom camera screens.
+ * Shared photo capture state for custom camera screens (expo-camera).
  */
 export function usePhotoCaptureFlow({ galleryPermissionTitle, galleryPermissionMessage }: Params) {
   const [cameraReady, setCameraReady] = useState(false);
@@ -24,6 +36,58 @@ export function usePhotoCaptureFlow({ galleryPermissionTitle, galleryPermissionM
   const [flash, setFlash] = useState<FlashMode>('off');
   const [capturing, setCapturing] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<CapturedPhotoAsset | null>(null);
+  /** expo-camera normalized zoom (0 = widest, 1 = max). */
+  const [zoom, setZoomState] = useState(0);
+  const zoomRef = useRef(0);
+  const zoomAnimationFrameRef = useRef<number | null>(null);
+  const pinchScaleRef = useRef(1);
+
+  const zoomChips = useMemo(() => resolveZoomChips(), []);
+
+  const applyZoom = useCallback((value: number) => {
+    const next = clampExpoZoom(value);
+    zoomRef.current = next;
+    setZoomState(next);
+  }, []);
+
+  const cancelZoomAnimation = useCallback(() => {
+    if (zoomAnimationFrameRef.current != null) {
+      cancelAnimationFrame(zoomAnimationFrameRef.current);
+      zoomAnimationFrameRef.current = null;
+    }
+  }, []);
+
+  const animateZoomTo = useCallback(
+    (target: number, durationMs = ZOOM_CHIP_ANIMATION_MS) => {
+      cancelZoomAnimation();
+      const from = zoomRef.current;
+      const to = clampExpoZoom(target);
+      if (Math.abs(to - from) < 0.002) {
+        applyZoom(to);
+        return;
+      }
+
+      const startedAt = performance.now();
+      const tick = (now: number) => {
+        const progress = easeOutCubic(Math.min(1, (now - startedAt) / durationMs));
+        applyZoom(from + (to - from) * progress);
+        if (progress < 1) {
+          zoomAnimationFrameRef.current = requestAnimationFrame(tick);
+        } else {
+          zoomAnimationFrameRef.current = null;
+        }
+      };
+      zoomAnimationFrameRef.current = requestAnimationFrame(tick);
+    },
+    [applyZoom, cancelZoomAnimation],
+  );
+
+  const selectZoomChip = useCallback(
+    (chip: CameraZoomChip) => {
+      animateZoomTo(chip.zoom);
+    },
+    [animateZoomTo],
+  );
 
   const flashForCamera: FlashMode = flash === 'on' ? 'on' : 'off';
 
@@ -51,7 +115,37 @@ export function usePhotoCaptureFlow({ galleryPermissionTitle, galleryPermissionM
       }
       return nextFacing;
     });
+    cancelZoomAnimation();
+    applyZoom(0);
+  }, [applyZoom, cancelZoomAnimation]);
+
+  const beginPinchZoom = useCallback(() => {
+    cancelZoomAnimation();
+    pinchScaleRef.current = 1;
+  }, [cancelZoomAnimation]);
+
+  const updatePinchZoom = useCallback(
+    (scale: number) => {
+      const prevScale = pinchScaleRef.current;
+      pinchScaleRef.current = scale;
+      if (prevScale <= 0) {
+        return;
+      }
+      const step = (scale / prevScale - 1) * PINCH_ZOOM_STEP_GAIN;
+      applyZoom(zoomRef.current + step);
+    },
+    [applyZoom],
+  );
+
+  const endPinchZoom = useCallback(() => {
+    pinchScaleRef.current = 1;
   }, []);
+
+  useEffect(() => {
+    return () => {
+      cancelZoomAnimation();
+    };
+  }, [cancelZoomAnimation]);
 
   const handleCaptureResult = useCallback(
     (asset: CapturedPhotoAsset | string | null | undefined) => {
@@ -69,11 +163,7 @@ export function usePhotoCaptureFlow({ galleryPermissionTitle, galleryPermissionM
   );
 
   const capturePhoto = useCallback(
-    async (
-      cameraRef: RefObject<{
-        takePictureAsync: (options?: { quality?: number }) => Promise<CapturedPhotoAsset>;
-      } | null>,
-    ) => {
+    async (cameraRef: RefObject<CameraCaptureHandle | null>) => {
       if (!cameraRef.current || !beginCapture()) {
         return;
       }
@@ -119,7 +209,9 @@ export function usePhotoCaptureFlow({ galleryPermissionTitle, galleryPermissionM
   const discardPreview = useCallback(() => {
     setSelectedPhoto(null);
     setCameraReady(false);
-  }, []);
+    cancelZoomAnimation();
+    applyZoom(0);
+  }, [applyZoom, cancelZoomAnimation]);
 
   const showCamera = !selectedPhoto;
   const showPreview = Boolean(selectedPhoto);
@@ -133,6 +225,12 @@ export function usePhotoCaptureFlow({ galleryPermissionTitle, galleryPermissionM
       flashForCamera,
       capturing,
       selectedPhoto,
+      zoom,
+      zoomChips,
+      selectZoomChip,
+      beginPinchZoom,
+      updatePinchZoom,
+      endPinchZoom,
       beginCapture,
       endCapture,
       toggleFlash,
@@ -146,21 +244,27 @@ export function usePhotoCaptureFlow({ galleryPermissionTitle, galleryPermissionM
     }),
     [
       beginCapture,
+      beginPinchZoom,
       cameraReady,
       capturing,
       discardPreview,
       endCapture,
+      endPinchZoom,
       facing,
       flash,
       flashForCamera,
       handleCaptureResult,
       capturePhoto,
       openGallery,
+      selectZoomChip,
       selectedPhoto,
       showCamera,
       showPreview,
       toggleFacing,
       toggleFlash,
+      updatePinchZoom,
+      zoom,
+      zoomChips,
     ],
   );
 }

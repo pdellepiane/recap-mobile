@@ -14,8 +14,11 @@ import { useAbortController } from '@/src/core/hooks/useAbortController';
 import { useMountedRef } from '@/src/core/hooks/useMountedRef';
 import { isAbortError } from '@/src/core/http/isAbortError';
 import type { Event } from '@/src/domain/entities';
+import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
+import { showShortUserMessage, showSuccessToast } from '@/src/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert } from 'react-native';
 
 type Params = {
   eventId: string;
@@ -43,6 +46,7 @@ export function useEventDetailChallenges({
   isOrganizer,
   openChallengeId,
 }: Params) {
+  const { t } = useTranslation();
   const {
     goToEventChallengeQuiz,
     goToEventChallengePhoto,
@@ -202,6 +206,60 @@ export function useEventDetailChallenges({
     ],
   );
 
+  const onChallengeEdit = useCallback(
+    (challenge: EventChallenge) => {
+      if (!isOrganizer || !event) {
+        return;
+      }
+      if (challenge.kind === EventChallengeKind.Quiz) {
+        goToEventChallengeQuizEdit(event.id, challenge.id);
+        return;
+      }
+      goToEventChallengePhotoEdit(event.id, challenge.id, challenge.number);
+    },
+    [event, goToEventChallengePhotoEdit, goToEventChallengeQuizEdit, isOrganizer],
+  );
+
+  const deletingIdRef = useRef<string | null>(null);
+  const onChallengeDelete = useCallback(
+    (challenge: EventChallenge) => {
+      if (!isOrganizer || !event || deletingIdRef.current) {
+        return;
+      }
+      Alert.alert(
+        t('eventDetail.challengeDeleteConfirmTitle'),
+        t('eventDetail.challengeDeleteConfirmMessage'),
+        [
+          { text: t('eventDetail.challengeDeleteConfirmNo'), style: 'cancel' },
+          {
+            text: t('eventDetail.challengeDeleteConfirmYes'),
+            style: 'destructive',
+            onPress: () => {
+              deletingIdRef.current = challenge.id;
+              void (async () => {
+                try {
+                  const ok = await eventRepository.deleteEventChallenge(event.id, challenge.id);
+                  if (!ok) {
+                    showShortUserMessage(t('eventDetail.challengeDeleteError'));
+                    return;
+                  }
+                  showSuccessToast(t('eventDetail.challengeDeleteSuccess'));
+                } catch (e) {
+                  if (!isAbortError(e)) {
+                    showShortUserMessage(t('eventDetail.challengeDeleteError'));
+                  }
+                } finally {
+                  deletingIdRef.current = null;
+                }
+              })();
+            },
+          },
+        ],
+      );
+    },
+    [event, isOrganizer, t],
+  );
+
   /** Allow a new notification/deeplink intent to open when the event or target challenge changes. */
   useEffect(() => {
     openedChallengeIdRef.current = null;
@@ -249,6 +307,8 @@ export function useEventDetailChallenges({
     refetchChallenges,
     handlers: {
       onChallengePress,
+      onChallengeEdit,
+      onChallengeDelete,
     },
   };
 }

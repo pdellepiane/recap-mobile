@@ -23,6 +23,8 @@ function cardPromptLine(challenge: EventChallenge) {
 
 type Props = {
   challenge: EventChallenge;
+  /** 1-based position in the challenges list (display label). */
+  listPosition: number;
   isQuiz: boolean;
   isCompleted: boolean;
   pointsShown: number;
@@ -31,6 +33,7 @@ type Props = {
 
 export const EventChallengeCardBody = memo(function EventChallengeCardBody({
   challenge,
+  listPosition,
   isQuiz,
   isCompleted,
   pointsShown,
@@ -69,7 +72,7 @@ export const EventChallengeCardBody = memo(function EventChallengeCardBody({
               <Text
                 style={[styles.retoPrefix, isQuiz ? styles.retoPrefixQuiz : styles.retoPrefixPhoto]}
               >
-                {t('challenges.challengeNumberWithColon', { n: challenge.number })}
+                {t('challenges.challengeNumberWithColon', { n: listPosition })}
               </Text>
               {responsesLabel != null ? (
                 <Text style={styles.respuestasCount}> {responsesLabel}</Text>

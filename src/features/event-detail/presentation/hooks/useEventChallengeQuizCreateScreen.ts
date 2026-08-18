@@ -55,6 +55,11 @@ export type QuizCreateAddedQuestion = {
   text: string;
   answerOptions: QuizCreateQuestionOption[];
   correctOptionId: string | null;
+  /**
+   * When true, guests answer with free text (no multiple-choice options).
+   * Default false — host fills 2–4 options instead.
+   */
+  allowFreeText: boolean;
   consumedSuggestion?: QuizCreateQuestionSuggestion;
   /** Set when the question already exists on the API (listed from GET /challenges). */
   remoteChallengeId?: string;
@@ -123,9 +128,39 @@ export function countFilledAnswerOptions(q: QuizCreateAddedQuestion): number {
   return q.answerOptions.filter((o) => o.text.trim().length > 0).length;
 }
 
-/** At least two non-empty answer options (correct choice is optional). */
+export function normalizeQuizAnswerOptionText(text: string): string {
+  return text.trim().toLocaleLowerCase();
+}
+
+export function isDuplicateQuizAnswerOptionText(
+  text: string,
+  otherOptionTexts: string[],
+): boolean {
+  const normalized = normalizeQuizAnswerOptionText(text);
+  if (!normalized) {
+    return false;
+  }
+  return otherOptionTexts.some(
+    (other) => normalizeQuizAnswerOptionText(other) === normalized,
+  );
+}
+
+function quizAnswerOptionsAreUnique(options: QuizCreateQuestionOption[]): boolean {
+  const filled = options
+    .map((option) => normalizeQuizAnswerOptionText(option.text))
+    .filter((text) => text.length > 0);
+  return new Set(filled).size === filled.length;
+}
+
+/** Non-empty title, and either free-text mode or at least two unique answer options. */
 export function questionHasValidAnswers(q: QuizCreateAddedQuestion): boolean {
-  return countFilledAnswerOptions(q) >= 2;
+  if (q.text.trim().length === 0) {
+    return false;
+  }
+  if (q.allowFreeText) {
+    return true;
+  }
+  return countFilledAnswerOptions(q) >= 2 && quizAnswerOptionsAreUnique(q.answerOptions);
 }
 
 function buildAnswerOptionsForQuestion(
@@ -155,6 +190,7 @@ function buildQuestion(
     text,
     answerOptions: buildAnswerOptionsForQuestion(id, consumedSuggestion?.options),
     correctOptionId: null,
+    allowFreeText: false,
     ...(consumedSuggestion ? { consumedSuggestion } : {}),
   };
 }
@@ -167,6 +203,21 @@ export function buildQuizChallengeBody(
   if (!questionHasValidAnswers(q)) {
     return null;
   }
+
+  const base: EventChallengePostBody = {
+    type: q.allowFreeText ? 'open' : 'question',
+    title: q.text.trim(),
+    question: q.text.trim(),
+    points: overrides?.points ?? 10,
+    position,
+    is_active: overrides?.is_active ?? true,
+  };
+
+  if (q.allowFreeText) {
+    /** API `open`: only type/title/question (+ optional points/position/is_active). */
+    return base;
+  }
+
   const sourceOptions = q.answerOptions
     .map((opt, index) => ({
       id: opt.id,
@@ -184,12 +235,7 @@ export function buildQuizChallengeBody(
     ? sourceOptions.findIndex((opt) => opt.id === q.correctOptionId)
     : -1;
   const body: EventChallengePostBody = {
-    type: 'question',
-    title: q.text.trim(),
-    question: q.text.trim(),
-    points: overrides?.points ?? 10,
-    position,
-    is_active: overrides?.is_active ?? true,
+    ...base,
     options: sourceOptions.map(({ option, position: optionPosition, points }) => ({
       option,
       position: optionPosition,
@@ -413,6 +459,27 @@ export function useEventChallengeQuizCreateScreen({ eventId, editRemoteChallenge
     );
   }, []);
 
+  const setQuestionText = useCallback((questionId: string, text: string) => {
+    setAddedQuestions((prev) =>
+      prev.map((q) => (q.id === questionId ? { ...q, text } : q)),
+    );
+  }, []);
+
+  const setAllowFreeText = useCallback((questionId: string, allowFreeText: boolean) => {
+    setAddedQuestions((prev) =>
+      prev.map((q) => {
+        if (q.id !== questionId) {
+          return q;
+        }
+        return {
+          ...q,
+          allowFreeText,
+          ...(allowFreeText ? { correctOptionId: null } : {}),
+        };
+      }),
+    );
+  }, []);
+
   const canContinue = isEditMode
     ? addedQuestions.length === 1 && questionHasValidAnswers(addedQuestions[0]!)
     : pendingLocalQuestions.length > 0 &&
@@ -512,6 +579,8 @@ export function useEventChallengeQuizCreateScreen({ eventId, editRemoteChallenge
     restoreConsumedQuestionSuggestion,
     setAnswerOptionText,
     setCorrectOptionId,
+    setQuestionText,
+    setAllowFreeText,
     quizCreatePayload,
     canContinue,
     submit,

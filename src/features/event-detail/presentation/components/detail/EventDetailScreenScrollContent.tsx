@@ -1,6 +1,5 @@
 import { EventDetailTab, useEventDetailScreen } from '../../hooks/useEventDetailScreen';
 import { EventDetailCreateChallengeSheet } from './EventDetailCreateChallengeSheet';
-import { EventDetailAlbumFaceSearchOverlays } from './EventDetailAlbumFaceSearchOverlays';
 import { EventDetailScrollBody } from './EventDetailScrollBody';
 import { EventDetailShareSheet } from './EventDetailShareSheet';
 import { images } from '@/src/assets/images';
@@ -8,12 +7,14 @@ import type { Event } from '@/src/domain/entities';
 import { EVENT_DETAIL_LIVE_REACTION_IMAGES } from '@/src/features/event-detail/data/eventDetailLiveReactions';
 import { Button } from '@/src/ui';
 import { memo } from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 export type EventDetailScreenScrollContentProps = {
   event: Event;
   insetsTop: number;
   scrollBottomPadding: number;
+  /** System nav / home-indicator inset for absolute bottom CTAs. */
+  bottomInset: number;
   isDetailRefreshing: boolean;
   activeTab: EventDetailTab;
   completedByChallengeId: Record<string, number>;
@@ -42,6 +43,8 @@ export type EventDetailScreenScrollContentProps = {
   onBackPress: () => void;
   onTabPress: (tab: EventDetailTab) => void;
   onChallengePress: ReturnType<typeof useEventDetailScreen>['handlers']['onChallengePress'];
+  onChallengeEdit?: ReturnType<typeof useEventDetailScreen>['handlers']['onChallengeEdit'];
+  onChallengeDelete?: ReturnType<typeof useEventDetailScreen>['handlers']['onChallengeDelete'];
   onProfileAvatarPress: () => void;
   onParticipantsModalOpen: () => void;
   onSharePress: () => void;
@@ -61,6 +64,7 @@ export const EventDetailScreenScrollContent = memo(function EventDetailScreenScr
   event,
   insetsTop,
   scrollBottomPadding,
+  bottomInset,
   isDetailRefreshing,
   activeTab,
   completedByChallengeId,
@@ -89,6 +93,8 @@ export const EventDetailScreenScrollContent = memo(function EventDetailScreenScr
   onBackPress,
   onTabPress,
   onChallengePress,
+  onChallengeEdit,
+  onChallengeDelete,
   onProfileAvatarPress,
   onParticipantsModalOpen,
   onSharePress,
@@ -129,6 +135,8 @@ export const EventDetailScreenScrollContent = memo(function EventDetailScreenScr
         challenges={challenges}
         isChallengesLoaded={isChallengesLoaded}
         onChallengePress={onChallengePress}
+        onChallengeEdit={onChallengeEdit}
+        onChallengeDelete={onChallengeDelete}
         completedByChallengeId={completedByChallengeId}
         rankingRows={rankingRows}
         isRankingLoaded={isRankingLoaded}
@@ -149,7 +157,6 @@ export const EventDetailScreenScrollContent = memo(function EventDetailScreenScr
         onAlbumLoadMore={onAlbumLoadMore}
         showChallengesPendingDot={showChallengesPendingDot}
       />
-      {activeTab === EventDetailTab.Album ? <EventDetailAlbumFaceSearchOverlays /> : null}
       {isOrganizerRoleKnown && isOrganizer && activeTab !== EventDetailTab.Album && (
         <Button
           title={createChallengeLabel}
@@ -157,7 +164,10 @@ export const EventDetailScreenScrollContent = memo(function EventDetailScreenScr
           accessibilityLabel={createChallengeLabel}
           rightIconSource={images.eventDetail.icons.createChallenge}
           rightIconStyle={styles.createChallengeFabIcon}
-          style={styles.createChallengeFab}
+          style={[
+            styles.createChallengeFab,
+            { bottom: bottomInset + (Platform.OS === 'android' ? 24 : 0) },
+          ]}
         />
       )}
       <EventDetailCreateChallengeSheet
@@ -181,7 +191,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 20,
     right: 20,
-    bottom: 24,
   },
   createChallengeFabIcon: {
     width: 22,

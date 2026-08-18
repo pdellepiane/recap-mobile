@@ -54,13 +54,11 @@ function ensureLogFile(): File | null {
     cachedFile = file;
     if (!announcedPath) {
       announcedPath = true;
-      // eslint-disable-next-line no-console
-      console.log(`${CONSOLE_PREFIX} log file → ${file.uri}`);
     }
     return file;
   } catch (error) {
     fileInitFailed = true;
-    // eslint-disable-next-line no-console
+
     console.warn(`${CONSOLE_PREFIX} could not open log file`, error);
     return null;
   }
@@ -88,7 +86,7 @@ function appendLine(line: string): void {
       file.write(existing + line);
     } catch (error) {
       fileInitFailed = true;
-      // eslint-disable-next-line no-console
+
       console.warn(`${CONSOLE_PREFIX} could not append to log file`, error);
     }
   }
@@ -134,13 +132,6 @@ export function logMixpanelEvent(eventName: string, properties?: Record<string, 
     time,
     properties: props,
   };
-
-  // eslint-disable-next-line no-console
-  console.log(
-    `${CONSOLE_PREFIX} #${eventCounter} ${eventName}` +
-      `${label ? ` (${label})` : ''} | who=${who} | ${date} ${time}`,
-    props,
-  );
 
   appendLine(`${JSON.stringify(record)}\n`);
 }

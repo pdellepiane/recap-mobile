@@ -15,9 +15,7 @@ function readJoinCodeFromAppsFlyerData(data: Record<string, unknown>): string | 
   const directCode = readString(data, 'code');
   if (directCode) {
     const normalized = normalizeInvitationCode(directCode);
-    console.log('normalized', normalized);
     if (isValidInvitationCode(normalized)) {
-      console.log('normalized', normalized);
       return normalized;
     }
   }

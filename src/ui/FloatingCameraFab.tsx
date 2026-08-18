@@ -26,7 +26,7 @@ export function FloatingCameraFab({
   const { t } = useTranslation();
   const accessibilityLabel = accessibilityLabelProp ?? t('common.openCamera');
   const insets = useSafeAreaInsets();
-  const bottom = (respectBottomSafeArea ? Math.max(insets.bottom, 16) + 8 : 24) + bottomOffset;
+  const bottom = (respectBottomSafeArea ? insets.bottom : 24) + bottomOffset;
 
   return (
     <View style={styles.overlay} pointerEvents="box-none">
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: colors.states.active,
+    backgroundColor: colors.accent[500],
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 101,

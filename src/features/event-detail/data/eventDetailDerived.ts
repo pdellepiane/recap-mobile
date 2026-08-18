@@ -64,7 +64,7 @@ export function isEventDetailBeforeStartCountdownVisible(
   return isBeforeEventStartInstant(d, now);
 }
 
-/** Evento {@link EventType.EventLive}: FAB de cámara (álbum). */
+/** True when the event is live — album camera capture is allowed. */
 export function isEventDetailCameraFabVisible(
   eventDateIso: string | null | undefined,
   now: Date,

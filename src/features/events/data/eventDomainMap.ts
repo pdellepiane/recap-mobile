@@ -132,9 +132,7 @@ export function mapEventDetailDataToDomain(data: EventDetailData): Event {
         : undefined;
   const isPublic = data.is_public != null ? Boolean(data.is_public) : undefined;
   const invitationCodeRaw = data.invitation_code?.trim() ?? 'JOHN12';
-  console.log('invitationCodeRaw', invitationCodeRaw);
   const invitationCode = invitationCodeRaw ? normalizeInvitationCode(invitationCodeRaw) : undefined;
-  console.log('invitationCode', invitationCode);
   const hasInvitationCode = Boolean(invitationCode && isValidInvitationCode(invitationCode));
   return {
     id,
@@ -154,5 +152,6 @@ export function mapEventDetailDataToDomain(data: EventDetailData): Event {
     ...(showGuestList !== undefined ? { showGuestList } : {}),
     ...(isPublic !== undefined ? { isPublic } : {}),
     ...(hasInvitationCode ? { invitationCode } : {}),
+    ...(data.plan?.has_facial_recognition ? { hasFacialRecognition: true } : {}),
   };
 }

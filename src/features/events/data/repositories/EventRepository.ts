@@ -23,6 +23,7 @@ import type {
   EventChallengeAnswerPostBody,
   EventChallengeAnswerPostResponse,
   EventChallengeCreateResponse,
+  EventChallengeDeleteResponse,
   EventChallengePhotoSuggestionsResponse,
   EventChallengePostBody,
   EventChallengePutBody,
@@ -425,8 +426,8 @@ export class EventRepository {
   }
 
   /**
-   * POST /api/events/:id/challenges — single challenge (`type`: `question` | `picture`, optional `options` + `correct_option_index`).
-   * Used by quiz create, photo create, and any other host challenge flows.
+   * POST /api/events/:id/challenges — single challenge (`type`: `question` | `open` | `picture`).
+   * `question` may include `options` + `correct_option_index`; `open` omits both.
    */
   async createEventChallenge(eventId: string, body: EventChallengePostBody): Promise<boolean> {
     try {
@@ -487,6 +488,31 @@ export class EventRepository {
         throw e;
       }
       if (isApiRequestError(e)) {
+        throw e;
+      }
+      return false;
+    }
+  }
+
+  /** DELETE /api/events/:id/challenges/:challengeId — host who created the challenge. */
+  async deleteEventChallenge(eventId: string, challengeId: string): Promise<boolean> {
+    try {
+      const res = await this.api.delete<EventChallengeDeleteResponse>(
+        eventPaths.challenge(eventId, challengeId),
+        { auth: 'bearer' },
+      );
+      const ok = res == null || res.status !== false;
+      if (!ok) {
+        return false;
+      }
+      const next = getEventChallenges(eventId).filter((row) => row.id !== challengeId);
+      cacheEventChallengesFromRemote(eventId, next);
+      emitEventChallengesListRefresh(eventId);
+      await this.fetchEventChallenges(eventId);
+      emitEventChallengesListRefresh(eventId);
+      return true;
+    } catch (e) {
+      if (isAbortError(e)) {
         throw e;
       }
       return false;

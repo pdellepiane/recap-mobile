@@ -2,7 +2,7 @@ import { images } from '@/src/assets/images';
 import { colors } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
 import type { ReactNode } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, TextInput, View } from 'react-native';
 
 const CARD_H = 511;
 const ICON_TOP_W = 170;
@@ -12,10 +12,20 @@ const CAMERA_ICON_OVERLAP = 80;
 type Props = {
   kicker: string;
   title: string;
+  titlePlaceholder?: string;
+  titleAccessibilityLabel?: string;
+  onTitleChange?: (text: string) => void;
   openCameraButton?: ReactNode;
 };
 
-export function EventChallengePhotoBodyView({ kicker, title, openCameraButton }: Props) {
+export function EventChallengePhotoBodyView({
+  kicker,
+  title,
+  titlePlaceholder,
+  titleAccessibilityLabel,
+  onTitleChange,
+  openCameraButton,
+}: Props) {
   return (
     <View style={styles.cardSection}>
       <View style={styles.cardWrap}>
@@ -29,7 +39,21 @@ export function EventChallengePhotoBodyView({ kicker, title, openCameraButton }:
 
           <View style={styles.cardInner}>
             <Text style={styles.kicker}>{kicker}</Text>
-            <Text style={styles.challengeTitle}>{title}</Text>
+            {onTitleChange ? (
+              <TextInput
+                value={title}
+                onChangeText={onTitleChange}
+                placeholder={titlePlaceholder}
+                placeholderTextColor={colors.neutral.tertiary}
+                multiline
+                maxLength={180}
+                selectionColor={colors.neutral.primary}
+                accessibilityLabel={titleAccessibilityLabel}
+                style={[styles.challengeTitle, styles.challengeTitleInput]}
+              />
+            ) : (
+              <Text style={styles.challengeTitle}>{title}</Text>
+            )}
             {openCameraButton}
           </View>
         </View>
@@ -89,6 +113,9 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.signikaRegular,
     paddingHorizontal: 4,
     marginBottom: 10,
+  },
+  challengeTitleInput: {
+    padding: 0,
   },
   takePhotoIcon: {
     position: 'absolute',

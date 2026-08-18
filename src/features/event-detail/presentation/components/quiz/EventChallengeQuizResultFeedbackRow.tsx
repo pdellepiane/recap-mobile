@@ -6,13 +6,28 @@ import { StyleSheet, Text, View } from 'react-native';
 type Props = {
   leading: ReactNode;
   label: string;
+  /** Dim unselected options on the result list. */
+  muted?: boolean;
 };
 
-export function EventChallengeQuizResultFeedbackRow({ leading, label }: Props) {
+export function EventChallengeQuizResultFeedbackRow({ leading, label, muted = false }: Props) {
   return (
-    <View style={[styles.resultAnswerRow, styles.resultAnswerRowFeedback]}>
+    <View
+      style={[
+        styles.resultAnswerRow,
+        styles.resultAnswerRowFeedback,
+        muted && styles.resultAnswerRowMuted,
+      ]}
+    >
       {leading}
-      <Text style={[styles.resultAnswerText, styles.resultAnswerTextFlex]} numberOfLines={2}>
+      <Text
+        style={[
+          styles.resultAnswerText,
+          styles.resultAnswerTextFlex,
+          muted && styles.resultAnswerTextMuted,
+        ]}
+        numberOfLines={2}
+      >
         {label}
       </Text>
     </View>
@@ -33,6 +48,10 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   resultAnswerRowFeedback: { justifyContent: 'flex-start', paddingHorizontal: 16 },
+  resultAnswerRowMuted: {
+    borderColor: 'rgba(255, 255, 255, 0.28)',
+    opacity: 0.72,
+  },
   resultAnswerText: {
     color: colors.neutral.primary,
     fontSize: 16,
@@ -41,4 +60,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.signikaSemiBold,
   },
   resultAnswerTextFlex: { flex: 1, flexShrink: 1 },
+  resultAnswerTextMuted: {
+    color: colors.neutral.secondary,
+  },
 });

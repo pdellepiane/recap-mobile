@@ -1,6 +1,7 @@
 import { useQuizCreateDraft } from '../context/QuizCreateDraftContext';
 import { resolveEditRemoteChallengeId } from '../utils/quizCreateRouteParams';
 import {
+  isDuplicateQuizAnswerOptionText,
   questionHasValidAnswers,
   type QuizCreateQuestionOption,
 } from './useEventChallengeQuizCreateScreen';
@@ -25,6 +26,8 @@ export function useEventChallengeQuizCreateQuestionScreen({
     restoreConsumedQuestionSuggestion,
     setAnswerOptionText,
     setCorrectOptionId,
+    setQuestionText,
+    setAllowFreeText,
     submit,
     isEditMode,
     editHydrating,
@@ -75,6 +78,12 @@ export function useEventChallengeQuizCreateQuestionScreen({
         return;
       }
       const oid = editingOption.id;
+      const otherOptionTexts = question.answerOptions
+        .filter((option) => option.id !== oid)
+        .map((option) => option.text);
+      if (isDuplicateQuizAnswerOptionText(text, otherOptionTexts)) {
+        return;
+      }
       setAnswerOptionText(question.id, oid, text);
       if (isCorrect) {
         setCorrectOptionId(question.id, oid);
@@ -83,6 +92,29 @@ export function useEventChallengeQuizCreateQuestionScreen({
       }
     },
     [editingOption, question, setAnswerOptionText, setCorrectOptionId],
+  );
+
+  const onQuestionChange = useCallback(
+    (text: string) => {
+      if (!question) {
+        return;
+      }
+      setQuestionText(question.id, text);
+    },
+    [question, setQuestionText],
+  );
+
+  const onAllowFreeTextChange = useCallback(
+    (value: boolean) => {
+      if (!question) {
+        return;
+      }
+      if (value) {
+        setEditingOption(null);
+      }
+      setAllowFreeText(question.id, value);
+    },
+    [question, setAllowFreeText],
   );
 
   const modalInitialCorrect =
@@ -107,6 +139,8 @@ export function useEventChallengeQuizCreateQuestionScreen({
     canFinish,
     onFinish,
     onSaveAnswerEdit,
+    onQuestionChange: isEditModeUi ? onQuestionChange : undefined,
+    onAllowFreeTextChange,
     modalInitialCorrect,
     isEditMode: isEditModeUi,
     editHydrating,

@@ -20,5 +20,6 @@ export { EventChallengeQuizBodyView } from './EventChallengeQuizBodyView';
 export { EventChallengeQuizView } from './EventChallengeQuizView';
 export { EventChallengeQuizResultCorrectCard } from './EventChallengeQuizResultCorrectCard';
 export { EventChallengeQuizResultFeedbackRow } from './EventChallengeQuizResultFeedbackRow';
+export { EventChallengeQuizResultOptionsList } from './EventChallengeQuizResultOptionsList';
 export { EventChallengeQuizResultOutcomeIcon } from './EventChallengeQuizResultOutcomeIcon';
 export { EventChallengeQuizResultWrongCard } from './EventChallengeQuizResultWrongCard';

@@ -1,14 +1,16 @@
+import { isDuplicateQuizAnswerOptionText } from '../../hooks/useEventChallengeQuizCreateScreen';
 import { images } from '@/src/assets/images';
 import { useTranslation } from '@/src/i18n';
 import { CloseButton, Switch, colors } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 type Props = {
   visible: boolean;
   initialText: string;
   initialCorrect: boolean;
+  otherOptionTexts: string[];
   onClose: () => void;
   /** Persist draft + correct flag (latest ON wins at parent). */
   onSave: (text: string, isCorrect: boolean) => void;
@@ -18,6 +20,7 @@ export function EventChallengeQuizCreateAnswerEditModal({
   visible,
   initialText,
   initialCorrect,
+  otherOptionTexts,
   onClose,
   onSave,
 }: Props) {
@@ -36,7 +39,15 @@ export function EventChallengeQuizCreateAnswerEditModal({
     return () => cancelAnimationFrame(id);
   }, [visible, initialText, initialCorrect]);
 
+  const isDuplicate = useMemo(
+    () => isDuplicateQuizAnswerOptionText(text, otherOptionTexts),
+    [otherOptionTexts, text],
+  );
+
   const handleClose = () => {
+    if (isDuplicate) {
+      return;
+    }
     onSave(text.trim(), isCorrect);
     onClose();
   };
@@ -48,7 +59,7 @@ export function EventChallengeQuizCreateAnswerEditModal({
         <CloseButton onPress={handleClose} accessibilityLabel={t('common.close')} />
         <View style={styles.sheet}>
           <Text style={styles.inputTitle}>{t('eventDetail.createQuizAnswerEditTitle')}</Text>
-          <View style={styles.inputShell}>
+          <View style={[styles.inputShell, isDuplicate && styles.inputShellError]}>
             <TextInput
               ref={inputRef}
               value={text}
@@ -78,6 +89,11 @@ export function EventChallengeQuizCreateAnswerEditModal({
               </Pressable>
             ) : null}
           </View>
+          {isDuplicate ? (
+            <Text style={styles.errorText} accessibilityLiveRegion="polite">
+              {t('eventDetail.createQuizAnswerDuplicateError')}
+            </Text>
+          ) : null}
 
           <Switch
             label={t('eventDetail.createQuizCorrectAnswerLabel')}
@@ -125,6 +141,17 @@ const styles = StyleSheet.create({
     paddingRight: 10,
     paddingVertical: 4,
     height: 56,
+  },
+  inputShellError: {
+    borderColor: colors.states.error,
+  },
+  errorText: {
+    marginTop: 8,
+    color: colors.states.error,
+    fontSize: 14,
+    lineHeight: 20,
+    fontFamily: fontFamilies.signikaRegular,
+    fontWeight: '400',
   },
   input: {
     flex: 1,

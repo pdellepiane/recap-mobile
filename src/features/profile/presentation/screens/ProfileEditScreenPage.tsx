@@ -8,6 +8,7 @@ export const ProfileEditScreenPage = () => {
   const { t } = useTranslation();
   const {
     isLoading,
+    email,
     firstName,
     lastName,
     setFirstName,
@@ -39,6 +40,13 @@ export const ProfileEditScreenPage = () => {
           onChangeText={setLastName}
           placeholder={t('profile.lastNamePlaceholder')}
           autoCapitalize="words"
+        />
+        <InputField
+          value={email}
+          onChangeText={() => undefined}
+          placeholder={t('profile.email')}
+          keyboardType="email-address"
+          editable={false}
         />
 
         <Button

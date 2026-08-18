@@ -16,7 +16,7 @@ export function EventChallengeQuizFooterView({ canConfirm, loading = false, onCo
   const isDisabled = !canConfirm;
 
   return (
-    <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+    <View style={[styles.footer, { paddingBottom: insets.bottom + 10 }]}>
       <Button
         title={t('common.finish')}
         loading={loading}

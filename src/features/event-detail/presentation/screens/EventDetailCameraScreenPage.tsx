@@ -28,6 +28,12 @@ export function EventDetailCameraScreenPage({ eventId, eventTitle }: Props) {
     flashForCamera,
     capturing,
     selectedPhoto,
+    zoom,
+    zoomChips,
+    selectZoomChip,
+    beginPinchZoom,
+    updatePinchZoom,
+    endPinchZoom,
     toggleFlash,
     toggleFacing,
     capturePhoto,
@@ -40,7 +46,7 @@ export function EventDetailCameraScreenPage({ eventId, eventTitle }: Props) {
     handleAddPhoto,
   } = useEventDetailCameraScreen({ eventId });
 
-  if (isEventDetailLoading || !permission) {
+  if (isEventDetailLoading) {
     return <EventDetailCameraLoadingView />;
   }
 
@@ -59,8 +65,8 @@ export function EventDetailCameraScreenPage({ eventId, eventTitle }: Props) {
   return (
     <View style={styles.root}>
       <EventDetailCameraCaptureSection
-        cameraRef={cameraRef}
-        showCamera
+        ref={cameraRef}
+        showCamera={showCamera}
         showPreview={showPreview && !isUploading}
         facing={facing}
         flashForCamera={flashForCamera}
@@ -68,6 +74,8 @@ export function EventDetailCameraScreenPage({ eventId, eventTitle }: Props) {
         cameraReady={cameraReady}
         capturing={capturing}
         selectedPhotoUri={selectedPhoto?.uri}
+        zoom={zoom}
+        zoomChips={zoomChips}
         isUploading={isUploading}
         uploadingLabel={t('challenges.uploading')}
         eventTitle={eventTitle}
@@ -79,12 +87,19 @@ export function EventDetailCameraScreenPage({ eventId, eventTitle }: Props) {
         takePictureLabel={t('common.takePicture')}
         switchCameraLabel={t('common.switchCamera')}
         openPhotoGalleryLabel={t('common.openPhotoGallery')}
+        previewErrorTitle={t('camera.openFailedTitle')}
+        previewErrorBody={t('camera.openFailedGeneric')}
+        previewRetryLabel={t('common.tryAgain')}
         onCameraReady={onCameraReady}
         onClose={closeScreen}
         onDiscardPreview={discardPreview}
         onToggleFlash={toggleFlash}
         onToggleFacing={toggleFacing}
         onCapture={() => void capturePhoto(cameraRef)}
+        onSelectZoomChip={selectZoomChip}
+        onPinchZoomBegin={beginPinchZoom}
+        onPinchZoomUpdate={updatePinchZoom}
+        onPinchZoomEnd={endPinchZoom}
         onOpenGallery={openGallery}
         previewFooter={
           <EventDetailCameraPreviewFooter

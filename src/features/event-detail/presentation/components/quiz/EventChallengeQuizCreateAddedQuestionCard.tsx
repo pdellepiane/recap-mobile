@@ -57,9 +57,11 @@ export function EventChallengeQuizCreateAddedQuestionCard({ question, position, 
                     {t('challenges.challengeNumberWithColon', { n: position })}{' '}
                   </Text>
                   <Text style={styles.validMetaValue}>
-                    {t('eventDetail.createQuizAddedAnswerOptionsCount', {
-                      count: countFilledAnswerOptions(question),
-                    })}
+                    {question.allowFreeText
+                      ? t('eventDetail.createQuizAddedFreeTextAnswer')
+                      : t('eventDetail.createQuizAddedAnswerOptionsCount', {
+                          count: countFilledAnswerOptions(question),
+                        })}
                   </Text>
                 </Text>
               </View>

@@ -11,6 +11,7 @@ type InputFieldProps = {
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   autoCorrect?: boolean;
   secureTextEntry?: boolean;
+  editable?: boolean;
   error?: string;
   style?: object;
 };
@@ -24,6 +25,7 @@ export function InputField({
   autoCapitalize = 'none',
   autoCorrect = false,
   secureTextEntry = false,
+  editable = true,
   error,
   style,
 }: InputFieldProps) {
@@ -38,7 +40,9 @@ export function InputField({
         autoCapitalize={autoCapitalize}
         autoCorrect={autoCorrect}
         secureTextEntry={secureTextEntry}
-        style={[styles.input, error && styles.inputError, style]}
+        editable={editable}
+        selectTextOnFocus={editable}
+        style={[styles.input, !editable && styles.inputReadonly, error && styles.inputError, style]}
       />
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
     </View>
@@ -56,6 +60,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.neutral.tertiary,
     marginBottom: 8,
+  },
+  inputReadonly: {
+    opacity: 0.65,
+    backgroundColor: colors.background.secondary,
   },
   inputError: {
     borderColor: '#e53935',

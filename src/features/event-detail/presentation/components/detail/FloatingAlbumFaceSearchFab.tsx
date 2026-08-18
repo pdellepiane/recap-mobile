@@ -1,6 +1,11 @@
+import {
+  hasSeenAlbumFaceSearchFabTooltip,
+  markAlbumFaceSearchFabTooltipSeen,
+} from '../../../data/albumFaceSearchFabTooltipStorage';
 import { images } from '@/src/assets/images';
 import { useTranslation } from '@/src/i18n';
 import { colors, FabTooltip } from '@/src/ui';
+import { useCallback, useEffect, useState } from 'react';
 import { Image as RNImage, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,7 +17,7 @@ type Props = {
 };
 
 /**
- * Album tab FAB: face search with tooltip (purple, bottom-right overlay).
+ * Album tab FAB: face search with a one-time tooltip (purple, bottom-right overlay).
  */
 export function FloatingAlbumFaceSearchFab({
   onPress,
@@ -21,20 +26,48 @@ export function FloatingAlbumFaceSearchFab({
 }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const bottom = (respectBottomSafeArea ? Math.max(insets.bottom, 16) + 8 : 24) + bottomOffset;
+  const bottom = (respectBottomSafeArea ? insets.bottom + 24 : 24) + bottomOffset;
   const accessibilityLabel = t('eventDetail.albumFaceSearchFabA11y');
+  const [showTooltip, setShowTooltip] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const seen = await hasSeenAlbumFaceSearchFabTooltip();
+      if (cancelled || seen) {
+        return;
+      }
+      setShowTooltip(true);
+      await markAlbumFaceSearchFabTooltipSeen();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const dismissTooltip = useCallback(() => {
+    setShowTooltip(false);
+    void markAlbumFaceSearchFabTooltipSeen();
+  }, []);
+
+  const handlePress = useCallback(() => {
+    dismissTooltip();
+    onPress();
+  }, [dismissTooltip, onPress]);
 
   return (
     <View style={styles.overlay} pointerEvents="box-none">
       <View style={[styles.row, { bottom }]} pointerEvents="box-none">
-        <FabTooltip
-          label={t('eventDetail.albumFaceSearchFabHint')}
-          onPress={onPress}
-          accessibilityLabel={accessibilityLabel}
-        />
+        {showTooltip ? (
+          <FabTooltip
+            label={t('eventDetail.albumFaceSearchFabHint')}
+            onPress={handlePress}
+            accessibilityLabel={accessibilityLabel}
+          />
+        ) : null}
         <TouchableOpacity
           activeOpacity={0.88}
-          onPress={onPress}
+          onPress={handlePress}
           style={styles.fab}
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel}
@@ -54,8 +87,9 @@ export function FloatingAlbumFaceSearchFab({
 const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    zIndex: 299,
-    elevation: 23,
+    /** Above {@link FloatingCameraFab} (zIndex 300). */
+    zIndex: 301,
+    elevation: 26,
   },
   row: {
     position: 'absolute',

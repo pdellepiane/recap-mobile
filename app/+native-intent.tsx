@@ -11,9 +11,16 @@ type RedirectSystemPathOptions = {
 /**
  * Rewrites external native links before Expo Router resolves them.
  *
+ * Expo Router calls this twice for a cold-start link: `getInitialURL` (`initial: true`)
+ * and the Linking `url` event (`initial: false`). Returning the event screen from the
+ * second call would open it on top of the queued navigation.
+ *
+ * All known actions are enqueued; {@link usePendingAppActionNavigation} is the only
+ * navigator. The `url` event returns an empty path so Expo Router does not also push.
+ *
  * Examples:
- * - initial `recap://events/1/media/42` -> `/home`, then pushes Event Detail from queue.
- * - foreground `recap://events/1/media/42` -> `/event/1?tab=album&openAlbumPhotoId=42`
+ * - initial `recap://events/1/media/42` -> `/home`, then Event Detail from the queue.
+ * - foreground `recap://events/1/media/42` -> queue only (no Expo Router push).
  */
 export function redirectSystemPath({ path, initial }: RedirectSystemPathOptions): string {
   const actionPath = resolveActionPathFromDeepLink(path);
@@ -28,15 +35,16 @@ export function redirectSystemPath({ path, initial }: RedirectSystemPathOptions)
     return isKnownMissing ? routePaths.notFound : path;
   }
 
-  /*
-   * If the action path is initial and the action is enqueued, return the home path (queue the action)
-   * so it can be redirected to the event detail screen when the app is ready.
-   * Returning Home first avoids opening Event Detail as the root screen, which would break back/swipe navigation.
-   */
-  if (initial && enqueueNotificationAction(actionPath)) {
+  enqueueNotificationAction(actionPath);
+
+  if (initial) {
+    /*
+     * Land on Home first so Event Detail is not the root screen (keeps back/swipe
+     * navigation). The pending-action hook pushes the target once auth is ready.
+     */
     return routePaths.home;
   }
 
-  // Return the resolved path (event detail screen).
-  return appActionPath;
+  // Skip Expo Router for the Linking `url` event; the queue already owns this action.
+  return '';
 }

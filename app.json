@@ -2,7 +2,7 @@
   "expo": {
     "name": "Recap",
     "slug": "recap",
-    "version": "1.0.1",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "recap",
@@ -11,9 +11,14 @@
     "ios": {
       "bundleIdentifier": "com.sinenvolturas.recap",
       "supportsTablet": false,
+      "appleTeamId": "2XHF6B6GCC",
+      "entitlements": {
+        "com.apple.security.application-groups": ["group.com.sinenvolturas.recap"]
+      },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "LSApplicationQueriesSchemes": ["comgooglemaps", "waze", "maps"]
+        "LSApplicationQueriesSchemes": ["comgooglemaps", "waze", "maps"],
+        "NSCameraUsageDescription": "Recap usa la cámara para que tomes fotos durante el evento."
       }
     },
     "android": {
@@ -78,7 +83,9 @@
           "savePhotosPermission": "Recap puede guardar el código QR del evento en tu galería.",
           "isAccessMediaLocationEnabled": false
         }
-      ]
+      ],
+      "@bacons/apple-targets",
+      "./plugins/withClipTargetProductName"
     ],
     "experiments": {
       "typedRoutes": true,

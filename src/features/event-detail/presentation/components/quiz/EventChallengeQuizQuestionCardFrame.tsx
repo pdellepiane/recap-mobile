@@ -1,23 +1,24 @@
+import { scaledChallengeSize, useChallengeFlowScale } from '../../utils/challengeFlowLayout';
 import { images } from '@/src/assets/images';
-import {
-  scaledChallengeSize,
-  useChallengeFlowScale,
-} from '../../utils/challengeFlowLayout';
 import { colors } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, TextInput, View } from 'react-native';
 
 type Props = {
   /** e.g. challenge number label (guest) or “Reto nuevo” (organizer). */
   kicker: string;
   kickerColor?: string;
   question: string;
+  questionPlaceholder?: string;
+  questionAccessibilityLabel?: string;
+  onQuestionChange?: (text: string) => void;
   /** Option rows or editor slots rendered inside the card. */
   children: ReactNode;
   /** Bottom inset when the footer overlays content instead of pushing layout. */
   contentInsetBottom?: number;
+  isOpenAnswer?: boolean;
 };
 
 /**
@@ -28,8 +29,12 @@ export function EventChallengeQuizQuestionCardFrame({
   kicker,
   kickerColor,
   question,
+  questionPlaceholder,
+  questionAccessibilityLabel,
+  onQuestionChange,
   children,
   contentInsetBottom = 0,
+  isOpenAnswer = false,
 }: Props) {
   const scale = useChallengeFlowScale();
 
@@ -69,7 +74,7 @@ export function EventChallengeQuizQuestionCardFrame({
         <View style={[styles.card, { padding: layout.cardPadding }]}>
           <Image
             source={images.eventDetail.challenges.cardDecorUnion}
-            style={styles.cardBgImage}
+            style={[styles.cardBgImage, { left: isOpenAnswer ? '-28%' : '-20%' }]}
             resizeMode="contain"
             accessibilityElementsHidden
           />
@@ -88,18 +93,40 @@ export function EventChallengeQuizQuestionCardFrame({
           >
             {kicker}
           </Text>
-          <Text
-            style={[
-              styles.challengeTitle,
-              {
-                fontSize: layout.titleFontSize,
-                lineHeight: layout.titleLineHeight,
-                marginBottom: layout.titleMarginBottom,
-              },
-            ]}
-          >
-            {question}
-          </Text>
+          {onQuestionChange ? (
+            <TextInput
+              value={question}
+              onChangeText={onQuestionChange}
+              placeholder={questionPlaceholder}
+              placeholderTextColor={colors.neutral.tertiary}
+              multiline
+              maxLength={180}
+              selectionColor={colors.neutral.primary}
+              accessibilityLabel={questionAccessibilityLabel}
+              style={[
+                styles.challengeTitle,
+                styles.challengeTitleInput,
+                {
+                  fontSize: layout.titleFontSize,
+                  lineHeight: layout.titleLineHeight,
+                  marginBottom: layout.titleMarginBottom,
+                },
+              ]}
+            />
+          ) : (
+            <Text
+              style={[
+                styles.challengeTitle,
+                {
+                  fontSize: layout.titleFontSize,
+                  lineHeight: layout.titleLineHeight,
+                  marginBottom: layout.titleMarginBottom,
+                },
+              ]}
+            >
+              {question}
+            </Text>
+          )}
           {children}
         </View>
         <Image
@@ -138,7 +165,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '90%',
     height: '90%',
-    left: '-20%',
   },
   kicker: {
     fontWeight: '400',
@@ -150,6 +176,10 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     textAlign: 'center',
     fontFamily: fontFamilies.medium,
+  },
+  challengeTitleInput: {
+    padding: 0,
+    margin: 0,
   },
   triviaBubbles: {
     position: 'absolute',

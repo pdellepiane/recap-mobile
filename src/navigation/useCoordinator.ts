@@ -2,8 +2,13 @@ import { resolveAppActionPath } from './resolveAppActionPath';
 import { routePaths } from './routes';
 import analytics from '@/src/core/analytics';
 import { EventDetailTab } from '@/src/navigation/eventDetailTabs';
-import { useRouter, type Href } from 'expo-router';
-import { useMemo } from 'react';
+import { usePathname, useRouter, type Href } from 'expo-router';
+import { useMemo, useRef } from 'react';
+
+function hrefPathname(href: string): string {
+  const withoutQuery = href.split('?')[0] ?? href;
+  return withoutQuery.replace(/\/+$/, '') || '/';
+}
 
 /**
  * Central navigation helpers built from {@link routePaths}. The returned object is
@@ -11,6 +16,9 @@ import { useMemo } from 'react';
  */
 export const useCoordinator = () => {
   const router = useRouter();
+  const pathname = usePathname();
+  const pathnameRef = useRef(pathname);
+  pathnameRef.current = pathname;
 
   const trackNav = (action: string, what: string, props?: Record<string, unknown>) => {
     void analytics.trackAction(action, {
@@ -313,6 +321,9 @@ export const useCoordinator = () => {
             actionPath,
           });
           router.push(routePaths.notFound as Href);
+          return;
+        }
+        if (hrefPathname(pathnameRef.current) === hrefPathname(appActionPath)) {
           return;
         }
         trackNav('push', appActionPath, { source: 'push_notification' });

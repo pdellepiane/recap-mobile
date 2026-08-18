@@ -30,6 +30,8 @@ type Props = {
   challenges: EventChallenge[];
   isChallengesLoaded: boolean;
   onChallengePress: (challenge: EventChallenge) => void | Promise<void>;
+  onChallengeEdit?: (challenge: EventChallenge) => void;
+  onChallengeDelete?: (challenge: EventChallenge) => void;
   completedByChallengeId: Record<string, number>;
   rankingRows: RankingRow[];
   isRankingLoaded: boolean;
@@ -59,6 +61,8 @@ export const EventDetailTabsPanel = memo(function EventDetailTabsPanel({
   challenges,
   isChallengesLoaded,
   onChallengePress,
+  onChallengeEdit,
+  onChallengeDelete,
   completedByChallengeId,
   rankingRows,
   isRankingLoaded,
@@ -98,6 +102,8 @@ export const EventDetailTabsPanel = memo(function EventDetailTabsPanel({
           challenges={challenges}
           isChallengesLoaded={isChallengesLoaded}
           onChallengePress={onChallengePress}
+          onChallengeEdit={isOrganizer ? onChallengeEdit : undefined}
+          onChallengeDelete={isOrganizer ? onChallengeDelete : undefined}
           completedByChallengeId={completedByChallengeId}
           isOrganizer={isOrganizer}
           eventDateIso={eventDateIso}

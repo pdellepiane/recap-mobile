@@ -39,5 +39,7 @@ export type Event = {
   isPublic?: boolean;
   /** From GET /api/events/:id `invitation_code`. */
   invitationCode?: string;
+  /** From GET /api/events/:id `plan.has_facial_recognition` — album face-search FAB. */
+  hasFacialRecognition?: boolean;
   shareUrl: string;
 };

@@ -1,41 +1,38 @@
-import { EventChallengeQuizResultFeedbackRow } from './EventChallengeQuizResultFeedbackRow';
+import { EventChallengeQuizResultOptionsList } from './EventChallengeQuizResultOptionsList';
 import { images } from '@/src/assets/images';
 import { colors } from '@/src/ui';
-import { FontAwesome5 } from '@expo/vector-icons';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 type Props = {
   question: string;
-  selectedLabel: string;
-  correctLabel: string;
+  answerOptions: string[];
+  selectedIndex: number | null;
+  correctIndex: number | null;
 };
 
+/**
+ * Wrong-answer result card: full option list with the guest pick marked wrong and the key marked correct.
+ */
 export function EventChallengeQuizResultWrongCard({
   question,
-  selectedLabel,
-  correctLabel,
+  answerOptions,
+  selectedIndex,
+  correctIndex,
 }: Props) {
   return (
-    <View style={[styles.resultCard, styles.resultCardWithDecor]}>
-      <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Image
-          source={images.eventDetail.challenges.cardDecorUnion}
-          style={styles.resultCardDecor}
-          resizeMode="contain"
-        />
-      </View>
+    <View style={styles.resultCard}>
+      <Image
+        source={images.eventDetail.challenges.cardDecorUnion}
+        style={styles.cardBgImage}
+        resizeMode="contain"
+        accessibilityElementsHidden
+      />
       <Text style={styles.resultQuestion}>{question}</Text>
-      <View style={styles.resultFeedbackPills}>
-        <EventChallengeQuizResultFeedbackRow
-          leading={<FontAwesome5 name="times" size={22} color={colors.states.error} solid />}
-          label={selectedLabel}
-        />
-        <View style={styles.resultPillSpacer} />
-        <EventChallengeQuizResultFeedbackRow
-          leading={<FontAwesome5 name="check" size={20} color={colors.states.active} solid />}
-          label={correctLabel}
-        />
-      </View>
+      <EventChallengeQuizResultOptionsList
+        answerOptions={answerOptions}
+        selectedIndex={selectedIndex}
+        correctIndex={correctIndex}
+      />
     </View>
   );
 }
@@ -49,18 +46,14 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 16,
     marginBottom: 18,
+    overflow: 'hidden',
   },
-  resultCardWithDecor: { overflow: 'hidden' },
-  resultCardDecor: {
+  cardBgImage: {
     position: 'absolute',
-    left: -18,
-    top: -22,
-    width: 220,
-    height: 220,
-    opacity: 0.35,
+    width: '90%',
+    height: '90%',
+    left: '-20%',
   },
-  resultFeedbackPills: { alignSelf: 'stretch' },
-  resultPillSpacer: { height: 12 },
   resultQuestion: {
     color: colors.neutral.primary,
     fontSize: 28,

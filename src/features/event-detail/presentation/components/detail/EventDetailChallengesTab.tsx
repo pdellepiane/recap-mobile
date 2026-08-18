@@ -12,6 +12,8 @@ import { StyleSheet, Text, View } from 'react-native';
 type Props = {
   challenges: EventChallenge[];
   onChallengePress?: (challenge: EventChallenge) => void;
+  onChallengeEdit?: (challenge: EventChallenge) => void;
+  onChallengeDelete?: (challenge: EventChallenge) => void;
   /** challengeId → points; persists across navigations (see `eventChallengesCompletionStore`). */
   completedByChallengeId: Record<string, number>;
   isChallengesLoaded?: boolean;
@@ -25,6 +27,8 @@ type Props = {
 export const EventDetailChallengesTab = memo(function EventDetailChallengesTab({
   challenges,
   onChallengePress,
+  onChallengeEdit,
+  onChallengeDelete,
   completedByChallengeId,
   isChallengesLoaded = false,
   eventDateIso,
@@ -62,12 +66,16 @@ export const EventDetailChallengesTab = memo(function EventDetailChallengesTab({
       )}
       {isEventWithoutDateOrBeforeStart && showHostEmpty && <EventDetailChallengesHostEmpty />}
       {!showInitialLoading &&
-        challenges.map((challenge) => (
+        challenges.map((challenge, index) => (
           <EventChallengeListCard
             key={challenge.id}
             challenge={challenge}
+            listPosition={index + 1}
             completedByChallengeId={completedByChallengeId}
             onChallengePress={onChallengePress}
+            onEditPress={isOrganizer ? onChallengeEdit : undefined}
+            onDeletePress={isOrganizer ? onChallengeDelete : undefined}
+            canSwipeToManage={Boolean(isOrganizer && onChallengeEdit && onChallengeDelete)}
           />
         ))}
     </>

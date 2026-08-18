@@ -3,7 +3,7 @@ import { Mixpanel } from 'mixpanel-react-native';
 
 const projectToken = process.env.EXPO_PUBLIC_MIXPANEL_TOKEN;
 
-if (!projectToken) {
+if (!__DEV__ && !projectToken) {
   throw new Error('Mixpanel project token is not set');
 }
 
@@ -17,25 +17,19 @@ const serverURL = process.env.EXPO_PUBLIC_MIXPANEL_SERVER_URL?.trim() || 'https:
 
 const trackAutomaticEvents = false;
 let initialized = false;
-let enabled = projectToken.trim().length > 0;
+/** Never send to Mixpanel from local/dev builds — use `devEventLog` instead. */
+let enabled = !__DEV__ && Boolean(projectToken?.trim());
 
-const mixpanel = new Mixpanel(projectToken, trackAutomaticEvents);
+const mixpanel = new Mixpanel(projectToken ?? 'dev-disabled', trackAutomaticEvents);
 
 export const init = async (appUserID?: string) => {
   if (initialized || !enabled) {
     return;
   }
-  mixpanel.setLoggingEnabled(__DEV__);
+  mixpanel.setLoggingEnabled(false);
   mixpanel.setFlushOnBackground(true);
-  // In dev, flush every single event so it shows up in the dashboard / debugger immediately.
-  if (__DEV__) {
-    mixpanel.setFlushBatchSize(1);
-  }
   await mixpanel.init(undefined, undefined, serverURL);
   initialized = true;
-  if (__DEV__) {
-    // console.log(`📊 [MIXPANEL] initialized (server=${serverURL})`);
-  }
   if (appUserID) {
     mixpanel.identify(appUserID);
   }

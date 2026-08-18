@@ -1,6 +1,7 @@
 export { AppRefreshControl } from './AppRefreshControl';
 export { BackButton } from './BackButton';
 export { Button } from './Button';
+export { CameraPreviewErrorBoundary } from './CameraPreviewErrorBoundary';
 export { CloseButton } from './CloseButton';
 export { colors } from './colors';
 export { CountdownTimer } from './CountdownTimer';

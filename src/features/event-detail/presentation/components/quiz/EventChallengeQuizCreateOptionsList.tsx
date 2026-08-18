@@ -6,6 +6,7 @@ type Props = {
   answerOptions: QuizCreateQuestionOption[];
   correctOptionId: string | null;
   slotLabels: string[];
+  disabled?: boolean;
   onAnswerPress: (option: QuizCreateQuestionOption) => void;
 };
 
@@ -13,6 +14,7 @@ export function EventChallengeQuizCreateOptionsList({
   answerOptions,
   correctOptionId,
   slotLabels,
+  disabled = false,
   onAnswerPress,
 }: Props) {
   return (
@@ -23,6 +25,7 @@ export function EventChallengeQuizCreateOptionsList({
           label={slotLabels[index] ?? slotLabels[0]}
           value={opt.text}
           isCorrect={Boolean(correctOptionId === opt.id && opt.text.trim().length > 0)}
+          disabled={disabled}
           onPress={() => onAnswerPress(opt)}
         />
       ))}

@@ -15,6 +15,7 @@ type Props = {
   value: string;
   /** When the slot has text and is the question’s correct option. */
   isCorrect?: boolean;
+  disabled?: boolean;
   onPress: () => void;
 };
 
@@ -26,6 +27,7 @@ export function EventChallengeQuizCreateAnswerInputRow({
   label,
   value,
   isCorrect = false,
+  disabled = false,
   onPress,
 }: Props) {
   const scale = useChallengeFlowScale();
@@ -50,6 +52,7 @@ export function EventChallengeQuizCreateAnswerInputRow({
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       style={({ pressed }) => [
         styles.row,
         {
@@ -59,11 +62,15 @@ export function EventChallengeQuizCreateAnswerInputRow({
           marginBottom: layout.marginBottom,
         },
         hasValue ? styles.rowFilled : styles.rowEmpty,
-        pressed && styles.pressed,
+        disabled && styles.rowDisabled,
+        !disabled && pressed && styles.pressed,
       ]}
       accessibilityRole="button"
       accessibilityLabel={hasValue ? display : label}
-      accessibilityState={{ selected: Boolean(hasValue && isCorrect) }}
+      accessibilityState={{
+        disabled,
+        selected: Boolean(hasValue && isCorrect),
+      }}
     >
       <View style={[styles.sideSlot, { width: layout.sideGutter }]} />
       <Text
@@ -74,6 +81,7 @@ export function EventChallengeQuizCreateAnswerInputRow({
             lineHeight: layout.lineHeight,
           },
           hasValue ? styles.rowTextFilled : styles.rowTextPlaceholder,
+          disabled && styles.rowTextDisabled,
         ]}
         numberOfLines={2}
       >
@@ -81,9 +89,17 @@ export function EventChallengeQuizCreateAnswerInputRow({
       </Text>
       <View style={[styles.sideSlot, { width: layout.sideGutter }]}>
         {!hasValue ? (
-          <Ionicons name="add" size={layout.iconSize} color={LIME} />
+          <Ionicons
+            name="add"
+            size={layout.iconSize}
+            color={disabled ? colors.neutral.disabled : LIME}
+          />
         ) : isCorrect ? (
-          <Ionicons name="checkmark" size={layout.checkSize} color={colors.neutral.primary} />
+          <Ionicons
+            name="checkmark"
+            size={layout.checkSize}
+            color={disabled ? colors.neutral.disabled : colors.neutral.primary}
+          />
         ) : null}
       </View>
     </Pressable>
@@ -116,6 +132,9 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.88,
   },
+  rowDisabled: {
+    opacity: 0.45,
+  },
   sideSlot: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -131,5 +150,8 @@ const styles = StyleSheet.create({
   },
   rowTextPlaceholder: {
     color: LIME,
+  },
+  rowTextDisabled: {
+    color: colors.neutral.secondary,
   },
 });

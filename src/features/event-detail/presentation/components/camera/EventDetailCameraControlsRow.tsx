@@ -1,5 +1,6 @@
 import { images } from '@/src/assets/images';
 import { colors } from '@/src/ui';
+import type { FlashMode } from 'expo-camera';
 import { Pressable, Image as RNImage, StyleSheet, View } from 'react-native';
 
 const SHUTTER_SIZE = 74;
@@ -7,7 +8,7 @@ const SHUTTER_INNER = 64;
 const CONTROL_SIZE = 56;
 
 type Props = {
-  flash: 'off' | 'on' | 'auto';
+  flash: FlashMode;
   flashAvailable: boolean;
   cameraReady: boolean;
   capturing: boolean;
@@ -15,7 +16,6 @@ type Props = {
   flashOffLabel: string;
   takePictureLabel: string;
   switchCameraLabel: string;
-  isQrScanner: boolean;
   onToggleFlash: () => void;
   onToggleFacing: () => void;
   onCapture: () => void | Promise<void>;
@@ -30,7 +30,6 @@ export function EventDetailCameraControlsRow({
   flashOffLabel,
   takePictureLabel,
   switchCameraLabel,
-  isQrScanner,
   onToggleFlash,
   onToggleFacing,
   onCapture,
@@ -60,22 +59,20 @@ export function EventDetailCameraControlsRow({
           resizeMode="contain"
         />
       </Pressable>
-      {!isQrScanner ? (
-        <Pressable
-          onPress={() => void onCapture()}
-          disabled={!cameraReady || capturing}
-          hitSlop={12}
-          style={({ pressed }) => [
-            styles.shutterOuter,
-            (!cameraReady || capturing) && styles.shutterDisabled,
-            pressed && styles.pressed,
-          ]}
-          accessibilityRole="button"
-          accessibilityLabel={takePictureLabel}
-        >
-          <View style={styles.shutterInner} />
-        </Pressable>
-      ) : null}
+      <Pressable
+        onPress={() => void onCapture()}
+        disabled={!cameraReady || capturing}
+        hitSlop={12}
+        style={({ pressed }) => [
+          styles.shutterOuter,
+          (!cameraReady || capturing) && styles.shutterDisabled,
+          pressed && styles.pressed,
+        ]}
+        accessibilityRole="button"
+        accessibilityLabel={takePictureLabel}
+      >
+        <View style={styles.shutterInner} />
+      </Pressable>
       <Pressable
         onPress={onToggleFacing}
         hitSlop={10}

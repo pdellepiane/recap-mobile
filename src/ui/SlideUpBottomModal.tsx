@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import {
   Animated,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   useWindowDimensions,
@@ -11,6 +12,11 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import {
+  initialWindowMetrics,
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 export type SlideUpBottomModalProps = {
   visible: boolean;
@@ -75,14 +81,56 @@ export function SlideUpBottomModal({
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onRequestClose}>
-      <View style={[styles.overlayContainer, contentContainerStyle]}>
-        <Animated.View style={[styles.dim, { backgroundColor: dimColor, opacity: dimOpacity }]} />
-        <Pressable style={StyleSheet.absoluteFill} onPress={onRequestClose} />
-        <Animated.View style={[styles.sheet, sheetStyle, { transform: [{ translateY }] }]}>
+      {/* Modal hosts a new window; provide safe-area so Android nav inset is available. */}
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        <SlideUpBottomModalBody
+          onRequestClose={onRequestClose}
+          contentContainerStyle={contentContainerStyle}
+          sheetStyle={sheetStyle}
+          dimColor={dimColor}
+          dimOpacity={dimOpacity}
+          translateY={translateY}
+        >
           {children}
-        </Animated.View>
-      </View>
+        </SlideUpBottomModalBody>
+      </SafeAreaProvider>
     </Modal>
+  );
+}
+
+function SlideUpBottomModalBody({
+  onRequestClose,
+  children,
+  contentContainerStyle,
+  sheetStyle,
+  dimColor,
+  dimOpacity,
+  translateY,
+}: {
+  onRequestClose: () => void;
+  children: ReactNode;
+  contentContainerStyle?: StyleProp<ViewStyle>;
+  sheetStyle?: StyleProp<ViewStyle>;
+  dimColor: string;
+  dimOpacity: Animated.Value;
+  translateY: Animated.Value;
+}) {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View
+      style={[
+        styles.overlayContainer,
+        { paddingBottom: Platform.OS === 'android' ? insets.bottom + 18 : insets.bottom },
+        contentContainerStyle,
+      ]}
+    >
+      <Animated.View style={[styles.dim, { backgroundColor: dimColor, opacity: dimOpacity }]} />
+      <Pressable style={StyleSheet.absoluteFill} onPress={onRequestClose} />
+      <Animated.View style={[styles.sheet, sheetStyle, { transform: [{ translateY }] }]}>
+        {children}
+      </Animated.View>
+    </View>
   );
 }
 
@@ -91,7 +139,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
     paddingHorizontal: 18,
-    paddingBottom: 18,
   },
   dim: {
     ...StyleSheet.absoluteFillObject,

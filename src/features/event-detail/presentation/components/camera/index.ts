@@ -6,5 +6,6 @@ export * from './EventDetailCameraInfoButton';
 export * from './EventDetailCameraLoadingView';
 export * from './EventDetailCameraPermissionView';
 export * from './EventDetailCameraPreviewFooter';
-// export * from './EventDetailCameraQrOverlay';
 export * from './EventDetailCameraUploadOverlay';
+export * from './EventDetailCameraZoomControls';
+export * from './cameraZoomChips';

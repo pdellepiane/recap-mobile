@@ -2,7 +2,7 @@
 export type EventRankingApiItem = {
   id: number;
   name: string;
-  lastname: string;
+  lastname?: string | null;
   points: number;
 };
 

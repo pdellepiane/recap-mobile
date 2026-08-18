@@ -21,10 +21,7 @@ function ScanCorner({ style }: CornerProps) {
   return <View style={[styles.corner, style]} />;
 }
 
-export const EventDetailCameraQrOverlay = memo(function EventDetailCameraQrOverlay({
-  title,
-  body,
-}: Props) {
+export const HomeQrScannerOverlay = memo(function HomeQrScannerOverlay({ title, body }: Props) {
   return (
     <View style={styles.root} pointerEvents="none">
       <View style={styles.scanFrame}>

@@ -60,7 +60,6 @@ export class FetchHttpClient implements HttpClient {
     if (init.auth === 'bearer') {
       const token = await this.options.getAccessToken?.();
       if (token) {
-        console.log(token);
         headers.Authorization = `Bearer ${token}`;
       }
     }
@@ -108,7 +107,6 @@ export class FetchHttpClient implements HttpClient {
 
   async get<T>(path: string, options: FetchOpts = {}): Promise<T> {
     const url = this.resolveUrl(path);
-    console.log(url);
     logHttp('→', 'GET', url, {});
     const res = await fetch(url, {
       method: 'GET',

@@ -1,0 +1,35 @@
+import Foundation
+
+enum ClipStrings {
+  static let badge = "Recap Clip"
+  static let waitingTitle = "Escanea el QR del evento"
+  static let waitingBody = "Apunta la cámara al código QR de Recap en el lugar del evento para abrirlo."
+  static let qaSkipLive = "QA: evento en vivo (mock)"
+  static let qaSkipFinished = "QA: evento terminado (mock)"
+  static let joinBody = "Escribe tu nombre para unirte y tomar fotos durante el evento."
+  static let finishedBody = "Este evento ya terminó. Mira la galería de fotos."
+  static let namePlaceholder = "Tu nombre"
+  static let nameRequired = "Ingresa al menos 2 caracteres"
+  static let joinButton = "Unirme al evento"
+  static let joining = "Uniéndote…"
+  static let viewGallery = "Ver galería"
+  static let eventNotFound = "No encontramos este evento."
+  static let loadError = "Algo salió mal. Inténtalo de nuevo."
+  static let joinError = "No pudimos unirte al evento. Inténtalo de nuevo."
+  static let cameraTitle = "Cámara del evento"
+  static let cameraPermission = "Necesitamos acceso a la cámara para que tomes fotos en el evento."
+  static let cameraUnavailable =
+    "La cámara no está disponible aquí. Prueba en un iPhone físico."
+  static let addPhoto = "Enviar foto"
+  static let myPhotos = "Tus fotos"
+  static let photoUploadSuccess = "Foto enviada para aprobación"
+  static let photoUploadError = "No pudimos subir la foto. Inténtalo de nuevo."
+  static let galleryTitle = "Galería"
+  static let gallerySubtitle =
+    "Las fotos aprobadas se ven nítidas. Las pendientes permanecen borrosas hasta que el anfitrión las apruebe."
+  static let galleryEmpty = "Aún no hay fotos."
+  static let pendingApproval = "Pendiente de aprobación"
+  static let hostedByPrefix = "Organizado por"
+  static let openSettings = "Abrir ajustes"
+  static let retry = "Reintentar"
+}

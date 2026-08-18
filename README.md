@@ -60,6 +60,7 @@ Expo inlines `EXPO_PUBLIC_*` at **build time**. After changing them, restart Met
 | `EXPO_PUBLIC_APPSFLYER_APP_ID`                 | iOS App Store numeric ID (required on iOS)                              |
 | `EXPO_PUBLIC_APPSFLYER_UNIVERSAL_LINK_DOMAINS` | Comma-separated hosts, e.g. `recap.onelink.me,recap.sinenvolturas.com`  |
 | `EXPO_PUBLIC_APPSFLYER_ONELINK_PATH_PREFIX`    | Optional Android path prefix for OneLink template, e.g. `/DvWi`         |
+| `EXPO_PUBLIC_APP_CLIP_INVOCATION_HOST`         | Host for venue App Clip QR Universal Links (default `clip.recap.sinenvolturas.com`) |
 
 Example `.env` in the project root (not committed if secrets differ per dev):
 
@@ -71,6 +72,7 @@ EXPO_PUBLIC_APPSFLYER_DEV_KEY=K2xxxxxxxx
 EXPO_PUBLIC_APPSFLYER_APP_ID=1234567890
 EXPO_PUBLIC_APPSFLYER_UNIVERSAL_LINK_DOMAINS=recap.onelink.me,recap.sinenvolturas.com
 EXPO_PUBLIC_APPSFLYER_ONELINK_PATH_PREFIX=/DvWi
+EXPO_PUBLIC_APP_CLIP_INVOCATION_HOST=clip.recap.sinenvolturas.com
 ```
 
 ### AppsFlyer (OneLink / deferred deep links)
@@ -79,7 +81,21 @@ AppsFlyer is wired through `AppsFlyerSync` and reuses the same `/events/:id/...`
 
 - `action` or `deep_link_value` — e.g. `/events/42`, `/events/42/media/99`, `/join?code=ABC123`
 
-After adding or changing AppsFlyer env vars, create a **new native build** (`eas build` or `npx expo prebuild`). AppsFlyer does not run in Expo Go.
+After adding or changing AppsFlyer env vars, create a **new native build** (`eas build`). AppsFlyer does not run in Expo Go.
+
+### iOS App Clip (Recap Clip) — native Swift
+
+Venue QR guests use a **native SwiftUI App Clip** (`targets/clip/`, via [`@bacons/apple-targets`](https://github.com/EvanBacon/expo-apple-targets) with `exportJs: false`). The full Recap app stays Expo/RN; the Clip does **not** embed React Native or Hermes (required for Apple’s **15 MB thinned** limit on physical QR / iOS 16).
+
+1. **QR at the physical event** should encode  
+   `https://{EXPO_PUBLIC_APP_CLIP_INVOCATION_HOST}/e/{eventId}`  
+   (default host `clip.recap.sinenvolturas.com`). That URL is an App Clip Advanced Experience / Universal Link — not a custom scheme. Event id is enough because presence at the venue is the access control.
+2. **Flow:** open Clip → event landing → if `now < endsAt`: name + **Unirme al evento** → full-screen camera (own photos only); if finished: **View gallery** (approved sharp, pending blurred). Mock events: `clip-live-1`, `clip-finished-1`.
+3. **Guest identity:** Keychain device UUID + per-event guest token (`targets/clip/data/ClipKeychainStore` + `ClipGuestAPI`).
+4. **Apple setup (before first iOS EAS build/submit with Clip):** register App Clip App ID parent `com.sinenvolturas.recap`, product name exactly `Clip` → bundle `com.sinenvolturas.recap.Clip`. Enable App Group `group.com.sinenvolturas.recap`. Host an AASA file on the clip invocation domain. Create the Advanced Experience in App Store Connect. In EAS credentials / Apple portal, ensure the Clip App ID is available for signing.
+5. **Local QA:** `npx expo prebuild -p ios` then `npx expo run:ios --scheme RecapClip`. `npm run clip:run [eventId]` launches the installed Clip with an invocation URL. `npm run clip:size` rebuilds and reports simulator `.app` size (no React/Hermes in Frameworks). App Clips cannot run in Expo Go. Do not use a scheme name with spaces — Expo CLI mishandles the escaped `.app` path.
+6. **Real Clip:** install/test via TestFlight after an iOS EAS build (`npm run eas:build:qa:ios` or `eas:build:prod:ios`).
+7. **Size (ITMS-90865 / 15 MB thinned):** native Clip is designed to stay well under the physical-QR limit; RN-in-Clip was abandoned because React+Hermes alone exceed ~15 MB.
 
 ### Scripts
 
@@ -94,6 +110,8 @@ After adding or changing AppsFlyer env vars, create a **new native build** (`eas
 | `npm run lint`                   | ESLint                                                                                   |
 | `npm run format`                 | Prettier (sorted imports)                                                                |
 | `npm run format:check`           | Check formatting                                                                         |
+| `npm run clip:ios`               | Build and run the native App Clip (`RecapClip` scheme) on the simulator                  |
+| `npm run clip:run`               | Launch the installed Clip with an invocation URL                                         |
 
 Imports use the `@/` alias → project root (`tsconfig.json`).
 

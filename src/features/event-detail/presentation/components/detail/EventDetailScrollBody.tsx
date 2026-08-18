@@ -9,7 +9,8 @@ import { RankingRow } from '@/src/features/event-detail/data/eventRanking';
 import { AppRefreshControl } from '@/src/ui';
 import { memo } from 'react';
 import type { ImageSourcePropType } from 'react-native';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
 
 export type Props = {
   insetsTop: number;
@@ -39,6 +40,8 @@ export type Props = {
   challenges: EventChallenge[];
   isChallengesLoaded: boolean;
   onChallengePress: (challenge: EventChallenge) => void | Promise<void>;
+  onChallengeEdit?: (challenge: EventChallenge) => void;
+  onChallengeDelete?: (challenge: EventChallenge) => void;
   completedByChallengeId: Record<string, number>;
   rankingRows: RankingRow[];
   isRankingLoaded: boolean;
@@ -90,6 +93,8 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
   challenges,
   isChallengesLoaded,
   onChallengePress,
+  onChallengeEdit,
+  onChallengeDelete,
   completedByChallengeId,
   rankingRows,
   isRankingLoaded,
@@ -178,6 +183,8 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
         challenges={challenges}
         isChallengesLoaded={isChallengesLoaded}
         onChallengePress={onChallengePress}
+        onChallengeEdit={onChallengeEdit}
+        onChallengeDelete={onChallengeDelete}
         completedByChallengeId={completedByChallengeId}
         rankingRows={rankingRows}
         isRankingLoaded={isRankingLoaded}

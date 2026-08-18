@@ -6,12 +6,12 @@ import type { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
 import { PlatformPressable } from '@react-navigation/elements';
 import { Tabs } from 'expo-router';
 import { useMemo } from 'react';
-import { Image, type ImageSourcePropType } from 'react-native';
+import { Image, Platform, type ImageSourcePropType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const TAB_ICON_SIZE = 24;
 const TAB_BAR_ITEM_HEIGHT = 49;
-/** Home-button devices (e.g. iPhone SE) report `insets.bottom === 0`; keep labels off the screen edge. */
+/** Home-button iPhones report `insets.bottom === 0`; keep labels off the screen edge. */
 const TAB_BAR_MIN_BOTTOM_INSET = 10;
 
 function TabBarIcon({ source }: { source: ImageSourcePropType }) {
@@ -43,17 +43,28 @@ function HomeButtonTabBarButton(props: BottomTabBarButtonProps) {
 export default function HomeTabsLayout() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const isHomeButtonDevice = insets.bottom === 0;
+  // Only iOS home-button devices — Android can also report `bottom === 0` with edge-to-edge.
+  const isIosHomeButtonDevice = Platform.OS === 'ios' && insets.bottom === 0;
 
-  const homeButtonSafeAreaInsets = useMemo(
-    () => ({
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: TAB_BAR_MIN_BOTTOM_INSET,
-    }),
-    [],
-  );
+  const tabsSafeAreaInsets = useMemo(() => {
+    if (isIosHomeButtonDevice) {
+      return {
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: TAB_BAR_MIN_BOTTOM_INSET,
+      };
+    }
+    if (Platform.OS === 'android') {
+      return {
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: insets.bottom + 10,
+      };
+    }
+    return undefined;
+  }, [insets.bottom, isIosHomeButtonDevice]);
 
   const screenOptions = useMemo(() => {
     const base = {
@@ -68,7 +79,7 @@ export default function HomeTabsLayout() {
       },
     };
 
-    if (!isHomeButtonDevice) {
+    if (!isIosHomeButtonDevice) {
       return {
         ...base,
         tabBarStyle: {
@@ -94,11 +105,11 @@ export default function HomeTabsLayout() {
         justifyContent: 'center' as const,
       },
     };
-  }, [isHomeButtonDevice]);
+  }, [isIosHomeButtonDevice]);
 
   return (
     <Tabs
-      {...(isHomeButtonDevice ? { safeAreaInsets: homeButtonSafeAreaInsets } : {})}
+      {...(tabsSafeAreaInsets ? { safeAreaInsets: tabsSafeAreaInsets } : {})}
       screenOptions={screenOptions}
     >
       <Tabs.Screen

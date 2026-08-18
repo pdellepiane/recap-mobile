@@ -6,8 +6,8 @@
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
     "scripts:add-guest-attendance": "node ./scripts/add-guest-attendance.mjs",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
     "format": "prettier --write .",
@@ -29,9 +29,14 @@
     "eas:build:prod:ios": "eas build --profile production --platform ios",
     "eas:build:prod:ios:submit": "eas build --profile production --platform ios --auto-submit",
     "eas:build:prod:android": "eas build --profile production --platform android",
-    "eas:build:prod:android:submit": "eas build --profile production --platform android --auto-submit"
+    "eas:build:prod:android:submit": "eas build --profile production --platform android --auto-submit",
+    "clip:size": "bash ./scripts/measure-app-clip-size.sh",
+    "clip:ios": "expo run:ios --scheme RecapClip",
+    "clip:run": "bash ./scripts/run-app-clip-simulator.sh"
   },
   "dependencies": {
+    "@bacons/apple-targets": "^5.0.0",
+    "@expo/cli": "54.0.23",
     "@react-navigation/bottom-tabs": "^7.4.0",
     "@react-navigation/elements": "^2.6.3",
     "@react-navigation/native": "^7.1.8",

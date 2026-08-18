@@ -30,7 +30,7 @@ export const eventPaths = {
   ranking: (id: string | number) => `api/events/${encodeURIComponent(String(id))}/ranking`,
   /** GET /api/events/:id/challenges — event challenges for guests. */
   challenges: (id: string | number) => `api/events/${encodeURIComponent(String(id))}/challenges`,
-  /** PUT /api/events/:id/challenges/:challengeId — update challenge (host creator). */
+  /** PUT/DELETE /api/events/:id/challenges/:challengeId — update or delete challenge (host creator). */
   challenge: (eventId: string | number, challengeId: string | number) =>
     `api/events/${encodeURIComponent(String(eventId))}/challenges/${encodeURIComponent(String(challengeId))}`,
   /** POST /api/events/:id/challenges/:challengeId/answers — guest challenge submission. */

@@ -7,7 +7,7 @@ import { useTranslation } from '@/src/i18n';
 import { CloseButton, colors } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Props = {
   eventId: string;
@@ -15,6 +15,7 @@ type Props = {
 
 export function EventChallengeQuizCreateScreenPage({ eventId }: Props) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const {
     inputRef,
     onPressChallenge,
@@ -40,7 +41,11 @@ export function EventChallengeQuizCreateScreenPage({ eventId }: Props) {
         />
       </SafeAreaView>
 
-      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+      >
         <Text style={styles.typeSub}>
           {t('eventDetail.createQuizTypeSub', { type: t('eventDetail.challengeTypeQuizTitle') })}
         </Text>

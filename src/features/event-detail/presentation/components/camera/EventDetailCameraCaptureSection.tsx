@@ -1,26 +1,34 @@
+import type { CameraCaptureHandle, CameraFlashMode } from '../../hooks/usePhotoCaptureFlow';
 import { EventDetailCameraControlsRow } from './EventDetailCameraControlsRow';
 import { EventDetailCameraGalleryButton } from './EventDetailCameraGalleryButton';
 import { EventDetailCameraHeader } from './EventDetailCameraHeader';
+import { EventDetailCameraPreviewFallback } from './EventDetailCameraPreviewFallback';
 import { EventDetailCameraUploadOverlay } from './EventDetailCameraUploadOverlay';
+import { EventDetailCameraZoomControls } from './EventDetailCameraZoomControls';
+import type { CameraZoomChip } from './cameraZoomChips';
+import { CameraPreviewErrorBoundary } from '@/src/ui/CameraPreviewErrorBoundary';
 import { colors } from '@/src/ui';
-import { CameraView } from 'expo-camera';
+import { CameraView, type FlashMode } from 'expo-camera';
+import { useIsFocused } from '@react-navigation/native';
 import { Image } from 'expo-image';
-import type { ReactNode, RefObject } from 'react';
+import { forwardRef, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const CAMERA_RADIUS = 28;
 
 type Props = {
-  cameraRef: RefObject<InstanceType<typeof CameraView> | null>;
   showCamera: boolean;
   showPreview: boolean;
   selectedPhotoUri?: string;
   facing: 'front' | 'back';
-  flashForCamera: 'off' | 'on' | 'auto';
-  flash: 'off' | 'on' | 'auto';
+  flashForCamera: CameraFlashMode;
+  flash: CameraFlashMode;
   cameraReady: boolean;
   capturing: boolean;
+  zoom?: number;
+  zoomChips?: CameraZoomChip[];
   eventTitle?: string;
   headerTitle?: string;
   /** Optional right-side content in the header row (e.g. info button). */
@@ -44,144 +52,235 @@ type Props = {
   takePictureLabel: string;
   switchCameraLabel: string;
   openPhotoGalleryLabel: string;
+  previewErrorTitle: string;
+  previewErrorBody: string;
+  previewRetryLabel: string;
   onCameraReady: () => void;
   onClose: () => void;
   onDiscardPreview: () => void;
   onToggleFlash: () => void;
   onToggleFacing: () => void;
   onCapture: () => void;
-  onOpenGallery: () => void;
-  /** When set, enables QR scan mode (hides capture controls, scans barcodes). */
-  onBarcodeScanned?: (result: { data: string }) => void;
+  onSelectZoomChip?: (chip: CameraZoomChip) => void;
+  onPinchZoomBegin?: () => void;
+  onPinchZoomUpdate?: (scale: number) => void;
+  onPinchZoomEnd?: () => void;
+  /** Omit to hide the photo-library button. */
+  onOpenGallery?: () => void;
 };
 
-export function EventDetailCameraCaptureSection({
-  cameraRef,
-  showCamera,
-  showPreview,
-  selectedPhotoUri,
-  facing,
-  flashForCamera,
-  flash,
-  cameraReady,
-  capturing,
-  eventTitle,
-  headerTitle,
-  headerRight,
-  cameraOverlay,
-  previewOverlay,
-  previewFooter,
-  isUploading = false,
-  uploadingLabel,
-  stageOverlay,
-  closeLabel,
-  discardLabel,
-  fallbackTitle,
-  flashOnLabel,
-  flashOffLabel,
-  takePictureLabel,
-  switchCameraLabel,
-  openPhotoGalleryLabel,
-  onCameraReady,
-  onClose,
-  onDiscardPreview,
-  onToggleFlash,
-  onToggleFacing,
-  onCapture,
-  onOpenGallery,
-  onBarcodeScanned,
-}: Props) {
-  const isQrScanner = Boolean(onBarcodeScanned);
-  const resolvedStageOverlay =
-    stageOverlay ??
-    (isUploading && selectedPhotoUri && uploadingLabel ? (
-      <EventDetailCameraUploadOverlay photoUri={selectedPhotoUri} uploadingLabel={uploadingLabel} />
-    ) : null);
+export const EventDetailCameraCaptureSection = forwardRef<CameraCaptureHandle, Props>(
+  function EventDetailCameraCaptureSection(
+    {
+      showCamera,
+      showPreview,
+      selectedPhotoUri,
+      facing,
+      flashForCamera,
+      flash,
+      cameraReady,
+      capturing,
+      zoom = 0,
+      zoomChips = [],
+      eventTitle,
+      headerTitle,
+      headerRight,
+      cameraOverlay,
+      previewOverlay,
+      previewFooter,
+      isUploading = false,
+      uploadingLabel,
+      stageOverlay,
+      closeLabel,
+      discardLabel,
+      fallbackTitle,
+      flashOnLabel,
+      flashOffLabel,
+      takePictureLabel,
+      switchCameraLabel,
+      openPhotoGalleryLabel,
+      previewErrorTitle,
+      previewErrorBody,
+      previewRetryLabel,
+      onCameraReady,
+      onClose,
+      onDiscardPreview,
+      onToggleFlash,
+      onToggleFacing,
+      onCapture,
+      onSelectZoomChip,
+      onPinchZoomBegin,
+      onPinchZoomUpdate,
+      onPinchZoomEnd,
+      onOpenGallery,
+    },
+    ref,
+  ) {
+    const isFocused = useIsFocused();
+    const [cameraPreviewFailed, setCameraPreviewFailed] = useState(false);
+    const [cameraRemountKey, setCameraRemountKey] = useState(0);
+    const zoomEnabled = showCamera && Boolean(onSelectZoomChip);
+    const isActive = isFocused && showCamera;
+    const cameraControlsReady = cameraReady && !cameraPreviewFailed;
 
-  return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <View style={styles.cameraCard}>
-        {showCamera && (
-          <CameraView
-            ref={cameraRef}
-            style={styles.cameraFrame}
-            facing={facing}
-            flash={isQrScanner ? 'off' : flashForCamera}
-            enableTorch={facing === 'back' && flash === 'on'}
-            mode={isQrScanner ? undefined : 'picture'}
-            active
-            onCameraReady={onCameraReady}
-            barcodeScannerSettings={isQrScanner ? { barcodeTypes: ['qr'] } : undefined}
-            onBarcodeScanned={onBarcodeScanned}
+    const onPreviewError = useCallback(() => {
+      setCameraPreviewFailed(true);
+    }, []);
+
+    const onPreviewRecovered = useCallback(() => {
+      setCameraPreviewFailed(false);
+      setCameraRemountKey((value) => value + 1);
+    }, []);
+
+    const resolvedStageOverlay =
+      stageOverlay ??
+      (isUploading && selectedPhotoUri && uploadingLabel ? (
+        <EventDetailCameraUploadOverlay photoUri={selectedPhotoUri} uploadingLabel={uploadingLabel} />
+      ) : null);
+
+    const pinchGesture = useMemo(() => {
+      if (!zoomEnabled) {
+        return Gesture.Manual();
+      }
+      return Gesture.Pinch()
+        .runOnJS(true)
+        .onBegin(() => {
+          onPinchZoomBegin?.();
+        })
+        .onUpdate((event) => {
+          onPinchZoomUpdate?.(event.scale);
+        })
+        .onEnd(() => {
+          onPinchZoomEnd?.();
+        })
+        .onFinalize(() => {
+          onPinchZoomEnd?.();
+        });
+    }, [onPinchZoomBegin, onPinchZoomEnd, onPinchZoomUpdate, zoomEnabled]);
+
+    const cameraView = (
+      <CameraView
+        ref={ref}
+        style={styles.cameraFrame}
+        facing={facing}
+        flash={flashForCamera as FlashMode}
+        zoom={zoom}
+        active={isActive}
+        onCameraReady={onCameraReady}
+        onMountError={() => {
+          onPreviewError();
+        }}
+      />
+    );
+
+    const cameraPreview = !showCamera ? null : (
+      <CameraPreviewErrorBoundary
+        key={cameraRemountKey}
+        onError={(error) => {
+          console.error('Camera preview boundary error:', error);
+          onPreviewError();
+        }}
+        fallback={(retry) => (
+          <EventDetailCameraPreviewFallback
+            title={previewErrorTitle}
+            body={previewErrorBody}
+            retryLabel={previewRetryLabel}
+            onRetry={() => {
+              retry();
+              onPreviewRecovered();
+            }}
           />
         )}
-
-        {showPreview && selectedPhotoUri ? (
-          <Image source={{ uri: selectedPhotoUri }} style={styles.cameraFrame} contentFit="cover" />
-        ) : null}
-
-        <EventDetailCameraHeader
-          showCamera={showCamera}
-          eventTitle={headerTitle ?? eventTitle}
-          onClose={onClose}
-          onDiscardPreview={onDiscardPreview}
-          closeLabel={closeLabel}
-          discardLabel={discardLabel}
-          fallbackTitle={fallbackTitle}
-        />
-        {headerRight ? <View style={styles.headerRightSlot}>{headerRight}</View> : null}
-
-        {showCamera && cameraOverlay ? (
-          <View style={styles.cameraOverlaySlot} pointerEvents="box-none">
-            {cameraOverlay}
-          </View>
-        ) : null}
-
-        {showPreview && previewOverlay ? (
-          <View style={styles.previewOverlaySlot} pointerEvents="box-none">
-            {previewOverlay}
-          </View>
-        ) : null}
-
-        {showPreview && previewFooter ? (
-          <View style={styles.previewFooterSlot} pointerEvents="box-none">
-            {previewFooter}
-          </View>
-        ) : null}
-
-        {showCamera && (
-          <EventDetailCameraControlsRow
-            isQrScanner={isQrScanner}
-            flash={flash}
-            flashAvailable={facing === 'back'}
-            cameraReady={cameraReady}
-            capturing={capturing}
-            flashOnLabel={flashOnLabel}
-            flashOffLabel={flashOffLabel}
-            takePictureLabel={takePictureLabel}
-            switchCameraLabel={switchCameraLabel}
-            onToggleFlash={onToggleFlash}
-            onToggleFacing={onToggleFacing}
-            onCapture={onCapture}
-          />
+      >
+        {zoomEnabled ? (
+          <GestureDetector gesture={pinchGesture}>
+            <View style={styles.cameraFrame}>{cameraView}</View>
+          </GestureDetector>
+        ) : (
+          cameraView
         )}
+      </CameraPreviewErrorBoundary>
+    );
 
-        {resolvedStageOverlay ? (
-          <View style={styles.stageOverlaySlot} pointerEvents="box-none">
-            {resolvedStageOverlay}
-          </View>
+    return (
+      <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+        <View style={styles.cameraCard}>
+          {cameraPreview}
+
+          {showPreview && selectedPhotoUri ? (
+            <Image source={{ uri: selectedPhotoUri }} style={styles.cameraFrame} contentFit="cover" />
+          ) : null}
+
+          <EventDetailCameraHeader
+            showCamera={showCamera}
+            eventTitle={headerTitle ?? eventTitle}
+            onClose={onClose}
+            onDiscardPreview={onDiscardPreview}
+            closeLabel={closeLabel}
+            discardLabel={discardLabel}
+            fallbackTitle={fallbackTitle}
+          />
+          {headerRight ? <View style={styles.headerRightSlot}>{headerRight}</View> : null}
+
+          {showCamera && cameraOverlay && !cameraPreviewFailed ? (
+            <View style={styles.cameraOverlaySlot} pointerEvents="box-none">
+              {cameraOverlay}
+            </View>
+          ) : null}
+
+          {showPreview && previewOverlay ? (
+            <View style={styles.previewOverlaySlot} pointerEvents="box-none">
+              {previewOverlay}
+            </View>
+          ) : null}
+
+          {showPreview && previewFooter ? (
+            <View style={styles.previewFooterSlot} pointerEvents="box-none">
+              {previewFooter}
+            </View>
+          ) : null}
+
+          {zoomEnabled && onSelectZoomChip ? (
+            <EventDetailCameraZoomControls
+              chips={zoomChips}
+              zoom={zoom}
+              onSelectChip={onSelectZoomChip}
+            />
+          ) : null}
+
+          {showCamera && (
+            <EventDetailCameraControlsRow
+              flash={flash}
+              flashAvailable={facing === 'back'}
+              cameraReady={cameraControlsReady}
+              capturing={capturing}
+              flashOnLabel={flashOnLabel}
+              flashOffLabel={flashOffLabel}
+              takePictureLabel={takePictureLabel}
+              switchCameraLabel={switchCameraLabel}
+              onToggleFlash={onToggleFlash}
+              onToggleFacing={onToggleFacing}
+              onCapture={onCapture}
+            />
+          )}
+
+          {resolvedStageOverlay ? (
+            <View style={styles.stageOverlaySlot} pointerEvents="box-none">
+              {resolvedStageOverlay}
+            </View>
+          ) : null}
+        </View>
+
+        {showCamera && onOpenGallery ? (
+          <EventDetailCameraGalleryButton
+            openPhotoGalleryLabel={openPhotoGalleryLabel}
+            onOpenGallery={onOpenGallery}
+          />
         ) : null}
-      </View>
-
-      {showCamera && !isQrScanner && (
-        <EventDetailCameraGalleryButton
-          openPhotoGalleryLabel={openPhotoGalleryLabel}
-          onOpenGallery={onOpenGallery}
-        />
-      )}
-    </SafeAreaView>
-  );
-}
+      </SafeAreaView>
+    );
+  },
+);
 
 const styles = StyleSheet.create({
   root: {
@@ -223,17 +322,5 @@ const styles = StyleSheet.create({
   stageOverlaySlot: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 5,
-  },
-  cameraBottomRightSlot: {
-    position: 'absolute',
-    right: 20,
-    bottom: 24,
-    zIndex: 4,
-  },
-  cameraBottomLeftSlot: {
-    position: 'absolute',
-    left: 20,
-    bottom: 24,
-    zIndex: 4,
   },
 });

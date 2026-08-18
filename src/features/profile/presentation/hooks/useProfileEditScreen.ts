@@ -55,6 +55,7 @@ export function useProfileEditScreen() {
   return useMemo(
     () => ({
       isLoading,
+      email: profile?.email ?? '',
       firstName,
       lastName,
       setFirstName,
@@ -64,6 +65,6 @@ export function useProfileEditScreen() {
       handleSave,
       handleGoBack: goBack,
     }),
-    [canSave, firstName, handleSave, isLoading, isSaving, lastName, goBack],
+    [canSave, firstName, handleSave, isLoading, isSaving, lastName, goBack, profile?.email],
   );
 }

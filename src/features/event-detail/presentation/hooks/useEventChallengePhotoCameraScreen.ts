@@ -2,12 +2,12 @@ import { showChallengeAnswerErrorAlert } from '../../data/challengeAnswerErrorMe
 import { setChallengePhotoCompletionPreview } from '../../data/challengePhotoCompletionPreview';
 import { getEventChallenges } from '../../data/eventChallenges';
 import { showEventMediaUploadErrorAlert } from '../../data/eventMediaUploadErrorMessage';
-import { usePhotoCaptureFlow } from './usePhotoCaptureFlow';
+import { type CameraCaptureHandle, usePhotoCaptureFlow } from './usePhotoCaptureFlow';
 import { useUploadEventPhoto } from './useUploadEventPhoto';
 import { eventRepository } from '@/src/core/di/container';
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useCameraPermissions } from 'expo-camera';
 import { useCallback, useMemo, useRef } from 'react';
 import { Alert } from 'react-native';
 
@@ -27,7 +27,7 @@ export function useEventChallengePhotoCameraScreen({
 }: Params) {
   const { goBack, goToEventChallengePhotoCompleted } = useCoordinator();
   const { t } = useTranslation();
-  const cameraRef = useRef<InstanceType<typeof CameraView>>(null);
+  const cameraRef = useRef<CameraCaptureHandle>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const { isUploading, uploadPhoto } = useUploadEventPhoto({
     eventId,
@@ -40,9 +40,12 @@ export function useEventChallengePhotoCameraScreen({
     flashForCamera,
     capturing,
     selectedPhoto,
-    beginCapture,
-    endCapture,
-    handleCaptureResult,
+    zoom,
+    zoomChips,
+    selectZoomChip,
+    beginPinchZoom,
+    updatePinchZoom,
+    endPinchZoom,
     toggleFlash,
     capturePhoto,
     openGallery,
@@ -141,7 +144,7 @@ export function useEventChallengePhotoCameraScreen({
 
   return {
     cameraRef,
-    permission,
+    permission: { granted: permission?.granted ?? false },
     requestPermission,
     goBack,
     cameraReady,
@@ -151,6 +154,12 @@ export function useEventChallengePhotoCameraScreen({
     flashForCamera,
     capturing,
     selectedPhotoUri,
+    zoom,
+    zoomChips,
+    selectZoomChip,
+    beginPinchZoom,
+    updatePinchZoom,
+    endPinchZoom,
     isUploading,
     numberLabel,
     instructionParagraphs,

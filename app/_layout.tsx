@@ -6,6 +6,7 @@ import { AuthSync } from '@/src/features/auth/presentation/AuthSync';
 import { AuthProvider } from '@/src/features/auth/presentation/context/AuthContext';
 import { PushNotificationSync } from '@/src/features/notifications/presentation/PushNotificationSync';
 import '@/src/i18n';
+import { PendingAppActionSync } from '@/src/navigation/PendingAppActionSync';
 import { RemoteImageCacheProvider, UserToastOverlay } from '@/src/ui';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
@@ -74,35 +75,36 @@ export default function RootLayout() {
           <RemoteImageCacheProvider>
             <AuthProvider>
               <AuthSync />
+              <PendingAppActionSync />
               <AppsFlyerSync />
-              {__DEV__ && <DeviceIdOnLaunchSync />}
+              {__DEV__ ? <DeviceIdOnLaunchSync /> : null}
               <PushNotificationSync />
               <AnalyticsRouteObserver />
               <UserToastOverlay>
                 <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen name="index" />
-                <Stack.Screen name="onboarding" />
-                <Stack.Screen name="login" />
-                <Stack.Screen name="verify-code" />
-                <Stack.Screen name="profile" />
-                <Stack.Screen name="profile/edit" />
-                <Stack.Screen name="notification" options={{ headerShown: false }} />
-                <Stack.Screen name="home" options={{ headerShown: false }} />
-                <Stack.Screen
-                  name="in-app-web"
-                  options={{ headerShown: false, presentation: 'modal' }}
-                />
-                <Stack.Screen
-                  name="join-event-code"
-                  options={{ headerShown: false, presentation: 'modal' }}
-                />
-                <Stack.Screen
-                  name="qr-scanner"
-                  options={{ headerShown: false, presentation: 'modal' }}
-                />
-                <Stack.Screen name="event/[id]" options={{ headerShown: false }} />
-                <Stack.Screen name="not-found" options={{ headerShown: false }} />
-              </Stack>
+                  <Stack.Screen name="index" />
+                  <Stack.Screen name="onboarding" />
+                  <Stack.Screen name="login" />
+                  <Stack.Screen name="verify-code" />
+                  <Stack.Screen name="profile" />
+                  <Stack.Screen name="profile/edit" />
+                  <Stack.Screen name="notification" options={{ headerShown: false }} />
+                  <Stack.Screen name="home" options={{ headerShown: false }} />
+                  <Stack.Screen
+                    name="in-app-web"
+                    options={{ headerShown: false, presentation: 'modal' }}
+                  />
+                  <Stack.Screen
+                    name="join-event-code"
+                    options={{ headerShown: false, presentation: 'modal' }}
+                  />
+                  <Stack.Screen
+                    name="qr-scanner"
+                    options={{ headerShown: false, presentation: 'modal' }}
+                  />
+                  <Stack.Screen name="event/[id]" options={{ headerShown: false }} />
+                  <Stack.Screen name="not-found" options={{ headerShown: false }} />
+                </Stack>
               </UserToastOverlay>
             </AuthProvider>
           </RemoteImageCacheProvider>

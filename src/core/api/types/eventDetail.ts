@@ -33,6 +33,10 @@ export type EventDetailData = {
   invitation_code?: string;
   created_at: string;
   updated_at: string;
+  /** When omitted or false, album face search stays hidden. */
+  plan?: {
+    has_facial_recognition: boolean;
+  };
 };
 
 export type EventDetailApiResponse = {

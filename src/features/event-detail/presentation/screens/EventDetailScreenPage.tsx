@@ -1,4 +1,5 @@
 import { EventDetailAlbumFaceSearchProvider } from '../components/detail/EventDetailAlbumFaceSearchContext';
+import { EventDetailAlbumFaceSearchOverlays } from '../components/detail/EventDetailAlbumFaceSearchOverlays';
 import { EventDetailLiveReactionProvider } from '../components/detail/EventDetailLiveReactionContext';
 import { EventDetailScreenScrollContent } from '../components/detail/EventDetailScreenScrollContent';
 import { EventDetailTab, useEventDetailScreen } from '../hooks/useEventDetailScreen';
@@ -7,12 +8,15 @@ import { useCoordinator } from '@/src/navigation/useCoordinator';
 import { FloatingCameraFab, ScreenLoading, ScreenNotFoundFallback, colors } from '@/src/ui';
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /** Hero back row padding below the top safe area. */
 const HERO_TOP_PADDING = 8;
 /** Scroll end spacer — room for the bottom create-challenge CTA. */
 const SCROLL_BOTTOM_PADDING = 88;
+/** Matches {@link FloatingCameraFab} / face-search FAB diameter. */
+const EVENT_DETAIL_FAB_SIZE = 72;
+const EVENT_DETAIL_FAB_STACK_GAP = 12;
 
 type EventDetailScreenPageProps = {
   eventId: string;
@@ -32,6 +36,7 @@ export const EventDetailScreenPage = ({
   openAlbumPhotoId,
 }: EventDetailScreenPageProps) => {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const { goBackOrHome } = useCoordinator();
   const { data, handlers } = useEventDetailScreen({
     eventId,
@@ -60,10 +65,9 @@ export const EventDetailScreenPage = ({
     albumHasMore,
     isLoadingMoreAlbum,
     detailVisibleTabs,
-    isOrganizer,
     isShareSheetOpen,
     isCreateChallengeSheetOpen,
-    isCameraFabVisible,
+    isOrganizer,
     showChallengesPendingDot,
     hostsLine,
     organizerGuestList,
@@ -79,6 +83,8 @@ export const EventDetailScreenPage = ({
     onBackPress,
     onFabCameraPress,
     onChallengePress,
+    onChallengeEdit,
+    onChallengeDelete,
     onProfileAvatarPress,
     onParticipantsModalOpen,
     onSharePress,
@@ -95,6 +101,11 @@ export const EventDetailScreenPage = ({
   } = handlers;
 
   const createChallengeLabel = useMemo(() => t('eventDetail.createChallenge'), [t]);
+  const scrollBottomPadding = activeTab === EventDetailTab.Album ? 0 : SCROLL_BOTTOM_PADDING;
+  const cameraFabBottomOffset = isOrganizer ? scrollBottomPadding : 0;
+  const showAlbumFaceSearch = Boolean(event?.hasFacialRecognition);
+  const faceSearchFabBottomOffset =
+    cameraFabBottomOffset + EVENT_DETAIL_FAB_SIZE + EVENT_DETAIL_FAB_STACK_GAP;
 
   if (isLoading || isOrganizerRoleLoading) {
     return <ScreenLoading />;
@@ -105,7 +116,7 @@ export const EventDetailScreenPage = ({
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <EventDetailLiveReactionProvider
         event={event}
         isOrganizer={isOrganizer}
@@ -115,7 +126,8 @@ export const EventDetailScreenPage = ({
           <EventDetailScreenScrollContent
             event={event}
             insetsTop={HERO_TOP_PADDING}
-            scrollBottomPadding={SCROLL_BOTTOM_PADDING}
+            scrollBottomPadding={SCROLL_BOTTOM_PADDING + insets.bottom}
+            bottomInset={insets.bottom}
             isDetailRefreshing={isDetailRefreshing}
             activeTab={activeTab}
             completedByChallengeId={completedByChallengeId}
@@ -144,6 +156,8 @@ export const EventDetailScreenPage = ({
             onBackPress={onBackPress}
             onTabPress={setActiveTab}
             onChallengePress={onChallengePress}
+            onChallengeEdit={isOrganizerRoleKnown && isOrganizer ? onChallengeEdit : undefined}
+            onChallengeDelete={isOrganizerRoleKnown && isOrganizer ? onChallengeDelete : undefined}
             onProfileAvatarPress={onProfileAvatarPress}
             onParticipantsModalOpen={onParticipantsModalOpen}
             onSharePress={onSharePress}
@@ -158,14 +172,11 @@ export const EventDetailScreenPage = ({
             onAlbumLoadMore={onAlbumLoadMore}
             createChallengeLabel={createChallengeLabel}
           />
+          <FloatingCameraFab onPress={onFabCameraPress} bottomOffset={cameraFabBottomOffset} />
+          {showAlbumFaceSearch && activeTab === EventDetailTab.Album ? (
+            <EventDetailAlbumFaceSearchOverlays bottomOffset={faceSearchFabBottomOffset} />
+          ) : null}
         </EventDetailAlbumFaceSearchProvider>
-        {isCameraFabVisible && (
-          <FloatingCameraFab
-            onPress={onFabCameraPress}
-            respectBottomSafeArea={false}
-            bottomOffset={isOrganizer ? SCROLL_BOTTOM_PADDING : 0}
-          />
-        )}
       </EventDetailLiveReactionProvider>
     </SafeAreaView>
   );

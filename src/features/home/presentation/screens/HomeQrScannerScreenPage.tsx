@@ -1,36 +1,24 @@
+import { HomeQrScannerCaptureSection } from '../components/HomeQrScannerCaptureSection';
+import { HomeQrScannerOverlay } from '../components/HomeQrScannerOverlay';
 import { useHomeQrScannerScreen } from '../hooks/useHomeQrScannerScreen';
-import {
-  EventDetailCameraCaptureSection,
-  EventDetailCameraLoadingView,
-  EventDetailCameraPermissionView,
-} from '@/src/features/event-detail/presentation/components/camera';
-import { EventDetailCameraQrOverlay } from '@/src/features/event-detail/presentation/components/camera/EventDetailCameraQrOverlay';
+import { EventDetailCameraPermissionView } from '@/src/features/event-detail/presentation/components/camera';
 import { useTranslation } from '@/src/i18n';
 import { colors } from '@/src/ui';
-import { CameraView } from 'expo-camera';
-import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 export function HomeQrScannerScreenPage() {
   const { t } = useTranslation();
-  const cameraRef = useRef<InstanceType<typeof CameraView>>(null);
   const {
     permission,
     requestPermission,
-    cameraReady,
     onCameraReady,
     facing,
     flash,
-    flashForCamera,
     toggleFlash,
     toggleFacing,
     onBarcodeScanned,
     goBack,
   } = useHomeQrScannerScreen({ t });
-
-  if (!permission) {
-    return <EventDetailCameraLoadingView />;
-  }
 
   if (!permission.granted) {
     return (
@@ -46,38 +34,29 @@ export function HomeQrScannerScreenPage() {
 
   return (
     <View style={styles.root}>
-      <EventDetailCameraCaptureSection
-        cameraRef={cameraRef}
-        showCamera
-        showPreview={false}
+      <HomeQrScannerCaptureSection
         facing={facing}
-        flashForCamera={flashForCamera}
         flash={flash}
-        cameraReady={cameraReady}
-        capturing={true}
         headerTitle={t('home.qrScannerTitle')}
         fallbackTitle={t('home.qrScannerTitle')}
         cameraOverlay={
-          <EventDetailCameraQrOverlay
+          <HomeQrScannerOverlay
             title={t('home.qrScannerScanTitle')}
             body={t('home.qrScannerScanBody')}
           />
         }
         onBarcodeScanned={onBarcodeScanned}
         closeLabel={t('common.close')}
-        discardLabel={t('common.close')}
+        previewErrorTitle={t('camera.openFailedTitle')}
+        previewErrorBody={t('camera.openFailedGeneric')}
+        previewRetryLabel={t('common.tryAgain')}
         flashOnLabel={t('common.flashOn')}
         flashOffLabel={t('common.flashOff')}
-        takePictureLabel={t('common.takePicture')}
         switchCameraLabel={t('common.switchCamera')}
-        openPhotoGalleryLabel={t('common.openPhotoGallery')}
         onCameraReady={onCameraReady}
         onClose={goBack}
-        onDiscardPreview={goBack}
         onToggleFlash={toggleFlash}
         onToggleFacing={toggleFacing}
-        onCapture={() => undefined}
-        onOpenGallery={() => undefined}
       />
     </View>
   );

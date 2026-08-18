@@ -3,6 +3,8 @@ export type EventChallengeGuestAnswerApi = {
   id?: string;
   guest_id?: string;
   event_challenge_option_id?: string;
+  /** Present for `open` challenges. */
+  text_answer?: string | null;
   points?: string | number;
   photos?: string;
   created_at?: string;
@@ -58,14 +60,16 @@ export type EventChallengeOptionPostBody = {
 };
 
 export type EventChallengePostBody = {
-  /** API: `question` | `picture`. `points` defaults to 0 when omitted. */
+  /** API: `question` | `open` | `picture`. `points` defaults to 0 when omitted. */
   type: string;
   title: string;
   question: string;
   points: number;
   position: number;
   is_active: boolean;
+  /** Required for `question`; omit for `open`. */
   options?: EventChallengeOptionPostBody[];
+  /** Required when options have a correct choice; omit for `open`. */
   correct_option_index?: number;
 };
 
@@ -86,10 +90,20 @@ export type EventChallengeCreateResponse = {
   error: string | null;
 };
 
+/** DELETE /api/events/:id/challenges/:challengeId — host creator only. */
+export type EventChallengeDeleteResponse = {
+  data?: Record<string, never>;
+  status: boolean;
+  errors?: unknown;
+  error?: string | null;
+};
+
 /** POST /api/events/:id/challenges/:challengeId/answers */
 export type EventChallengeAnswerPostBody = {
   event_challenge_option_id?: number;
   media_ids?: number[];
+  /** Free-text answer for `open` challenges (max 2000). */
+  text_answer?: string;
 };
 
 export type EventChallengeAnswerPostResponse = {
