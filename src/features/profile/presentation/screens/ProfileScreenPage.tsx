@@ -36,7 +36,6 @@ export const ProfileScreenPage = () => {
     closeDeleteAccountSheet,
     confirmDeleteAccount,
     handleAccountPress,
-    handleRate,
     handleOpenExternalLink,
     handleRefresh,
   } = useProfileScreen();
@@ -75,12 +74,6 @@ export const ProfileScreenPage = () => {
         />
 
         <Text style={styles.sectionTitle}>{t('profile.sectionOther')}</Text>
-
-        <ProfileMenuRow
-          label={t('profile.menuRate')}
-          iconSource={images.profile.rateApp}
-          onPress={handleRate}
-        />
 
         <ProfileMenuRow
           label={t('profile.menuTermsAndConditions')}

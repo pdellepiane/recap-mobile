@@ -7,9 +7,8 @@ import { useCoordinator } from '@/src/navigation/useCoordinator';
 import { initialsFromFullName } from '@/src/ui/HostInitialsAvatar';
 import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
-import * as StoreReview from 'expo-store-review';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, Platform } from 'react-native';
+import { Alert } from 'react-native';
 
 /**
  * Profile menu screen orchestration: profile data, logout, and menu actions.
@@ -97,18 +96,6 @@ export function useProfileScreen() {
     goToProfileEdit();
   }, [goToProfileEdit]);
 
-  const handleRate = useCallback(async () => {
-    if (Platform.OS === 'web') {
-      return;
-    }
-    try {
-      // Expo Store Review shows the native rating prompt.
-      await StoreReview.requestReview();
-    } catch {
-      // Best-effort: if the prompt can't be shown, we don't block the user.
-    }
-  }, []);
-
   const handleOpenExternalLink = useCallback(async (url: string) => {
     await Linking.openURL(url);
   }, []);
@@ -144,7 +131,6 @@ export function useProfileScreen() {
     closeDeleteAccountSheet,
     confirmDeleteAccount,
     handleAccountPress,
-    handleRate,
     handleOpenExternalLink,
     handleRefresh,
   };

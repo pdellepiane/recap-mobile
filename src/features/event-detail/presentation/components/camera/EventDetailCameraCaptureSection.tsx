@@ -6,10 +6,10 @@ import { EventDetailCameraPreviewFallback } from './EventDetailCameraPreviewFall
 import { EventDetailCameraUploadOverlay } from './EventDetailCameraUploadOverlay';
 import { EventDetailCameraZoomControls } from './EventDetailCameraZoomControls';
 import type { CameraZoomChip } from './cameraZoomChips';
-import { CameraPreviewErrorBoundary } from '@/src/ui/CameraPreviewErrorBoundary';
 import { colors } from '@/src/ui';
-import { CameraView, type FlashMode } from 'expo-camera';
+import { CameraPreviewErrorBoundary } from '@/src/ui/CameraPreviewErrorBoundary';
 import { useIsFocused } from '@react-navigation/native';
+import { CameraView, type FlashMode } from 'expo-camera';
 import { Image } from 'expo-image';
 import { forwardRef, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -135,7 +135,10 @@ export const EventDetailCameraCaptureSection = forwardRef<CameraCaptureHandle, P
     const resolvedStageOverlay =
       stageOverlay ??
       (isUploading && selectedPhotoUri && uploadingLabel ? (
-        <EventDetailCameraUploadOverlay photoUri={selectedPhotoUri} uploadingLabel={uploadingLabel} />
+        <EventDetailCameraUploadOverlay
+          photoUri={selectedPhotoUri}
+          uploadingLabel={uploadingLabel}
+        />
       ) : null);
 
     const pinchGesture = useMemo(() => {
@@ -165,6 +168,7 @@ export const EventDetailCameraCaptureSection = forwardRef<CameraCaptureHandle, P
         facing={facing}
         flash={flashForCamera as FlashMode}
         zoom={zoom}
+        responsiveOrientationWhenOrientationLocked
         active={isActive}
         onCameraReady={onCameraReady}
         onMountError={() => {
@@ -208,7 +212,11 @@ export const EventDetailCameraCaptureSection = forwardRef<CameraCaptureHandle, P
           {cameraPreview}
 
           {showPreview && selectedPhotoUri ? (
-            <Image source={{ uri: selectedPhotoUri }} style={styles.cameraFrame} contentFit="cover" />
+            <Image
+              source={{ uri: selectedPhotoUri }}
+              style={styles.cameraFrame}
+              contentFit="cover"
+            />
           ) : null}
 
           <EventDetailCameraHeader

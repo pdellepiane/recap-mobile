@@ -7,9 +7,14 @@ import { eventRepository } from '@/src/core/di/container';
 import type { FetchEventMediaResult } from '@/src/features/events/data/repositories/EventRepository';
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
-import { showShortUserMessage } from '@/src/ui';
+import { appendRemoteImageEpoch, showShortUserMessage, useRemoteImageCacheEpoch } from '@/src/ui';
 import { useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
-import { useCallback } from 'react';
+import { cacheDirectory, downloadAsync } from 'expo-file-system/legacy';
+import * as MediaLibrary from 'expo-media-library';
+import { useCallback, useMemo } from 'react';
+import type { LayoutChangeEvent } from 'react-native';
+import { Gesture as NativeGesture } from 'react-native-gesture-handler';
+import { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 type Params = {
   eventId: string;
@@ -40,6 +45,7 @@ function applyAlbumPhotoLike(
 export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
   const { t } = useTranslation();
   const { goBack } = useCoordinator();
+  const mediaCacheEpoch = useRemoteImageCacheEpoch();
   const queryClient = useQueryClient();
   const photoQueryKey = albumPhotoQueryKey(eventId, mediaId);
   const photoQuery = useQuery({
@@ -98,10 +104,172 @@ export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
     likePhoto(photo.id);
   }, [likePhoto, photo]);
 
+  const onDownloadPress = useCallback(async () => {
+    if (!photo?.uri || !cacheDirectory) {
+      showShortUserMessage(t('eventDetail.albumPhotoDownloadError'));
+      return;
+    }
+
+    showShortUserMessage(t('eventDetail.albumPhotoDownloading'));
+    try {
+      const permission = await MediaLibrary.requestPermissionsAsync();
+      if (!permission.granted) {
+        showShortUserMessage(t('eventDetail.albumPhotoMediaPermissionDenied'));
+        return;
+      }
+
+      const extension = photo.uri.split('?')[0].split('.').pop() || 'jpg';
+      const fileUri = `${cacheDirectory}event-album-photo-${photo.id}-${Date.now()}.${extension}`;
+      const download = await downloadAsync(photo.uri, fileUri);
+      await MediaLibrary.saveToLibraryAsync(download.uri);
+      showShortUserMessage(t('eventDetail.albumPhotoDownloadSuccess'));
+    } catch {
+      showShortUserMessage(t('eventDetail.albumPhotoDownloadError'));
+    }
+  }, [photo, t]);
+
+  const zoom = useSharedValue(1);
+  const pinchStartZoom = useSharedValue(1);
+  const translateX = useSharedValue(0);
+  const translateY = useSharedValue(0);
+  const panStartX = useSharedValue(0);
+  const panStartY = useSharedValue(0);
+  const viewportWidth = useSharedValue(0);
+  const viewportHeight = useSharedValue(0);
+  const viewportX = useSharedValue(0);
+  const viewportY = useSharedValue(0);
+  const pinchStartTranslateX = useSharedValue(0);
+  const pinchStartTranslateY = useSharedValue(0);
+  const imageZoomStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: translateX.value },
+      { translateY: translateY.value },
+      { scale: zoom.value },
+    ],
+  }));
+  const pinchGesture = useMemo(
+    () =>
+      NativeGesture.Pinch()
+        .onBegin(() => {
+          pinchStartZoom.value = zoom.value;
+          pinchStartTranslateX.value = translateX.value;
+          pinchStartTranslateY.value = translateY.value;
+        })
+        .onUpdate((event) => {
+          const nextZoom = Math.min(4, Math.max(0.5, pinchStartZoom.value * event.scale));
+          zoom.value = nextZoom;
+
+          const scale = nextZoom / pinchStartZoom.value;
+          const centerX = viewportWidth.value / 2;
+          const centerY = viewportHeight.value / 2;
+
+          const offsetX = event.focalX - centerX;
+          const offsetY = event.focalY - centerY;
+
+          const imageX = (offsetX - pinchStartTranslateX.value) / pinchStartZoom.value;
+          const imageY = (offsetY - pinchStartTranslateY.value) / pinchStartZoom.value;
+
+          translateX.value = pinchStartTranslateX.value + offsetX * (1 - 1 / scale);
+          translateY.value = pinchStartTranslateY.value + offsetY * (1 - 1 / scale);
+        })
+        .onEnd(() => {
+          if (zoom.value < 1.05) {
+            zoom.value = withSpring(1);
+            translateX.value = withSpring(0);
+            translateY.value = withSpring(0);
+          } else {
+            const horizontalLimit = (viewportWidth.value * (zoom.value - 1)) / 2;
+            const verticalLimit = (viewportHeight.value * (zoom.value - 1)) / 2;
+            translateX.value = withSpring(
+              Math.min(horizontalLimit, Math.max(-horizontalLimit, translateX.value)),
+            );
+            translateY.value = withSpring(
+              Math.min(verticalLimit, Math.max(-verticalLimit, translateY.value)),
+            );
+          }
+        }),
+    [pinchStartZoom, pinchStartTranslateX, pinchStartTranslateY, translateX, translateY, viewportHeight, viewportWidth, zoom],
+  );
+  const panGesture = useMemo(
+    () =>
+      NativeGesture.Pan()
+        .maxPointers(1)
+        .onBegin(() => {
+          panStartX.value = translateX.value;
+          panStartY.value = translateY.value;
+        })
+        .onUpdate((event) => {
+          if (zoom.value <= 1) {
+            return;
+          }
+          const horizontalLimit = (viewportWidth.value * (zoom.value - 1)) / 2;
+          const verticalLimit = (viewportHeight.value * (zoom.value - 1)) / 2;
+          translateX.value = Math.min(
+            horizontalLimit,
+            Math.max(-horizontalLimit, panStartX.value + event.translationX),
+          );
+          translateY.value = Math.min(
+            verticalLimit,
+            Math.max(-verticalLimit, panStartY.value + event.translationY),
+          );
+        })
+        .onEnd(() => {
+          if (zoom.value <= 1) {
+            translateX.value = withSpring(0);
+            translateY.value = withSpring(0);
+          }
+        }),
+    [panStartX, panStartY, translateX, translateY, viewportHeight, viewportWidth, zoom],
+  );
+  const doubleTapGesture = useMemo(
+    () =>
+      NativeGesture.Tap()
+        .numberOfTaps(2)
+        .onEnd(() => {
+          zoom.value = withSpring(1);
+          translateX.value = withSpring(0);
+          translateY.value = withSpring(0);
+        }),
+    [zoom, translateX, translateY],
+  );
+  const imageGesture = useMemo(
+    () => NativeGesture.Simultaneous(pinchGesture, panGesture, doubleTapGesture),
+    [panGesture, pinchGesture, doubleTapGesture],
+  );
+  const onImageLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      viewportWidth.value = event.nativeEvent.layout.width;
+      viewportHeight.value = event.nativeEvent.layout.height;
+      viewportX.value = event.nativeEvent.layout.x;
+      viewportY.value = event.nativeEvent.layout.y;
+    },
+    [viewportHeight, viewportWidth, viewportX, viewportY],
+  );
+  const photoUri = useMemo(
+    () => (photo ? appendRemoteImageEpoch(photo.uri, mediaCacheEpoch) : null),
+    [mediaCacheEpoch, photo],
+  );
+  const authorAvatarUri = useMemo(
+    () =>
+      photo?.authorAvatarUrl
+        ? appendRemoteImageEpoch(photo.authorAvatarUrl, mediaCacheEpoch)
+        : null,
+    [mediaCacheEpoch, photo?.authorAvatarUrl],
+  );
+
   return {
     photo,
     isLoading: photoQuery.isPending && !photo,
     goBack,
     onLikePress,
+    onDownloadPress,
+    t,
+    photoUri,
+    authorAvatarUri,
+    liked: photo?.likedByMe === true,
+    canLike: photo ? !photo.id.startsWith('local-') : false,
+    imageZoomStyle,
+    imageGesture,
+    onImageLayout,
   };
 }

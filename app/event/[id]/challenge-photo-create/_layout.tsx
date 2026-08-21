@@ -1,6 +1,5 @@
 import { resolveEditRemotePhotoChallengeId } from '@/src/features/event-detail/data/eventChallengePhotoEdit';
 import { PhotoCreateDraftProvider } from '@/src/features/event-detail/presentation/context/PhotoCreateDraftContext';
-import { UserToastOverlay } from '@/src/ui';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
 function firstString(v: string | string[] | undefined): string | undefined {
@@ -24,12 +23,10 @@ export default function ChallengePhotoCreateLayout() {
 
   return (
     <PhotoCreateDraftProvider eventId={eventId} editRemoteChallengeId={editRemoteChallengeId}>
-      <UserToastOverlay>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="challenge" />
-        </Stack>
-      </UserToastOverlay>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="challenge" />
+      </Stack>
     </PhotoCreateDraftProvider>
   );
 }

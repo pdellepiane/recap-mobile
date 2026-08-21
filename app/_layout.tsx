@@ -7,13 +7,13 @@ import { AuthProvider } from '@/src/features/auth/presentation/context/AuthConte
 import { PushNotificationSync } from '@/src/features/notifications/presentation/PushNotificationSync';
 import '@/src/i18n';
 import { PendingAppActionSync } from '@/src/navigation/PendingAppActionSync';
-import { RemoteImageCacheProvider, UserToastOverlay } from '@/src/ui';
+import { RemoteImageCacheProvider, UserToastHost } from '@/src/ui';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { Text, TextInput, type TextInputProps, type TextProps } from 'react-native';
+import { StyleSheet, Text, TextInput, View, type TextInputProps, type TextProps } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -22,6 +22,12 @@ SplashScreen.preventAutoHideAsync();
 type ComponentWithDefaultProps<TProps extends object> = {
   defaultProps?: Partial<TProps> & { style?: unknown };
 };
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});
 
 export default function RootLayout() {
   const [loaded] = useFonts({
@@ -69,18 +75,18 @@ export default function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <QueryClientProvider client={queryClient}>
-          <RemoteImageCacheProvider>
-            <AuthProvider>
-              <AuthSync />
-              <PendingAppActionSync />
-              <AppsFlyerSync />
-              {__DEV__ ? <DeviceIdOnLaunchSync /> : null}
-              <PushNotificationSync />
-              <AnalyticsRouteObserver />
-              <UserToastOverlay>
+    <SafeAreaProvider>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={styles.root}>
+          <QueryClientProvider client={queryClient}>
+            <RemoteImageCacheProvider>
+              <AuthProvider>
+                <AuthSync />
+                <PendingAppActionSync />
+                <AppsFlyerSync />
+                {__DEV__ ? <DeviceIdOnLaunchSync /> : null}
+                <PushNotificationSync />
+                <AnalyticsRouteObserver />
                 <Stack screenOptions={{ headerShown: false }}>
                   <Stack.Screen name="index" />
                   <Stack.Screen name="onboarding" />
@@ -105,11 +111,12 @@ export default function RootLayout() {
                   <Stack.Screen name="event/[id]" options={{ headerShown: false }} />
                   <Stack.Screen name="not-found" options={{ headerShown: false }} />
                 </Stack>
-              </UserToastOverlay>
-            </AuthProvider>
-          </RemoteImageCacheProvider>
-        </QueryClientProvider>
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+              </AuthProvider>
+            </RemoteImageCacheProvider>
+          </QueryClientProvider>
+        </View>
+        <UserToastHost />
+      </GestureHandlerRootView>
+    </SafeAreaProvider>
   );
 }
