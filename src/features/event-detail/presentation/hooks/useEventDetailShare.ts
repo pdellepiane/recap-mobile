@@ -12,15 +12,26 @@ export function useEventDetailShare({ eventId, event }: Params) {
   const [isShareSheetOpen, setIsShareSheetOpen] = useState(false);
 
   const onSharePress = useCallback(() => {
-    void analytics.trackAction('open_share_sheet', {
-      what: 'event_detail_share_sheet',
-      why: 'share_event',
-      eventId,
+    void analytics.trackEvent(analytics.events.open_share_sheet, {
+      what: 'share_sheet_opened',
+      why: 'user_share',
+    });
+    void analytics.trackEvent(analytics.events.modal_opened, {
+      what: 'share_modal_opened',
+      why: 'user_share',
     });
     setIsShareSheetOpen(true);
   }, [eventId]);
 
   const onShareSheetClose = useCallback(() => {
+    void analytics.trackEvent(analytics.events.tap_close_modal, {
+      what: 'share_modal_close_button',
+      why: 'user_dismiss',
+    });
+    void analytics.trackEvent(analytics.events.modal_closed, {
+      what: 'share_modal_closed',
+      why: 'user_action',
+    });
     setIsShareSheetOpen(false);
   }, []);
 

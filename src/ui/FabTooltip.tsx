@@ -17,10 +17,9 @@ export type FabTooltipProps = {
  */
 export function FabTooltip({ label, onPress, accessibilityLabel, style }: FabTooltipProps) {
   const handlePress = () => {
-    void analytics.trackAction('tap_fab_tooltip', {
-      what: accessibilityLabel,
-      why: 'user_press',
-      component: 'FabTooltip',
+    void analytics.trackEvent(analytics.events.tap_fab_tooltip, {
+      what: 'fab_tooltip_pressed',
+      why: 'user_interaction',
     });
     onPress();
   };

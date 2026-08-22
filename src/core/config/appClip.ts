@@ -1,3 +1,6 @@
+/** Native App Clip is opt-in: set EXPO_PUBLIC_APP_CLIP_ENABLED=true in app.config.js / EAS env. */
+export const APP_CLIP_ENABLED = process.env.EXPO_PUBLIC_APP_CLIP_ENABLED === 'true';
+
 /**
  * App Clip product config (native target + invocation URLs).
  *

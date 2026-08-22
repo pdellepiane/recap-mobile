@@ -73,15 +73,9 @@ export function Button({
     : 'fallback';
 
   const handlePress = () => {
-    void analytics.trackAction('tap_button', {
-      what: trackedLabel,
-      why: 'user_press',
-      component: 'Button',
-      variant,
-      size,
-      disabled: isDisabled,
-      has_accessibility_label: Boolean(a11yLabel),
-      label_source: labelSource,
+    void analytics.trackEvent(analytics.events.tap_button, {
+      what: 'button_pressed',
+      why: 'user_interaction',
     });
     onPress();
   };

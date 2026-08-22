@@ -24,10 +24,9 @@ export function BackButton({
   const { goBack } = useCoordinator();
   const resolvedLabel = accessibilityLabel?.trim() || 'Back';
   const onPress = () => {
-    void analytics.trackAction('tap_back_button', {
-      what: resolvedLabel,
-      why: 'user_press',
-      component: 'BackButton',
+    void analytics.trackEvent(analytics.events.tap_back_button, {
+      what: 'back_navigation',
+      why: 'user_navigation',
     });
     (onPressProp ?? goBack)();
   };

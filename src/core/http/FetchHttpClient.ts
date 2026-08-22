@@ -59,6 +59,7 @@ export class FetchHttpClient implements HttpClient {
     }
     if (init.auth === 'bearer') {
       const token = await this.options.getAccessToken?.();
+      console.log('FetchHttpClient: using bearer token', token);
       if (token) {
         headers.Authorization = `Bearer ${token}`;
       }

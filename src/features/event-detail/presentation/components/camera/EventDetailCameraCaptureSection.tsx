@@ -215,7 +215,7 @@ export const EventDetailCameraCaptureSection = forwardRef<CameraCaptureHandle, P
             <Image
               source={{ uri: selectedPhotoUri }}
               style={styles.cameraFrame}
-              contentFit="cover"
+              contentFit="contain"
             />
           ) : null}
 

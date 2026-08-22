@@ -4,6 +4,7 @@ import { getEventChallenges } from '../../data/eventChallenges';
 import { showEventMediaUploadErrorAlert } from '../../data/eventMediaUploadErrorMessage';
 import { type CameraCaptureHandle, usePhotoCaptureFlow } from './usePhotoCaptureFlow';
 import { useUploadEventPhoto } from './useUploadEventPhoto';
+import analytics from '@/src/core/analytics';
 import { eventRepository } from '@/src/core/di/container';
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
@@ -86,6 +87,11 @@ export function useEventChallengePhotoCameraScreen({
     if (!selectedPhotoUri || isAlreadyAnswered) {
       return;
     }
+
+    void analytics.trackEvent(analytics.events.tap_submit_challenge, {
+      what: 'photo_challenge_submitted',
+      why: 'user_challenge_completion',
+    });
 
     try {
       const upload = await uploadPhoto({

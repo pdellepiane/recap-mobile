@@ -6,11 +6,13 @@ import {
   ZOOM_CHIP_ANIMATION_MS,
   type CameraZoomChip,
 } from '../components/camera/cameraZoomChips';
+import analytics from '@/src/core/analytics';
 import { CameraView, type FlashMode } from 'expo-camera';
+import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { type RefObject } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Dimensions } from 'react-native';
 
 export type CapturedPhotoAsset = {
   uri: string;
@@ -104,12 +106,23 @@ export function usePhotoCaptureFlow({ galleryPermissionTitle, galleryPermissionM
   }, []);
 
   const toggleFlash = useCallback(() => {
-    setFlash((value) => (value === 'on' ? 'off' : 'on'));
+    setFlash((value) => {
+      const nextFlash = value === 'on' ? 'off' : 'on';
+      void analytics.trackEvent(analytics.events.toggle_camera_flash, {
+        what: `flash_${nextFlash}`,
+        why: 'camera_setting',
+      });
+      return nextFlash;
+    });
   }, []);
 
   const toggleFacing = useCallback(() => {
     setFacing((value) => {
       const nextFacing = value === 'back' ? 'front' : 'back';
+      void analytics.trackEvent(analytics.events.toggle_camera_facing, {
+        what: `camera_${nextFacing}`,
+        why: 'camera_setting',
+      });
       if (nextFacing === 'front') {
         setFlash('off');
       }
@@ -148,7 +161,7 @@ export function usePhotoCaptureFlow({ galleryPermissionTitle, galleryPermissionM
   }, [cancelZoomAnimation]);
 
   const handleCaptureResult = useCallback(
-    (asset: CapturedPhotoAsset | string | null | undefined) => {
+    async (asset: CapturedPhotoAsset | string | null | undefined) => {
       if (typeof asset === 'string') {
         if (asset) {
           setSelectedPhoto({ uri: asset });
@@ -156,7 +169,33 @@ export function usePhotoCaptureFlow({ galleryPermissionTitle, galleryPermissionM
         return;
       }
       if (asset?.uri) {
-        setSelectedPhoto(asset);
+        const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+        const isDeviceLandscape = screenWidth > screenHeight;
+
+        // Si el dispositivo está en landscape, rotar foto a portrait
+        if (isDeviceLandscape && asset.width && asset.height) {
+          const isPhotoPortrait = asset.width < asset.height;
+          if (!isPhotoPortrait) {
+            try {
+              // Rotar imagen 90 grados para portrait
+              const rotated = await ImageManipulator.manipulateAsync(asset.uri, [
+                { rotate: -90 },
+              ]);
+              setSelectedPhoto({
+                uri: rotated.uri,
+                width: asset.height,
+                height: asset.width,
+              });
+            } catch {
+              // Si falla la rotación, usar original
+              setSelectedPhoto(asset);
+            }
+          } else {
+            setSelectedPhoto(asset);
+          }
+        } else {
+          setSelectedPhoto(asset);
+        }
       }
     },
     [],
@@ -168,6 +207,10 @@ export function usePhotoCaptureFlow({ galleryPermissionTitle, galleryPermissionM
         return;
       }
       try {
+        void analytics.trackEvent(analytics.events.tap_camera_capture, {
+          what: 'photo_captured',
+          why: 'user_photo_upload',
+        });
         const photo = await cameraRef.current.takePictureAsync({ quality: 0.85 });
         handleCaptureResult(photo);
       } catch {
@@ -183,6 +226,10 @@ export function usePhotoCaptureFlow({ galleryPermissionTitle, galleryPermissionM
     if (selectedPhoto) {
       return;
     }
+    void analytics.trackEvent(analytics.events.tap_open_gallery, {
+      what: 'gallery_opened',
+      why: 'user_photo_selection',
+    });
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
       Alert.alert(galleryPermissionTitle, galleryPermissionMessage);
@@ -199,6 +246,10 @@ export function usePhotoCaptureFlow({ galleryPermissionTitle, galleryPermissionM
     if (!asset?.uri) {
       return;
     }
+    void analytics.trackEvent(analytics.events.tap_select_photo_from_gallery, {
+      what: 'photo_selected',
+      why: 'user_photo_selection',
+    });
     setSelectedPhoto({
       uri: asset.uri,
       width: asset.width,

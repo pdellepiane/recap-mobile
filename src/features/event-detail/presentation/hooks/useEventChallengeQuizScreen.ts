@@ -8,6 +8,7 @@ import {
 } from '../../data/eventChallengesCompletionStore';
 import { emitEventChallengesListRefresh } from '../../data/eventChallengesListRefresh';
 import { emitEventDetailTabSwitch } from '../../data/eventDetailTabSwitch';
+import analytics from '@/src/core/analytics';
 import { eventRepository } from '@/src/core/di/container';
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
@@ -78,6 +79,10 @@ export function useEventChallengeQuizScreen({ eventId, challengeId }: Params) {
   }, [challengeId, eventId, pointsEarned]);
 
   const onCloseResult = useCallback(() => {
+    void analytics.trackEvent(analytics.events.tap_close_result, {
+      what: 'quiz_result_closed',
+      why: 'user_dismiss',
+    });
     if (eventId) {
       markCompletion();
       emitEventChallengesListRefresh(eventId);
@@ -86,6 +91,10 @@ export function useEventChallengeQuizScreen({ eventId, challengeId }: Params) {
   }, [eventId, goBack, markCompletion]);
 
   const onOpenRanking = useCallback(() => {
+    void analytics.trackEvent(analytics.events.tap_event_ranking, {
+      what: 'ranking_opened',
+      why: 'user_competition_view',
+    });
     if (eventId) {
       markCompletion();
       emitEventChallengesListRefresh(eventId);
@@ -124,6 +133,10 @@ export function useEventChallengeQuizScreen({ eventId, challengeId }: Params) {
       if (!trimmed) {
         return;
       }
+      void analytics.trackEvent(analytics.events.tap_quiz_challenge_submit, {
+        what: 'open_quiz_submitted',
+        why: 'user_challenge_completion',
+      });
       setIsSubmitting(true);
       try {
         const result = await eventRepository.submitEventChallengeAnswer(eventId, challengeId, {
@@ -152,6 +165,11 @@ export function useEventChallengeQuizScreen({ eventId, challengeId }: Params) {
       showChallengeAnswerErrorAlert(null, t);
       return;
     }
+
+    void analytics.trackEvent(analytics.events.tap_quiz_challenge_vote, {
+      what: 'multiple_choice_voted',
+      why: 'user_challenge_completion',
+    });
 
     setIsSubmitting(true);
     try {

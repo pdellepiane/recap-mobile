@@ -353,11 +353,9 @@ export function useEventDetailScreen({
       );
       return;
     }
-    void analytics.trackAction('tap_event_detail_camera_fab', {
-      what: 'event_detail_camera_fab',
-      why: 'upload_event_photo',
-      eventId,
-      activeTab,
+    void analytics.trackEvent(analytics.events.tap_event_detail_camera_fab, {
+      what: 'camera_fab_pressed',
+      why: 'user_photo_upload',
     });
     const eventTitle = event?.title ?? '';
     goToEventDetailCamera(eventId, eventTitle);
@@ -372,24 +370,19 @@ export function useEventDetailScreen({
 
   const onTabPress = useCallback(
     (tab: EventDetailTab) => {
-      void analytics.trackAction('switch_event_detail_tab', {
-        what: 'event_detail_tab',
-        why: 'user_switch_tab',
-        from_tab: activeTab,
-        to_tab: tab,
-        eventId,
+      void analytics.trackEvent(analytics.events.switch_event_detail_tab, {
+        what: 'tab_switched',
+        why: 'user_navigation',
       });
       setActiveTab(tab);
     },
-    [activeTab, eventId, setActiveTab],
+    [activeTab, setActiveTab],
   );
 
   const onPullRefresh = useCallback(async () => {
-    void analytics.trackAction('pull_to_refresh', {
-      what: 'event_detail_pull_refresh',
-      why: 'manual_refresh',
-      tab: activeTab,
-      eventId,
+    void analytics.trackEvent(analytics.events.pull_to_refresh, {
+      what: 'manual_refresh',
+      why: 'user_refresh',
     });
     setIsDetailRefreshing(true);
     try {
@@ -441,15 +434,26 @@ export function useEventDetailScreen({
   }, [onPullRefresh]);
 
   const onCreateChallengeSheetOpen = useCallback(() => {
-    void analytics.trackAction('open_create_challenge_sheet', {
-      what: 'event_detail_create_challenge_sheet',
-      why: 'create_challenge',
-      eventId,
+    void analytics.trackEvent(analytics.events.open_create_challenge_sheet, {
+      what: 'create_challenge_sheet_opened',
+      why: 'user_challenge_creation',
+    });
+    void analytics.trackEvent(analytics.events.modal_opened, {
+      what: 'create_challenge_modal_opened',
+      why: 'user_challenge_creation',
     });
     setIsCreateChallengeSheetOpen(true);
   }, [eventId]);
 
   const onCreateChallengeSheetClose = useCallback(() => {
+    void analytics.trackEvent(analytics.events.tap_close_modal, {
+      what: 'create_challenge_modal_close_button',
+      why: 'user_dismiss',
+    });
+    void analytics.trackEvent(analytics.events.modal_closed, {
+      what: 'create_challenge_modal_closed',
+      why: 'user_action',
+    });
     setIsCreateChallengeSheetOpen(false);
   }, []);
 
@@ -473,6 +477,10 @@ export function useEventDetailScreen({
     if (!eventId) {
       return;
     }
+    void analytics.trackEvent(analytics.events.tap_open_guests, {
+      what: 'guests_modal_opened',
+      why: 'user_curiosity',
+    });
     goToEventDetailParticipants(eventId);
   }, [eventId, goToEventDetailParticipants]);
 

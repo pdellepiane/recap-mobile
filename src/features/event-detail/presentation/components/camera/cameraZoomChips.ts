@@ -5,6 +5,8 @@
  * Chip labels (1×, 2×, …) are UX targets mapped onto that range.
  */
 
+import { Platform } from 'react-native';
+
 export type CameraZoomChip = {
   id: string;
   label: string;
@@ -12,15 +14,23 @@ export type CameraZoomChip = {
   zoom: number;
 };
 
-/** Preset chips — tuned for typical phone max zoom (~5–10×). */
-const EXPO_ZOOM_PRESETS: CameraZoomChip[] = [
+/** iOS presets — includes ultra-wide (0.5x) */
+const IOS_ZOOM_PRESETS: CameraZoomChip[] = [
+  { id: '0.5x', label: '0.5×', zoom: 0 },
+  { id: '1x', label: '1×', zoom: 0.11 },
+  { id: '2x', label: '2×', zoom: 0.22 },
+  { id: '3x', label: '3×', zoom: 0.45 },
+];
+
+/** Android presets — no ultra-wide, starts at 1x */
+const ANDROID_ZOOM_PRESETS: CameraZoomChip[] = [
   { id: '1x', label: '1×', zoom: 0 },
   { id: '2x', label: '2×', zoom: 0.22 },
   { id: '3x', label: '3×', zoom: 0.45 },
 ];
 
 export function resolveZoomChips(): CameraZoomChip[] {
-  return EXPO_ZOOM_PRESETS;
+  return Platform.OS === 'ios' ? IOS_ZOOM_PRESETS : ANDROID_ZOOM_PRESETS;
 }
 
 export function activeZoomChipId(chips: CameraZoomChip[], zoom: number): string {

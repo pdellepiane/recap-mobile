@@ -1,6 +1,7 @@
 import { firstNameFromDisplayName } from '../utils/eventDisplay';
 import { useHomeFeed } from './useHomeFeed';
 import { useHomeJoinEvent } from './useHomeJoinEvent';
+import analytics from '@/src/core/analytics';
 import { EventType } from '@/src/core/api/types';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
@@ -61,6 +62,10 @@ export function useHomeScreen() {
 
   const handleOpenEvent = useCallback(
     (id: string) => {
+      void analytics.trackEvent(analytics.events.tap_open_event, {
+        what: 'event_card_tapped',
+        why: 'user_navigation',
+      });
       goToEventDetail(id);
     },
     [goToEventDetail],

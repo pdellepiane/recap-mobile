@@ -9,6 +9,7 @@ import {
   recordEventChallengeCompletion,
 } from '../../data/eventChallengesCompletionStore';
 import { subscribeEventChallengesListRefresh } from '../../data/eventChallengesListRefresh';
+import analytics from '@/src/core/analytics';
 import { eventRepository } from '@/src/core/di/container';
 import { useAbortController } from '@/src/core/hooks/useAbortController';
 import { useMountedRef } from '@/src/core/hooks/useMountedRef';
@@ -177,6 +178,10 @@ export function useEventDetailChallenges({
       if (!event) {
         return;
       }
+      void analytics.trackEvent(analytics.events.tap_select_challenge, {
+        what: `challenge_${challenge.kind.toLowerCase()}`,
+        why: 'user_challenge_selection',
+      });
       if (challenge.kind === EventChallengeKind.Quiz) {
         goToEventChallengeQuiz(event.id, challenge.id, challenge.number);
       } else {

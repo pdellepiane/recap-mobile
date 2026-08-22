@@ -25,10 +25,9 @@ export function CloseButton({
   hitSlop,
 }: CloseButtonProps) {
   const handlePress = () => {
-    void analytics.trackAction('tap_close_button', {
-      what: accessibilityLabel,
-      why: 'user_press',
-      component: 'CloseButton',
+    void analytics.trackEvent(analytics.events.tap_close_button, {
+      what: 'close_action',
+      why: 'user_navigation',
     });
     onPress();
   };

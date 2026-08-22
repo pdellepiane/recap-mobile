@@ -7,14 +7,26 @@ export function useHomeJoinEvent() {
   const [isJoinEventSheetOpen, setIsJoinEventSheetOpen] = useState(false);
 
   const onOpenJoinEvent = useCallback(() => {
-    void analytics.trackAction('open_join_event_sheet', {
-      what: 'home_join_event_sheet',
-      why: 'join_event',
+    void analytics.trackEvent(analytics.events.open_join_event_sheet, {
+      what: 'join_event_sheet_opened',
+      why: 'user_join_event',
+    });
+    void analytics.trackEvent(analytics.events.modal_opened, {
+      what: 'join_event_modal_opened',
+      why: 'user_join_event',
     });
     setIsJoinEventSheetOpen(true);
   }, []);
 
   const onJoinEventSheetClose = useCallback(() => {
+    void analytics.trackEvent(analytics.events.tap_close_modal, {
+      what: 'join_event_modal_close_button',
+      why: 'user_dismiss',
+    });
+    void analytics.trackEvent(analytics.events.modal_closed, {
+      what: 'join_event_modal_closed',
+      why: 'user_action',
+    });
     setIsJoinEventSheetOpen(false);
   }, []);
 

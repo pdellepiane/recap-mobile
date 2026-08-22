@@ -8,6 +8,7 @@ import type { FetchEventMediaResult } from '@/src/features/events/data/repositor
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
 import { appendRemoteImageEpoch, showShortUserMessage, useRemoteImageCacheEpoch } from '@/src/ui';
+import analytics from '@/src/core/analytics';
 import { useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { cacheDirectory, downloadAsync } from 'expo-file-system/legacy';
 import * as MediaLibrary from 'expo-media-library';
@@ -101,20 +102,37 @@ export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
     if (!photo || photo.id.startsWith('local-')) {
       return;
     }
+    void analytics.trackEvent(analytics.events.tap_photo_like, {
+      what: 'photo_like_toggled',
+      why: 'user_engagement',
+    });
     likePhoto(photo.id);
   }, [likePhoto, photo]);
 
   const onDownloadPress = useCallback(async () => {
     if (!photo?.uri || !cacheDirectory) {
       showShortUserMessage(t('eventDetail.albumPhotoDownloadError'));
+      void analytics.trackEvent(analytics.events.tap_photo_download, {
+        what: 'download_failed',
+        why: 'missing_uri_or_cache_directory',
+      });
       return;
     }
+
+    void analytics.trackEvent(analytics.events.tap_photo_download, {
+      what: 'download_started',
+      why: 'user_request',
+    });
 
     showShortUserMessage(t('eventDetail.albumPhotoDownloading'));
     try {
       const permission = await MediaLibrary.requestPermissionsAsync();
       if (!permission.granted) {
         showShortUserMessage(t('eventDetail.albumPhotoMediaPermissionDenied'));
+        void analytics.trackEvent(analytics.events.tap_allow_permission, {
+          what: 'media_library_permission_denied',
+          why: 'user_declined',
+        });
         return;
       }
 
@@ -123,8 +141,16 @@ export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
       const download = await downloadAsync(photo.uri, fileUri);
       await MediaLibrary.saveToLibraryAsync(download.uri);
       showShortUserMessage(t('eventDetail.albumPhotoDownloadSuccess'));
+      void analytics.trackEvent(analytics.events.tap_photo_download, {
+        what: 'download_successful',
+        why: 'saved_to_library',
+      });
     } catch {
       showShortUserMessage(t('eventDetail.albumPhotoDownloadError'));
+      void analytics.trackEvent(analytics.events.tap_photo_download, {
+        what: 'download_failed',
+        why: 'download_or_save_error',
+      });
     }
   }, [photo, t]);
 

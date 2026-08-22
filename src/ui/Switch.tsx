@@ -44,11 +44,9 @@ export function Switch({
   };
 
   const handleValueChange = (value: boolean) => {
-    void analytics.trackAction('toggle_switch', {
+    void analytics.trackEvent(analytics.events.toggle_switch, {
       what: accessibilityLabel ?? label ?? 'switch',
-      why: 'user_toggle',
-      component: 'Switch',
-      value,
+      why: 'user_preference',
     });
     onValueChange?.(value);
   };

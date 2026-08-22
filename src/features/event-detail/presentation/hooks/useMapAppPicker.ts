@@ -5,6 +5,7 @@ import {
   type MapAppId,
   type MapAppOption,
 } from '../../data/mapApps';
+import analytics from '@/src/core/analytics';
 import * as Linking from 'expo-linking';
 import { useCallback, useState } from 'react';
 import { Platform } from 'react-native';
@@ -24,6 +25,11 @@ export function useMapAppPicker(mapQuery: string | null | undefined) {
     if (!query) {
       return;
     }
+
+    void analytics.trackEvent(analytics.events.tap_event_map, {
+      what: 'map_opened',
+      why: 'user_location_view',
+    });
 
     if (Platform.OS === 'web') {
       await Linking.openURL(googleMapsSearchUrl(query));

@@ -6,6 +6,7 @@ import {
 } from '@/src/features/auth/data/verifyCodeRateLimitStorage';
 import { useMountedRef } from '@/src/core/hooks/useMountedRef';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
+import analytics from '@/src/core/analytics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TextInput } from 'react-native';
 
@@ -82,6 +83,10 @@ export const useVerifyCode = (onSuccess: () => void, email: string, codeSentAt?:
         });
         const nextFocus = Math.min(index + chars.length, CODE_LENGTH - 1);
         focusInput(nextFocus);
+        void analytics.trackEvent(analytics.events.auth_verify_code_digit_changed, {
+          what: 'verify_code_digit_entered',
+          why: 'user_input',
+        });
       } else {
         setDigits((prev) => {
           const next = [...prev];
@@ -90,6 +95,12 @@ export const useVerifyCode = (onSuccess: () => void, email: string, codeSentAt?:
         });
         if (num && index < CODE_LENGTH - 1) {
           focusInput(index + 1);
+        }
+        if (num) {
+          void analytics.trackEvent(analytics.events.auth_verify_code_digit_changed, {
+            what: 'verify_code_digit_entered',
+            why: 'user_input',
+          });
         }
       }
     },
@@ -128,6 +139,11 @@ export const useVerifyCode = (onSuccess: () => void, email: string, codeSentAt?:
     setIsCodeValid(false);
     setErrorMessage('');
 
+    void analytics.trackEvent(analytics.events.auth_verify_code_submitted, {
+      what: 'verify_code_submission_started',
+      why: 'user_authentication',
+    });
+
     try {
       await loginWithCode(email, code);
       if (generation !== verifyGenerationRef.current || !mountedRef.current) {
@@ -137,6 +153,10 @@ export const useVerifyCode = (onSuccess: () => void, email: string, codeSentAt?:
       if (generation !== verifyGenerationRef.current || !mountedRef.current) {
         return;
       }
+      void analytics.trackEvent(analytics.events.auth_verify_code_success, {
+        what: 'verify_code_validation_successful',
+        why: 'user_authentication',
+      });
       setIsCodeValid(true);
       onSuccess();
     } catch (e) {
@@ -147,6 +167,19 @@ export const useVerifyCode = (onSuccess: () => void, email: string, codeSentAt?:
       if (generation !== verifyGenerationRef.current || !mountedRef.current) {
         return;
       }
+
+      if (rate.maxAttemptsExceeded) {
+        void analytics.trackEvent(analytics.events.auth_verify_code_too_many_attempts, {
+          what: 'too_many_failed_attempts',
+          why: 'security_protection',
+        });
+      } else {
+        void analytics.trackEvent(analytics.events.auth_verify_code_failed, {
+          what: 'verify_code_validation_failed',
+          why: 'invalid_code',
+        });
+      }
+
       if (rate.resendLockedUntil != null) {
         const secs = Math.ceil((rate.resendLockedUntil - Date.now()) / 1000);
         setResendCooldown((prev) => Math.max(prev, Math.max(0, secs)));

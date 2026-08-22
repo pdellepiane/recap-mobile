@@ -4,6 +4,7 @@ import { getEventChallenges } from '../../data/eventChallenges';
 import { recordEventChallengeCompletion } from '../../data/eventChallengesCompletionStore';
 import { emitEventChallengesListRefresh } from '../../data/eventChallengesListRefresh';
 import { emitEventDetailTabSwitch } from '../../data/eventDetailTabSwitch';
+import analytics from '@/src/core/analytics';
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
 import { useMemo, useState } from 'react';
@@ -42,6 +43,10 @@ export function useEventChallengePhotoCompletedScreen({
   }, [eventId, challengeId, challengeNumber, t]);
 
   const onClose = () => {
+    void analytics.trackEvent(analytics.events.tap_close_result, {
+      what: 'result_screen_closed',
+      why: 'user_dismiss',
+    });
     recordEventChallengeCompletion(eventId, challengeId, points);
     emitEventChallengesListRefresh(eventId);
     goBack();

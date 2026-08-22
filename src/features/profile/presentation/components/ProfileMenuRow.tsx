@@ -12,10 +12,9 @@ type ProfileMenuRowProps = {
 
 export function ProfileMenuRow({ label, iconSource, onPress }: ProfileMenuRowProps) {
   const handlePress = () => {
-    void analytics.trackAction('tap_profile_menu_row', {
-      what: label,
-      why: 'user_press',
-      component: 'ProfileMenuRow',
+    void analytics.trackEvent(analytics.events.tap_profile_menu_row, {
+      what: 'menu_row_selected',
+      why: 'user_interaction',
     });
     onPress();
   };
