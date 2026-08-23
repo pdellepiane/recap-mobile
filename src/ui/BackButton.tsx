@@ -1,7 +1,6 @@
 import { useCoordinator } from '../navigation/useCoordinator';
 import { colors } from './colors';
 import { images } from '@/src/assets/images';
-import analytics from '@/src/core/analytics';
 import type { ImageStyle } from 'react-native';
 import { Image, Pressable, StyleProp, StyleSheet, ViewStyle } from 'react-native';
 
@@ -24,10 +23,6 @@ export function BackButton({
   const { goBack } = useCoordinator();
   const resolvedLabel = accessibilityLabel?.trim() || 'Back';
   const onPress = () => {
-    void analytics.trackEvent(analytics.events.tap_back_button, {
-      what: 'back_navigation',
-      why: 'user_navigation',
-    });
     (onPressProp ?? goBack)();
   };
 

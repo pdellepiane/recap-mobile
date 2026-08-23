@@ -10,17 +10,25 @@ export type FabTooltipProps = {
   onPress: () => void;
   accessibilityLabel: string;
   style?: StyleProp<ViewStyle>;
+  trackingEvent?: string;
+  trackingParams?: Record<string, any>;
 };
 
 /**
  * Pressable label pill with chevron — sits beside a FAB to explain its action.
  */
-export function FabTooltip({ label, onPress, accessibilityLabel, style }: FabTooltipProps) {
+export function FabTooltip({
+  label,
+  onPress,
+  accessibilityLabel,
+  style,
+  trackingEvent,
+  trackingParams,
+}: FabTooltipProps) {
   const handlePress = () => {
-    void analytics.trackEvent(analytics.events.tap_fab_tooltip, {
-      what: 'fab_tooltip_pressed',
-      why: 'user_interaction',
-    });
+    if (trackingEvent) {
+      void analytics.trackEvent(trackingEvent, trackingParams);
+    }
     onPress();
   };
 

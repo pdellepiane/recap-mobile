@@ -32,6 +32,8 @@ type BaseButtonProps = {
   contentRef?: Ref<View>;
   contentWrapperStyle?: StyleProp<ViewStyle>;
   hitSlop?: number | Insets;
+  trackingEvent?: string;
+  trackingParams?: Record<string, any>;
 };
 
 export type ButtonProps = BaseButtonProps &
@@ -57,6 +59,8 @@ export function Button({
   contentRef,
   contentWrapperStyle,
   hitSlop,
+  trackingEvent,
+  trackingParams,
 }: ButtonProps) {
   const isDisabled = disabled || loading;
   const hasChildren = children != null;
@@ -65,18 +69,11 @@ export function Button({
   const normalizedA11yLabel = accessibilityLabel?.trim();
   const normalizedDisplayText = displayText?.trim();
   const a11yLabel = normalizedA11yLabel ?? (!hasChildren ? normalizedDisplayText : undefined);
-  const trackedLabel = a11yLabel ?? normalizedDisplayText ?? 'unlabeled_button';
-  const labelSource = a11yLabel
-    ? normalizedA11yLabel
-      ? 'accessibility_label'
-      : 'title'
-    : 'fallback';
 
   const handlePress = () => {
-    void analytics.trackEvent(analytics.events.tap_button, {
-      what: 'button_pressed',
-      why: 'user_interaction',
-    });
+    if (trackingEvent) {
+      void analytics.trackEvent(trackingEvent, trackingParams);
+    }
     onPress();
   };
 

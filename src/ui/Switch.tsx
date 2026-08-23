@@ -1,6 +1,5 @@
 import { colors } from './colors';
 import { fontFamilies } from './typography';
-import analytics from '@/src/core/analytics';
 import {
   Switch as RNSwitch,
   StyleSheet,
@@ -43,20 +42,12 @@ export function Switch({
     true: trackColor?.true ?? defaultTrack.true,
   };
 
-  const handleValueChange = (value: boolean) => {
-    void analytics.trackEvent(analytics.events.toggle_switch, {
-      what: accessibilityLabel ?? label ?? 'switch',
-      why: 'user_preference',
-    });
-    onValueChange?.(value);
-  };
-
   const control = (
     <RNSwitch
       trackColor={track}
       thumbColor={thumbColor ?? colors.neutral.primary}
       ios_backgroundColor={ios_backgroundColor ?? colors.neutral.secondary}
-      onValueChange={handleValueChange}
+      onValueChange={onValueChange}
       accessibilityLabel={accessibilityLabel}
       {...rest}
     />

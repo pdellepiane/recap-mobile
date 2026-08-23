@@ -8,14 +8,21 @@ type ProfileMenuRowProps = {
   label: string;
   iconSource: ImageSourcePropType;
   onPress: () => void;
+  trackingEvent?: string;
+  trackingParams?: Record<string, any>;
 };
 
-export function ProfileMenuRow({ label, iconSource, onPress }: ProfileMenuRowProps) {
+export function ProfileMenuRow({
+  label,
+  iconSource,
+  onPress,
+  trackingEvent,
+  trackingParams
+}: ProfileMenuRowProps) {
   const handlePress = () => {
-    void analytics.trackEvent(analytics.events.tap_profile_menu_row, {
-      what: 'menu_row_selected',
-      why: 'user_interaction',
-    });
+    if (trackingEvent) {
+      void analytics.trackEvent(trackingEvent, trackingParams);
+    }
     onPress();
   };
 

@@ -354,23 +354,23 @@ export function useEventDetailScreen({
       return;
     }
     void analytics.trackEvent(analytics.events.tap_event_detail_camera_fab, {
+      eventId,
+      tab: activeTab,
+      isOrganizer,
       what: 'camera_fab_pressed',
       why: 'user_photo_upload',
     });
     const eventTitle = event?.title ?? '';
     goToEventDetailCamera(eventId, eventTitle);
-  }, [
-    activeTab,
-    event?.title,
-    eventId,
-    goToEventDetailCamera,
-    isEventLiveForCamera,
-    t,
-  ]);
+  }, [activeTab, event?.title, eventId, goToEventDetailCamera, isEventLiveForCamera, t]);
 
   const onTabPress = useCallback(
     (tab: EventDetailTab) => {
       void analytics.trackEvent(analytics.events.switch_event_detail_tab, {
+        eventId,
+        fromTab: activeTab,
+        toTab: tab,
+        isOrganizer,
         what: 'tab_switched',
         why: 'user_navigation',
       });
@@ -380,9 +380,10 @@ export function useEventDetailScreen({
   );
 
   const onPullRefresh = useCallback(async () => {
-    void analytics.trackEvent(analytics.events.pull_to_refresh, {
-      what: 'manual_refresh',
-      why: 'user_refresh',
+    void analytics.trackEvent(analytics.events.event_detail_refreshed, {
+      eventId,
+      tab: activeTab,
+      isOrganizer,
     });
     setIsDetailRefreshing(true);
     try {
@@ -435,27 +436,35 @@ export function useEventDetailScreen({
 
   const onCreateChallengeSheetOpen = useCallback(() => {
     void analytics.trackEvent(analytics.events.open_create_challenge_sheet, {
+      eventId,
+      isOrganizer,
       what: 'create_challenge_sheet_opened',
       why: 'user_challenge_creation',
     });
     void analytics.trackEvent(analytics.events.modal_opened, {
+      eventId,
+      isOrganizer,
       what: 'create_challenge_modal_opened',
       why: 'user_challenge_creation',
     });
     setIsCreateChallengeSheetOpen(true);
-  }, [eventId]);
+  }, [eventId, isOrganizer]);
 
   const onCreateChallengeSheetClose = useCallback(() => {
     void analytics.trackEvent(analytics.events.tap_close_modal, {
+      eventId,
+      isOrganizer,
       what: 'create_challenge_modal_close_button',
       why: 'user_dismiss',
     });
     void analytics.trackEvent(analytics.events.modal_closed, {
+      eventId,
+      isOrganizer,
       what: 'create_challenge_modal_closed',
       why: 'user_action',
     });
     setIsCreateChallengeSheetOpen(false);
-  }, []);
+  }, [eventId, isOrganizer]);
 
   const onCreateQuizChallengeSelect = useCallback(() => {
     setIsCreateChallengeSheetOpen(false);
@@ -478,11 +487,13 @@ export function useEventDetailScreen({
       return;
     }
     void analytics.trackEvent(analytics.events.tap_open_guests, {
+      eventId,
+      isOrganizer,
       what: 'guests_modal_opened',
       why: 'user_curiosity',
     });
     goToEventDetailParticipants(eventId);
-  }, [eventId, goToEventDetailParticipants]);
+  }, [eventId, isOrganizer, goToEventDetailParticipants]);
 
   const data: EventDetailScreenData = {
     event,

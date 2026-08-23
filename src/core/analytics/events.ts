@@ -7,13 +7,6 @@ export const ANALYTICS_EVENTS = {
   tap_close_button: 'tap_close_button',
   switch_event_detail_tab: 'switch_event_detail_tab',
 
-  // Button/Control Interactions
-  tap_button: 'tap_button',
-  tap_fab_tooltip: 'tap_fab_tooltip',
-  tap_profile_menu_row: 'tap_profile_menu_row',
-  toggle_switch: 'toggle_switch',
-  pull_to_refresh: 'pull_to_refresh',
-
   // Photos/Media
   tap_event_detail_camera_fab: 'tap_event_detail_camera_fab',
   tap_camera_capture: 'tap_camera_capture',
@@ -28,6 +21,7 @@ export const ANALYTICS_EVENTS = {
   tap_event_map: 'tap_event_map',
   tap_event_ranking: 'tap_event_ranking',
   tap_event_guests: 'tap_event_guests',
+  event_detail_refreshed: 'event_detail_refreshed',
 
   // Challenges
   tap_select_challenge: 'tap_select_challenge',

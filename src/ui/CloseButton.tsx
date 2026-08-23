@@ -1,6 +1,5 @@
 import { colors } from './colors';
 import { images } from '@/src/assets/images';
-import analytics from '@/src/core/analytics';
 import type { ImageStyle, StyleProp, ViewStyle } from 'react-native';
 import { Image, Pressable, StyleSheet } from 'react-native';
 
@@ -24,17 +23,9 @@ export function CloseButton({
   iconStyle,
   hitSlop,
 }: CloseButtonProps) {
-  const handlePress = () => {
-    void analytics.trackEvent(analytics.events.tap_close_button, {
-      what: 'close_action',
-      why: 'user_navigation',
-    });
-    onPress();
-  };
-
   return (
     <Pressable
-      onPress={handlePress}
+      onPress={onPress}
       hitSlop={hitSlop}
       style={({ pressed }) => [styles.wrap, pressed && styles.pressed, style]}
       accessibilityRole="button"
