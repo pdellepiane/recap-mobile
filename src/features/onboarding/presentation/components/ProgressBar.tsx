@@ -1,8 +1,5 @@
 import type { OnboardingSlide } from '../data';
-import {
-  scaledOnboardingSize,
-  useOnboardingScale,
-} from '../utils/onboardingLayout';
+import { scaledOnboardingSize, useOnboardingScale } from '../utils/onboardingLayout';
 import { colors } from '@/src/ui/colors';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';

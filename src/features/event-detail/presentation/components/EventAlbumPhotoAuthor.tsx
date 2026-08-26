@@ -20,9 +20,7 @@ export function EventAlbumPhotoAuthor({ authorName, avatarUri }: Props) {
         />
       ) : (
         <View style={[styles.authorAvatar, styles.authorAvatarPh]}>
-          <Text style={styles.authorAvatarLetter}>
-            {authorName.charAt(0).toUpperCase()}
-          </Text>
+          <Text style={styles.authorAvatarLetter}>{authorName.charAt(0).toUpperCase()}</Text>
         </View>
       )}
       <Text style={styles.authorName} numberOfLines={1}>

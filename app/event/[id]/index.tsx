@@ -12,13 +12,13 @@ function firstQuery(v: string | string[] | undefined): string | undefined {
 export default function EventDetailRoute() {
   const { id, tab, completedChallengeId, points, openChallengeId, openAlbumPhotoId } =
     useLocalSearchParams<{
-    id: string | string[];
-    tab?: string | string[];
-    completedChallengeId?: string | string[];
-    points?: string | string[];
-    openChallengeId?: string | string[];
-    openAlbumPhotoId?: string | string[];
-  }>();
+      id: string | string[];
+      tab?: string | string[];
+      completedChallengeId?: string | string[];
+      points?: string | string[];
+      openChallengeId?: string | string[];
+      openAlbumPhotoId?: string | string[];
+    }>();
 
   const eventId = firstQuery(id) ?? '';
   const tabParam = firstQuery(tab);

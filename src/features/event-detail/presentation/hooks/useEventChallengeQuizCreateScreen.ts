@@ -1,8 +1,8 @@
-import { getEventChallengeQuiz } from '@/src/features/event-detail/data/eventChallengeQuiz';
 import { EventChallengePostBody } from '@/src/core/api/types';
 import { eventRepository } from '@/src/core/di/container';
 import { useAbortController } from '@/src/core/hooks/useAbortController';
 import { isAbortError } from '@/src/core/http/isAbortError';
+import { getEventChallengeQuiz } from '@/src/features/event-detail/data/eventChallengeQuiz';
 import { quizDraftQuestionFromRemoteChallenge } from '@/src/features/event-detail/data/eventChallengeQuizEdit';
 import {
   EventChallengeKind,
@@ -132,17 +132,12 @@ export function normalizeQuizAnswerOptionText(text: string): string {
   return text.trim().toLocaleLowerCase();
 }
 
-export function isDuplicateQuizAnswerOptionText(
-  text: string,
-  otherOptionTexts: string[],
-): boolean {
+export function isDuplicateQuizAnswerOptionText(text: string, otherOptionTexts: string[]): boolean {
   const normalized = normalizeQuizAnswerOptionText(text);
   if (!normalized) {
     return false;
   }
-  return otherOptionTexts.some(
-    (other) => normalizeQuizAnswerOptionText(other) === normalized,
-  );
+  return otherOptionTexts.some((other) => normalizeQuizAnswerOptionText(other) === normalized);
 }
 
 function quizAnswerOptionsAreUnique(options: QuizCreateQuestionOption[]): boolean {
@@ -460,9 +455,7 @@ export function useEventChallengeQuizCreateScreen({ eventId, editRemoteChallenge
   }, []);
 
   const setQuestionText = useCallback((questionId: string, text: string) => {
-    setAddedQuestions((prev) =>
-      prev.map((q) => (q.id === questionId ? { ...q, text } : q)),
-    );
+    setAddedQuestions((prev) => prev.map((q) => (q.id === questionId ? { ...q, text } : q)));
   }, []);
 
   const setAllowFreeText = useCallback((questionId: string, allowFreeText: boolean) => {

@@ -54,7 +54,6 @@ import type { FetchOpts } from '@/src/core/http/FetchOpts';
 import type { HttpClient } from '@/src/core/http/HttpClient';
 import { isAbortError } from '@/src/core/http/isAbortError';
 import type { Event as DomainEvent } from '@/src/domain/entities';
-import { buildEventMediaSelfieFormData } from '@/src/features/event-detail/data/eventMediaSelfieUpload';
 import type { AlbumPhoto } from '@/src/features/event-detail/data/eventAlbum';
 import {
   cacheEventChallengesFromRemote,
@@ -62,6 +61,7 @@ import {
   type EventChallenge,
 } from '@/src/features/event-detail/data/eventChallenges';
 import { emitEventChallengesListRefresh } from '@/src/features/event-detail/data/eventChallengesListRefresh';
+import { buildEventMediaSelfieFormData } from '@/src/features/event-detail/data/eventMediaSelfieUpload';
 import type { RankingRow } from '@/src/features/event-detail/data/eventRanking';
 import type { EventStorySlide } from '@/src/features/event-detail/data/eventStories';
 

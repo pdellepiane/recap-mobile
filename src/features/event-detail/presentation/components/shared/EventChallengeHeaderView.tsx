@@ -34,10 +34,10 @@ export function useChallengeFlowHeaderBottom(): number {
  */
 export function useChallengeFlowOverlayScrollPaddingTop(modalPresentation = false): number {
   const headerBottom = useChallengeFlowHeaderBottom();
+  const insets = useSafeAreaInsets();
   if (!modalPresentation) {
     return headerBottom;
   }
-  const insets = useSafeAreaInsets();
   return Math.max(0, headerBottom - insets.top);
 }
 

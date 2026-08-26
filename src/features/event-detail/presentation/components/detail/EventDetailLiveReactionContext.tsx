@@ -1,15 +1,8 @@
+import type { Event } from '@/src/domain/entities';
 import { isNonOrganizerDuringStartPlus24hWindow } from '@/src/features/event-detail/data/eventDetailDerived';
 import type { EventDetailReactionPressPayload } from '@/src/features/event-detail/data/eventReactions';
-import type { Event } from '@/src/domain/entities';
 import { FloatingReactions, type SpawnFloatingReaction } from '@/src/ui';
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  type ReactNode,
-} from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, type ReactNode } from 'react';
 
 const EventDetailLiveReactionContext = createContext<
   ((payload: EventDetailReactionPressPayload) => void) | undefined

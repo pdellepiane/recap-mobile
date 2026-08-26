@@ -13,36 +13,38 @@ type Props = {
   guestsPendingCount?: number;
 };
 
-export const EventDetailOverviewGuestsSummaryCard = memo(function EventDetailOverviewGuestsSummaryCard({
-  guestsAttendingCount,
-  guestsPendingCount,
-}: Props) {
-  const { t } = useTranslation();
+export const EventDetailOverviewGuestsSummaryCard = memo(
+  function EventDetailOverviewGuestsSummaryCard({
+    guestsAttendingCount,
+    guestsPendingCount,
+  }: Props) {
+    const { t } = useTranslation();
 
-  return (
-    <View style={styles.infoCard}>
-      <View style={styles.iconWell}>
-        <Image
-          source={images.eventDetail.icons.guestsLime}
-          style={styles.infoCardIcon}
-          resizeMode="contain"
-        />
-      </View>
-      <View style={styles.infoCardText}>
-        <Text style={styles.infoCardTitle}>
-          {guestsAttendingCount !== undefined
-            ? t('eventDetail.guestsConfirmedTitle', { count: guestsAttendingCount })
-            : t('eventDetail.guestsCardTitle')}
-        </Text>
-        {guestsPendingCount !== undefined ? (
-          <Text style={styles.infoCardSub}>
-            {t('eventDetail.guestsPendingSub', { count: guestsPendingCount })}
+    return (
+      <View style={styles.infoCard}>
+        <View style={styles.iconWell}>
+          <Image
+            source={images.eventDetail.icons.guestsLime}
+            style={styles.infoCardIcon}
+            resizeMode="contain"
+          />
+        </View>
+        <View style={styles.infoCardText}>
+          <Text style={styles.infoCardTitle}>
+            {guestsAttendingCount !== undefined
+              ? t('eventDetail.guestsConfirmedTitle', { count: guestsAttendingCount })
+              : t('eventDetail.guestsCardTitle')}
           </Text>
-        ) : null}
+          {guestsPendingCount !== undefined ? (
+            <Text style={styles.infoCardSub}>
+              {t('eventDetail.guestsPendingSub', { count: guestsPendingCount })}
+            </Text>
+          ) : null}
+        </View>
       </View>
-    </View>
-  );
-});
+    );
+  },
+);
 
 const styles = StyleSheet.create({
   infoCard: {

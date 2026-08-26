@@ -178,9 +178,7 @@ export function usePhotoCaptureFlow({ galleryPermissionTitle, galleryPermissionM
           if (!isPhotoPortrait) {
             try {
               // Rotar imagen 90 grados para portrait
-              const rotated = await ImageManipulator.manipulateAsync(asset.uri, [
-                { rotate: -90 },
-              ]);
+              const rotated = await ImageManipulator.manipulateAsync(asset.uri, [{ rotate: -90 }]);
               setSelectedPhoto({
                 uri: rotated.uri,
                 width: asset.height,

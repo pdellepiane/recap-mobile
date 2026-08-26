@@ -1,8 +1,8 @@
-import { getUserToastSnapshot, subscribeUserToast } from '@/src/ui/userToast';
-import { fontFamilies } from '@/src/ui/typography';
 import { colors } from '@/src/ui';
-import { StyleSheet, Text, View } from 'react-native';
+import { fontFamilies } from '@/src/ui/typography';
+import { getUserToastSnapshot, subscribeUserToast } from '@/src/ui/userToast';
 import { useSyncExternalStore } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export function LocalToastOverlay() {

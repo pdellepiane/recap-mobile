@@ -4,7 +4,6 @@
  * expo-camera `zoom` is normalized: 0 = widest, 1 = device max zoom.
  * Chip labels (1×, 2×, …) are UX targets mapped onto that range.
  */
-
 import { Platform } from 'react-native';
 
 export type CameraZoomChip = {

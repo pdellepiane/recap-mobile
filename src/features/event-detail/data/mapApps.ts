@@ -65,9 +65,7 @@ export function buildMapAppUrl(appId: MapAppId, query: string): string {
     case 'apple-maps':
       return `http://maps.apple.com/?q=${q}`;
     case 'google-maps':
-      return Platform.OS === 'android'
-        ? `geo:0,0?q=${q}`
-        : googleMapsSearchUrl(trimmed);
+      return Platform.OS === 'android' ? `geo:0,0?q=${q}` : googleMapsSearchUrl(trimmed);
     case 'waze':
       return `waze://?q=${q}&navigate=yes`;
   }

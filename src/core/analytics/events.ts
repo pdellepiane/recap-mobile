@@ -1,6 +1,5 @@
 export const ANALYTICS_EVENTS = {
-  PAGE_ROUTE_ENTER: 'page_route_enter',
-  ACTION_OBSERVED: 'action_observed',
+  screen_viewed: 'screen_viewed',
 
   // Navigation
   tap_back_button: 'tap_back_button',

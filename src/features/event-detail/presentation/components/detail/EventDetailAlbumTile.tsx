@@ -7,7 +7,6 @@ import { memo, useCallback, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 const COL_GAP = 8;
-const TILE_RADIUS = 12;
 
 type Props = {
   photo: AlbumPhoto;

@@ -63,13 +63,7 @@ export function useEventDetailAlbumTab({
       onGoToProfile,
     });
     return () => setOverlay?.(null);
-  }, [
-    isUploadSheetOpen,
-    onFaceSearchFabPress,
-    onGoToProfile,
-    onUploadSheetClose,
-    setOverlay,
-  ]);
+  }, [isUploadSheetOpen, onFaceSearchFabPress, onGoToProfile, onUploadSheetClose, setOverlay]);
 
   const gridPhotos = useMemo(
     () => (isFaceSearchActive ? (displayPhotos ?? []) : photos),

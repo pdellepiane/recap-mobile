@@ -51,15 +51,15 @@ Typical flow:
 
 Expo inlines `EXPO_PUBLIC_*` at **build time**. After changing them, restart Metro or create a **new** EAS build.
 
-| Variable                                       | Purpose                                                                 |
-| ---------------------------------------------- | ----------------------------------------------------------------------- |
-| `EXPO_PUBLIC_API_BASE_URL`                     | e.g. `https://dev.api.recap.sinenvolturas.com` for dev                  |
-| `EXPO_PUBLIC_API_TARGET`                       | `dev` (renders `D`) or `production` (renders `P`) in the profile footer |
-| `EXPO_PUBLIC_MIXPANEL_TOKEN`                   | Analytics (optional locally)                                            |
-| `EXPO_PUBLIC_APPSFLYER_DEV_KEY`                | AppsFlyer dev key — required for native attribution / OneLink builds    |
-| `EXPO_PUBLIC_APPSFLYER_APP_ID`                 | iOS App Store numeric ID (required on iOS)                              |
-| `EXPO_PUBLIC_APPSFLYER_UNIVERSAL_LINK_DOMAINS` | Comma-separated hosts, e.g. `recap.onelink.me,recap.sinenvolturas.com`  |
-| `EXPO_PUBLIC_APPSFLYER_ONELINK_PATH_PREFIX`    | Optional Android path prefix for OneLink template, e.g. `/DvWi`         |
+| Variable                                       | Purpose                                                                             |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_API_BASE_URL`                     | e.g. `https://dev.api.recap.sinenvolturas.com` for dev                              |
+| `EXPO_PUBLIC_API_TARGET`                       | `dev` (renders `D`) or `production` (renders `P`) in the profile footer             |
+| `EXPO_PUBLIC_MIXPANEL_TOKEN`                   | Analytics (optional locally)                                                        |
+| `EXPO_PUBLIC_APPSFLYER_DEV_KEY`                | AppsFlyer dev key — required for native attribution / OneLink builds                |
+| `EXPO_PUBLIC_APPSFLYER_APP_ID`                 | iOS App Store numeric ID (required on iOS)                                          |
+| `EXPO_PUBLIC_APPSFLYER_UNIVERSAL_LINK_DOMAINS` | Comma-separated hosts, e.g. `recap.onelink.me,recap.sinenvolturas.com`              |
+| `EXPO_PUBLIC_APPSFLYER_ONELINK_PATH_PREFIX`    | Optional Android path prefix for OneLink template, e.g. `/DvWi`                     |
 | `EXPO_PUBLIC_APP_CLIP_INVOCATION_HOST`         | Host for venue App Clip QR Universal Links (default `clip.recap.sinenvolturas.com`) |
 
 Example `.env` in the project root (not committed if secrets differ per dev):

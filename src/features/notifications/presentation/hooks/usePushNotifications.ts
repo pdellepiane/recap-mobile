@@ -1,6 +1,6 @@
-import { registerForPushNotificationsAsync } from '@/src/core/notifications/registerForPushNotificationsAsync';
-import { pushDeviceTypeFromPlatform } from '@/src/core/notifications/pushDeviceType';
 import { notificationRepository } from '@/src/core/di/container';
+import { pushDeviceTypeFromPlatform } from '@/src/core/notifications/pushDeviceType';
+import { registerForPushNotificationsAsync } from '@/src/core/notifications/registerForPushNotificationsAsync';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
 import * as Notifications from 'expo-notifications';
 import { useEffect, useRef, useState } from 'react';

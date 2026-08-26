@@ -10,8 +10,8 @@ import {
   resolveJoinEventInvitationErrorMessage,
 } from '@/src/features/home/presentation/utils/joinEventInvitationFeedback';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TFunction } from 'i18next';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TextInput } from 'react-native';
 
 type Params = {

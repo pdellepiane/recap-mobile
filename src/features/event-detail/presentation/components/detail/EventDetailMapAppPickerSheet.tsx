@@ -54,12 +54,7 @@ export const EventDetailMapAppPickerSheet = memo(function EventDetailMapAppPicke
       <Text style={styles.title}>{t('eventDetail.mapAppPickerTitle')}</Text>
 
       {apps.map((app) => (
-        <MapAppPickerRow
-          key={app.id}
-          app={app}
-          label={t(app.labelKey)}
-          onSelectApp={onSelectApp}
-        />
+        <MapAppPickerRow key={app.id} app={app} label={t(app.labelKey)} onSelectApp={onSelectApp} />
       ))}
     </SlideUpBottomModal>
   );

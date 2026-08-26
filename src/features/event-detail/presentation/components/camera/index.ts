@@ -1,3 +1,4 @@
+export * from './cameraZoomChips';
 export * from './EventDetailCameraCaptureSection';
 export * from './EventDetailCameraControlsRow';
 export * from './EventDetailCameraGalleryButton';
@@ -8,4 +9,3 @@ export * from './EventDetailCameraPermissionView';
 export * from './EventDetailCameraPreviewFooter';
 export * from './EventDetailCameraUploadOverlay';
 export * from './EventDetailCameraZoomControls';
-export * from './cameraZoomChips';

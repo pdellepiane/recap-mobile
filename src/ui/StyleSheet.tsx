@@ -4,13 +4,11 @@ import {
   StyleSheet,
   TextStyle as TextStyleRN,
   ViewStyle as ViewStyleRN,
-} from "react-native";
+} from 'react-native';
 
 type NamedStyles<T> = { [P in keyof T]: ViewStyle | TextStyle | ImageStyle };
 
-export function createStyles<T extends NamedStyles<T>>(
-  styles: T & NamedStyles<any>,
-): T {
+export function createStyles<T extends NamedStyles<T>>(styles: T & NamedStyles<any>): T {
   return StyleSheet.create(styles);
 }
 

@@ -1,7 +1,4 @@
-import {
-  scaledOnboardingSize,
-  useOnboardingScale,
-} from '../utils/onboardingLayout';
+import { scaledOnboardingSize, useOnboardingScale } from '../utils/onboardingLayout';
 import { useMemo } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import type { ImageSourcePropType } from 'react-native';
@@ -24,10 +21,7 @@ export function DecorativeImages({ images }: DecorativeImagesProps) {
 
   return (
     <View
-      style={[
-        styles.decorativeContainer,
-        { marginRight: layout.marginRight, gap: layout.gap },
-      ]}
+      style={[styles.decorativeContainer, { marginRight: layout.marginRight, gap: layout.gap }]}
     >
       {images.map((img, i) => (
         <Image

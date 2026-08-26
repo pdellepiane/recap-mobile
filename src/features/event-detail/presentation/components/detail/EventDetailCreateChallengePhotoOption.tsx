@@ -9,29 +9,29 @@ type Props = {
   onPress: () => void;
 };
 
-export const EventDetailCreateChallengePhotoOption = memo(function EventDetailCreateChallengePhotoOption({
-  onPress,
-}: Props) {
-  const { t } = useTranslation();
+export const EventDetailCreateChallengePhotoOption = memo(
+  function EventDetailCreateChallengePhotoOption({ onPress }: Props) {
+    const { t } = useTranslation();
 
-  return (
-    <Button
-      onPress={onPress}
-      style={[styles.optionCard, styles.optionCardPhoto]}
-      accessibilityLabel={t('eventDetail.challengeTypePhotoTitle')}
-    >
-      <Image
-        source={images.eventDetail.challenges.createPhotoChallengeIcon}
-        style={styles.optionIcon}
-        resizeMode="contain"
-      />
-      <View style={styles.optionTextCol}>
-        <Text style={styles.optionTitle}>{t('eventDetail.challengeTypePhotoTitle')}</Text>
-        <Text style={styles.optionBody}>{t('eventDetail.challengeTypePhotoBody')}</Text>
-      </View>
-    </Button>
-  );
-});
+    return (
+      <Button
+        onPress={onPress}
+        style={[styles.optionCard, styles.optionCardPhoto]}
+        accessibilityLabel={t('eventDetail.challengeTypePhotoTitle')}
+      >
+        <Image
+          source={images.eventDetail.challenges.createPhotoChallengeIcon}
+          style={styles.optionIcon}
+          resizeMode="contain"
+        />
+        <View style={styles.optionTextCol}>
+          <Text style={styles.optionTitle}>{t('eventDetail.challengeTypePhotoTitle')}</Text>
+          <Text style={styles.optionBody}>{t('eventDetail.challengeTypePhotoBody')}</Text>
+        </View>
+      </Button>
+    );
+  },
+);
 
 const styles = StyleSheet.create({
   optionCard: {

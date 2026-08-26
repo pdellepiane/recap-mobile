@@ -1,6 +1,6 @@
+import type { QuizCreateQuestionOption } from '../../hooks/useEventChallengeQuizCreateScreen';
 import { EventChallengeCreateFooterView } from '../shared/EventChallengeCreateFooterView';
 import { EventChallengeFlowScrollLayout } from '../shared/EventChallengeFlowScrollLayout';
-import type { QuizCreateQuestionOption } from '../../hooks/useEventChallengeQuizCreateScreen';
 import { EventChallengeQuizCreateAnswerEditModal } from './EventChallengeQuizCreateAnswerEditModal';
 import { EventChallengeQuizCreateBodyView } from './EventChallengeQuizCreateBodyView';
 

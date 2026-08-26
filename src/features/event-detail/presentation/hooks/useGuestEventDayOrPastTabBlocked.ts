@@ -1,5 +1,5 @@
-import type { Event } from '@/src/domain/entities';
 import { getEventOrganizerStatus } from '../../data/eventOrganizer';
+import type { Event } from '@/src/domain/entities';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
 import { isBeforeEventCalendarDay } from '@/src/features/home/presentation/components/utils/eventCalendar';
 import { useMemo } from 'react';

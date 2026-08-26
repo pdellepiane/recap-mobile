@@ -10,11 +10,10 @@ function firstString(v: string | string[] | undefined): string | undefined {
 }
 
 export default function ChallengePhotoCreateLayout() {
-  const { id, remoteChallengeId, challengeId, challengeNumber } = useLocalSearchParams<{
+  const { id, remoteChallengeId, challengeId } = useLocalSearchParams<{
     id?: string | string[];
     remoteChallengeId?: string | string[];
     challengeId?: string | string[];
-    challengeNumber?: string | string[];
   }>();
   const eventId = firstString(id) ?? '';
   const editRemoteChallengeId =

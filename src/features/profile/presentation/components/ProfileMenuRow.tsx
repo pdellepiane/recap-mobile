@@ -17,7 +17,7 @@ export function ProfileMenuRow({
   iconSource,
   onPress,
   trackingEvent,
-  trackingParams
+  trackingParams,
 }: ProfileMenuRowProps) {
   const handlePress = () => {
     if (trackingEvent) {

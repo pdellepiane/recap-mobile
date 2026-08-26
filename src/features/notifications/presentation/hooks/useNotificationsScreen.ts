@@ -8,7 +8,7 @@ import {
   useQueryClient,
   type InfiniteData,
 } from '@tanstack/react-query';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo } from 'react';
 
 const notificationsQueryKey = ['notifications'] as const;
 
@@ -73,7 +73,6 @@ export function useNotificationsScreen(): {
 } {
   const { goToPushRedirect } = useCoordinator();
   const queryClient = useQueryClient();
-  const hasFocusedOnceRef = useRef(false);
   const {
     data,
     fetchNextPage,

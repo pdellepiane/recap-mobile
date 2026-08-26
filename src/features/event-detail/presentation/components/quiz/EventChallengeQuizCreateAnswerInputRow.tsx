@@ -1,7 +1,4 @@
-import {
-  scaledChallengeSize,
-  useChallengeFlowScale,
-} from '../../utils/challengeFlowLayout';
+import { scaledChallengeSize, useChallengeFlowScale } from '../../utils/challengeFlowLayout';
 import { colors } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
 import { Ionicons } from '@expo/vector-icons';

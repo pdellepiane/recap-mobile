@@ -7,7 +7,9 @@ export type EventMediaUploadErrorKey =
   | 'eventDetail.mediaUploadError'
   | 'eventDetail.mediaUploadServerError';
 
-export function eventMediaUploadErrorKeyFromApiError(error: ApiRequestError): EventMediaUploadErrorKey {
+export function eventMediaUploadErrorKeyFromApiError(
+  error: ApiRequestError,
+): EventMediaUploadErrorKey {
   if (error.statusCode === 413) {
     return 'eventDetail.mediaUploadTooLarge';
   }

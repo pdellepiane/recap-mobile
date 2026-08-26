@@ -41,7 +41,10 @@ export function UserToastHost() {
   const { toast: toastStyle, message: messageStyle, showCheck } = toastStyles(toast.variant);
 
   return (
-    <View style={[styles.host, { paddingTop: insets.top + TOAST_TOP_GAP }]} pointerEvents="box-none">
+    <View
+      style={[styles.host, { paddingTop: insets.top + TOAST_TOP_GAP }]}
+      pointerEvents="box-none"
+    >
       <View style={toastStyle}>
         {showCheck ? (
           <Image

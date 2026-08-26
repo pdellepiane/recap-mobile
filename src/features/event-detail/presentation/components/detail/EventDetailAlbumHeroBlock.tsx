@@ -54,11 +54,7 @@ export const EventDetailAlbumHeroBlock = memo(function EventDetailAlbumHeroBlock
   const [heroPhoto, stackedTop, stackedBottom] = photos;
   return (
     <View style={[eventDetailAlbumGridStyles.masonryRow, { marginBottom }]}>
-      <EventDetailAlbumTile
-        photo={heroPhoto}
-        height={heroStackLayout.leftHeight}
-        {...tileProps}
-      />
+      <EventDetailAlbumTile photo={heroPhoto} height={heroStackLayout.leftHeight} {...tileProps} />
       <View style={stackedColumnStyle}>
         <EventDetailAlbumTile
           photo={stackedTop}

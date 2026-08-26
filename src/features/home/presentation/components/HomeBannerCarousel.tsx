@@ -1,4 +1,7 @@
-import { BannerLayoutProvider, useBannerLayout } from './homeLiveBannerCarousel/BannerLayoutContext';
+import {
+  BannerLayoutProvider,
+  useBannerLayout,
+} from './homeLiveBannerCarousel/BannerLayoutContext';
 import { HomeBannerCarouselDots } from './homeLiveBannerCarousel/HomeBannerCarouselDots';
 import { HomeBannerCarouselSlide } from './homeLiveBannerCarousel/HomeBannerCarouselSlide';
 import type { HomeBannerItem } from '@/src/core/api/types';

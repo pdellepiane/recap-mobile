@@ -18,8 +18,15 @@ export function useEventChallengeQuizCreateScreenPage({ eventId }: Params) {
   const inputRef = useRef<TextInput>(null);
   const quizDraft = useQuizCreateDraft();
 
-  const { composerOpen, draft, listedQuestions, canContinue, submit, isEditMode, commitDraftQuestion } =
-    quizDraft;
+  const {
+    composerOpen,
+    draft,
+    listedQuestions,
+    canContinue,
+    submit,
+    isEditMode,
+    commitDraftQuestion,
+  } = quizDraft;
 
   const onPressChallenge = useCallback(
     (questionId: string) => {
@@ -65,7 +72,10 @@ export function useEventChallengeQuizCreateScreenPage({ eventId }: Params) {
         { text: t('eventDetail.createQuizEditOptions'), onPress: openEditor },
       ];
       if (canContinue) {
-        buttons.push({ text: t('eventDetail.createQuizFinishChallenge'), onPress: finishChallenge });
+        buttons.push({
+          text: t('eventDetail.createQuizFinishChallenge'),
+          onPress: finishChallenge,
+        });
       }
 
       Alert.alert(

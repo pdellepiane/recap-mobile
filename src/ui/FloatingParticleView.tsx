@@ -1,6 +1,6 @@
 import type { FloatingReactionParticle } from './FloatingReactions';
-import { colors } from '@/src/ui/colors';
 import { useMountedRef } from '@/src/core/hooks/useMountedRef';
+import { colors } from '@/src/ui/colors';
 import { useCallback, useEffect } from 'react';
 import { Image, StyleSheet, Text } from 'react-native';
 import Animated, {

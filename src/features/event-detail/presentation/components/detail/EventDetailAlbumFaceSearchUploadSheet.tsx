@@ -10,30 +10,28 @@ type Props = {
   onGoToProfile: () => void;
 };
 
-export const EventDetailAlbumFaceSearchUploadSheet = memo(function EventDetailAlbumFaceSearchUploadSheet({
-  visible,
-  onClose,
-  onGoToProfile,
-}: Props) {
-  const { t } = useTranslation();
+export const EventDetailAlbumFaceSearchUploadSheet = memo(
+  function EventDetailAlbumFaceSearchUploadSheet({ visible, onClose, onGoToProfile }: Props) {
+    const { t } = useTranslation();
 
-  return (
-    <SlideUpBottomModal visible={visible} onRequestClose={onClose}>
-      <CloseButton
-        onPress={onClose}
-        style={styles.closeBtn}
-        accessibilityLabel={t('common.close')}
-      />
-      <Text style={styles.title}>{t('eventDetail.albumFaceSearchUploadTitle')}</Text>
-      <Text style={styles.body}>{t('eventDetail.albumFaceSearchUploadBody')}</Text>
-      <Button
-        title={t('eventDetail.albumFaceSearchGoToProfile')}
-        onPress={onGoToProfile}
-        accessibilityLabel={t('eventDetail.albumFaceSearchGoToProfile')}
-      />
-    </SlideUpBottomModal>
-  );
-});
+    return (
+      <SlideUpBottomModal visible={visible} onRequestClose={onClose}>
+        <CloseButton
+          onPress={onClose}
+          style={styles.closeBtn}
+          accessibilityLabel={t('common.close')}
+        />
+        <Text style={styles.title}>{t('eventDetail.albumFaceSearchUploadTitle')}</Text>
+        <Text style={styles.body}>{t('eventDetail.albumFaceSearchUploadBody')}</Text>
+        <Button
+          title={t('eventDetail.albumFaceSearchGoToProfile')}
+          onPress={onGoToProfile}
+          accessibilityLabel={t('eventDetail.albumFaceSearchGoToProfile')}
+        />
+      </SlideUpBottomModal>
+    );
+  },
+);
 
 const styles = StyleSheet.create({
   closeBtn: {

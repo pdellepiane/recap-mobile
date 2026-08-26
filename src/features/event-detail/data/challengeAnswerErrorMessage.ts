@@ -34,7 +34,9 @@ function isGuestsOnlyChallengeAnswerError(error: ApiRequestError): boolean {
   );
 }
 
-export function challengeAnswerErrorKeyFromApiError(error: ApiRequestError): ChallengeAnswerErrorKey {
+export function challengeAnswerErrorKeyFromApiError(
+  error: ApiRequestError,
+): ChallengeAnswerErrorKey {
   if (isGuestsOnlyChallengeAnswerError(error)) {
     return 'challenges.answerGuestsOnly';
   }

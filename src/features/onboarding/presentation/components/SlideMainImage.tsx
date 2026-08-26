@@ -1,7 +1,4 @@
-import {
-  scaledOnboardingSize,
-  useOnboardingScale,
-} from '../utils/onboardingLayout';
+import { scaledOnboardingSize, useOnboardingScale } from '../utils/onboardingLayout';
 import { useMemo } from 'react';
 import type { ImageSourcePropType } from 'react-native';
 import { Image, StyleSheet } from 'react-native';

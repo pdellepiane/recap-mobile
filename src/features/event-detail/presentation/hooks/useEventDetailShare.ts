@@ -21,7 +21,7 @@ export function useEventDetailShare({ eventId, event }: Params) {
       why: 'user_share',
     });
     setIsShareSheetOpen(true);
-  }, [eventId]);
+  }, []);
 
   const onShareSheetClose = useCallback(() => {
     void analytics.trackEvent(analytics.events.tap_close_modal, {

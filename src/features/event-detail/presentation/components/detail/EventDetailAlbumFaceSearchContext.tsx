@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
 export type EventDetailAlbumFaceSearchOverlayState = {
   isFabVisible: boolean;
@@ -22,9 +15,8 @@ type EventDetailAlbumFaceSearchContextValue = {
   setOverlay: (overlay: EventDetailAlbumFaceSearchOverlayState | null) => void;
 };
 
-const EventDetailAlbumFaceSearchContext = createContext<EventDetailAlbumFaceSearchContextValue | null>(
-  null,
-);
+const EventDetailAlbumFaceSearchContext =
+  createContext<EventDetailAlbumFaceSearchContextValue | null>(null);
 
 export function EventDetailAlbumFaceSearchProvider({ children }: { children: ReactNode }) {
   const [isFaceSearchActive, setFaceSearchActive] = useState(false);
@@ -59,7 +51,6 @@ export function useEventDetailAlbumFaceSearchOverlaySetter():
   return useContext(EventDetailAlbumFaceSearchContext)?.setOverlay;
 }
 
-export function useEventDetailAlbumFaceSearchOverlay():
-  EventDetailAlbumFaceSearchOverlayState | null {
+export function useEventDetailAlbumFaceSearchOverlay(): EventDetailAlbumFaceSearchOverlayState | null {
   return useContext(EventDetailAlbumFaceSearchContext)?.overlay ?? null;
 }

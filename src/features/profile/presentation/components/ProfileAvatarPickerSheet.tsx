@@ -3,14 +3,7 @@ import { useTranslation } from '@/src/i18n';
 import { CloseButton, SlideUpBottomModal, colors } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
 import { memo } from 'react';
-import {
-  Image,
-  ImageSourcePropType,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Image, ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
 
 type OptionProps = {
   label: string;
@@ -55,7 +48,11 @@ export const ProfileAvatarPickerSheet = memo(function ProfileAvatarPickerSheet({
 
   return (
     <SlideUpBottomModal visible={visible} onRequestClose={onClose}>
-      <CloseButton onPress={onClose} style={styles.closeBtn} accessibilityLabel={t('common.close')} />
+      <CloseButton
+        onPress={onClose}
+        style={styles.closeBtn}
+        accessibilityLabel={t('common.close')}
+      />
       <Text style={styles.title}>{t('profile.avatarPickerTitle')}</Text>
       <ProfileAvatarPickerOption
         label={t('common.takePhoto')}

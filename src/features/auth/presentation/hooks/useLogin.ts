@@ -1,9 +1,9 @@
+import analytics from '@/src/core/analytics';
 import {
   loginMessageForKey,
   messageForLoginFailure,
 } from '@/src/features/auth/data/loginErrorMessage';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
-import analytics from '@/src/core/analytics';
 import { useState, useCallback } from 'react';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

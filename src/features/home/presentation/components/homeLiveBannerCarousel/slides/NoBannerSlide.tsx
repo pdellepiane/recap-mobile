@@ -1,5 +1,5 @@
-import { useBannerCardRootStyle } from '../useBannerCardRootStyle';
 import { NoBannerLeftColumn, NoBannerRightColumn } from '../slideColumns/NoBannerSlideColumns';
+import { useBannerCardRootStyle } from '../useBannerCardRootStyle';
 import { View } from 'react-native';
 
 export function NoBannerSlide() {

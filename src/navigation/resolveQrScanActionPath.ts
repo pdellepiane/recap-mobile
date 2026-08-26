@@ -2,9 +2,9 @@ import {
   isValidInvitationCode,
   parseInvitationCodeFromUrl,
 } from '@/src/features/home/data/invitationCode';
+import { resolveAppActionPath } from '@/src/navigation/resolveAppActionPath';
 import { resolveActionPathFromDeepLink } from '@/src/navigation/resolveDeepLinkPath';
 import { parseJoinCodeFromActionPath } from '@/src/navigation/resolveJoinCodeActionPath';
-import { resolveAppActionPath } from '@/src/navigation/resolveAppActionPath';
 
 const SHARE_EVENT_PATH = /^\/event\/([^/]+)\/?$/;
 

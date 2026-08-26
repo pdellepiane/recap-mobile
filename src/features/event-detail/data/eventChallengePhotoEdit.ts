@@ -1,7 +1,7 @@
 import type { EventChallengeApiItem } from '@/src/core/api/types';
-import { mapChallengeApiTypeToKind } from '@/src/features/events/data/eventChallengesMap';
 import { EventChallengeKind } from '@/src/features/event-detail/data/eventChallenges';
 import type { PhotoCreateAddedChallenge } from '@/src/features/event-detail/presentation/hooks/useEventChallengePhotoCreateScreen';
+import { mapChallengeApiTypeToKind } from '@/src/features/events/data/eventChallengesMap';
 
 export function photoDraftFromRemoteChallenge(
   remoteChallengeId: string,

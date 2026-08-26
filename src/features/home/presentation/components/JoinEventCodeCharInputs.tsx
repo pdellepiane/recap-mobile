@@ -1,6 +1,6 @@
+import { colors } from '@/src/ui';
 import type { MutableRefObject } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
-import { colors } from '@/src/ui';
 
 type Props = {
   chars: string[];

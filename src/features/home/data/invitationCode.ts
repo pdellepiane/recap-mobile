@@ -2,7 +2,10 @@ const CODE_LENGTH = 6;
 
 /** Normalizes user/deeplink input to uppercase alphanumeric (max 6 chars). */
 export function normalizeInvitationCode(value: string): string {
-  return value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, CODE_LENGTH);
+  return value
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .toUpperCase()
+    .slice(0, CODE_LENGTH);
 }
 
 export function isValidInvitationCode(code: string): boolean {

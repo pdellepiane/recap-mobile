@@ -5,9 +5,9 @@ import type {
   NotificationsListResponse,
   RegisterPushTokenResponse,
 } from '@/src/core/api/types/notifications';
-import type { PushDeviceType } from '@/src/core/notifications/pushDeviceType';
 import type { FetchOpts } from '@/src/core/http/FetchOpts';
 import type { HttpClient } from '@/src/core/http/HttpClient';
+import type { PushDeviceType } from '@/src/core/notifications/pushDeviceType';
 import { notificationFromApiItem } from '@/src/features/notifications/data/notificationFromApi';
 import type { NotificationItem } from '@/src/features/notifications/data/notificationItem';
 
@@ -34,7 +34,9 @@ export class NotificationRepository {
     );
     if (!res.status) {
       throw new Error(
-        typeof res.error === 'string' && res.error.trim() ? res.error : 'Push token registration failed',
+        typeof res.error === 'string' && res.error.trim()
+          ? res.error
+          : 'Push token registration failed',
       );
     }
   }

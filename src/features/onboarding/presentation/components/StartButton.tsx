@@ -1,7 +1,4 @@
-import {
-  scaledOnboardingSize,
-  useOnboardingScale,
-} from '../utils/onboardingLayout';
+import { scaledOnboardingSize, useOnboardingScale } from '../utils/onboardingLayout';
 import { images } from '@/src/assets/images';
 import { useTranslation } from '@/src/i18n';
 import { Button } from '@/src/ui';

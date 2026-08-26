@@ -1,9 +1,9 @@
-import { useBannerCardRootStyle } from '../useBannerCardRootStyle';
 import { BANNER_STRUCTURED_FRAME_H } from '../layout';
 import {
   ScheduledBannerLeftColumn,
   ScheduledBannerRightColumn,
 } from '../slideColumns/ScheduledBannerSlideColumns';
+import { useBannerCardRootStyle } from '../useBannerCardRootStyle';
 import type { HomeBannerItem } from '@/src/core/api/types';
 import { View } from 'react-native';
 

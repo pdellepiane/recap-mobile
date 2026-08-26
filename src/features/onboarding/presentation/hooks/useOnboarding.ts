@@ -1,7 +1,11 @@
 import { SLIDES } from '../data';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
 import { useCallback, useState } from 'react';
-import { useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import {
+  useWindowDimensions,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 
 export const useOnboarding = () => {
   const { width: screenWidth } = useWindowDimensions();

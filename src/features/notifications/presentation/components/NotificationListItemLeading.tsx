@@ -3,8 +3,8 @@ import { images } from '@/src/assets/images';
 import { colors, HostInitialsAvatar } from '@/src/ui';
 import { Ionicons } from '@expo/vector-icons';
 import { Image as ExpoImage } from 'expo-image';
-import { Image, StyleSheet, View } from 'react-native';
 import type { ReactNode } from 'react';
+import { Image, StyleSheet, View } from 'react-native';
 
 const LEADING_SIZE = 48;
 const THUMB_RADIUS = 10;
@@ -140,9 +140,7 @@ export function NotificationListItemLeading({ initialsName, leading, isUnread }:
             <Image source={images.common.questionIcon} style={styles.challengesBadgeIcon} />
           </View>
         ) : null}
-        {leading.kind === 'thumbnailWithLive' ? (
-          <View style={styles.liveDot} />
-        ) : null}
+        {leading.kind === 'thumbnailWithLive' ? <View style={styles.liveDot} /> : null}
       </View>
     </LeadingShell>
   );

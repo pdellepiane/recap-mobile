@@ -1,5 +1,5 @@
-import { useAbortController } from '@/src/core/hooks/useAbortController';
 import { eventRepository } from '@/src/core/di/container';
+import { useAbortController } from '@/src/core/hooks/useAbortController';
 import { isAbortError } from '@/src/core/http/isAbortError';
 import type { Event } from '@/src/domain/entities';
 import { mergeEventPreferRemote } from '@/src/features/events/data/eventDetailMerge';

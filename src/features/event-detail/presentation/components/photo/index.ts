@@ -1,11 +1,9 @@
 export { EventChallengePhotoBodyView } from './EventChallengePhotoBodyView';
-export { EventChallengePhotoOpenCameraButton } from './EventChallengePhotoOpenCameraButton';
-export { EventChallengePhotoCameraHero } from './EventChallengePhotoCameraHero';
 export { EventChallengePhotoCompletedBody } from './EventChallengePhotoCompletedBody';
 export { EventChallengePhotoCreateAddedSection } from './EventChallengePhotoCreateAddedSection';
+export { EventChallengePhotoCreateBodyView } from './EventChallengePhotoCreateBodyView';
 export { EventChallengePhotoCreateComposerIdle } from './EventChallengePhotoCreateComposerIdle';
 export { EventChallengePhotoCreateComposerOpen } from './EventChallengePhotoCreateComposerOpen';
-export { EventChallengePhotoCreateBodyView } from './EventChallengePhotoCreateBodyView';
 export { EventChallengePhotoCreateSuggestionsSection } from './EventChallengePhotoCreateSuggestionsSection';
 export { EventChallengePhotoIntroCard } from './EventChallengePhotoIntroCard';
-export { EventChallengePhotoView } from './EventChallengePhotoView';
+export { EventChallengePhotoOpenCameraButton } from './EventChallengePhotoOpenCameraButton';

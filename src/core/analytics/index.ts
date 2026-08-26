@@ -1,11 +1,11 @@
 import { logMixpanelEvent } from './devEventLog';
 import { ANALYTICS_EVENTS } from './events';
 import {
+  isAnalyticsEnabled,
   flush as mpFlush,
   getDistinctId as mpGetDistinctId,
-  init as mpInit,
-  isAnalyticsEnabled,
   mpIdentify,
+  init as mpInit,
   reset as mpReset,
   setUserProperties as mpSetProps,
   trackEvent as mpTrack,
@@ -74,22 +74,12 @@ const trackRouteEnter = async (
   },
 ) => {
   await trackEvent(
-    ANALYTICS_EVENTS.PAGE_ROUTE_ENTER,
+    ANALYTICS_EVENTS.screen_viewed,
     withContext({
       ...properties,
       route_path: properties.routePath,
       route_segments: properties.routeSegments.join('/'),
       route_params: properties.routeParams ?? {},
-    }),
-  );
-};
-
-const trackAction = async (action: string, properties: SharedProps & Record<string, unknown>) => {
-  await trackEvent(
-    ANALYTICS_EVENTS.ACTION_OBSERVED,
-    withContext({
-      ...properties,
-      action,
     }),
   );
 };
@@ -127,7 +117,6 @@ const analytics = {
   init,
   trackEvent,
   trackRouteEnter,
-  trackAction,
   identifyUser,
   setUserProperties,
   setActor,

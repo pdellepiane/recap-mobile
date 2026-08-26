@@ -1,7 +1,4 @@
-import {
-  type CameraZoomChip,
-  activeZoomChipId,
-} from './cameraZoomChips';
+import { type CameraZoomChip, activeZoomChipId } from './cameraZoomChips';
 import { colors } from '@/src/ui';
 import { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -50,8 +47,6 @@ export const EventDetailCameraZoomControls = memo(function EventDetailCameraZoom
     </View>
   );
 });
-
-export type { CameraZoomChip };
 
 const styles = StyleSheet.create({
   row: {

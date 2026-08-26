@@ -3,8 +3,8 @@ import { attemptJoinEventByInvitationCode } from '@/src/features/home/presentati
 import { resolveQrScanTarget } from '@/src/navigation/resolveQrScanActionPath';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
 import { showShortUserMessage } from '@/src/ui';
-import type { TFunction } from 'i18next';
 import { useCameraPermissions } from 'expo-camera';
+import type { TFunction } from 'i18next';
 import { useCallback, useEffect, useRef } from 'react';
 
 type Params = {

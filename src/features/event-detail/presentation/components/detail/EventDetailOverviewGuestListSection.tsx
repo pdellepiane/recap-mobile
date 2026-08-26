@@ -10,28 +10,28 @@ type Props = {
   goingGuests?: EventGuestListRow[];
 };
 
-export const EventDetailOverviewGuestListSection = memo(function EventDetailOverviewGuestListSection({
-  goingGuests,
-}: Props) {
-  const { t } = useTranslation();
-  if (!goingGuests?.length) {
-    return null;
-  }
+export const EventDetailOverviewGuestListSection = memo(
+  function EventDetailOverviewGuestListSection({ goingGuests }: Props) {
+    const { t } = useTranslation();
+    if (!goingGuests?.length) {
+      return null;
+    }
 
-  return (
-    <>
-      <Text style={styles.sectionHeading}>{t('eventDetail.guestListHeading')}</Text>
-      {goingGuests.map((guest) => (
-        <View key={guest.id} style={styles.guestRow}>
-          <View style={styles.guestAvatar}>
-            <Text style={styles.guestInitial}>{guest.initial}</Text>
+    return (
+      <>
+        <Text style={styles.sectionHeading}>{t('eventDetail.guestListHeading')}</Text>
+        {goingGuests.map((guest) => (
+          <View key={guest.id} style={styles.guestRow}>
+            <View style={styles.guestAvatar}>
+              <Text style={styles.guestInitial}>{guest.initial}</Text>
+            </View>
+            <Text style={styles.guestName}>{guest.name}</Text>
           </View>
-          <Text style={styles.guestName}>{guest.name}</Text>
-        </View>
-      ))}
-    </>
-  );
-});
+        ))}
+      </>
+    );
+  },
+);
 
 const styles = StyleSheet.create({
   sectionHeading: {

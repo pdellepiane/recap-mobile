@@ -3,12 +3,12 @@ import {
   getCachedEventAlbumPhoto,
   setCachedEventAlbumPhoto,
 } from '../../data/eventAlbumPhotoCache';
+import analytics from '@/src/core/analytics';
 import { eventRepository } from '@/src/core/di/container';
 import type { FetchEventMediaResult } from '@/src/features/events/data/repositories/EventRepository';
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
 import { appendRemoteImageEpoch, showShortUserMessage, useRemoteImageCacheEpoch } from '@/src/ui';
-import analytics from '@/src/core/analytics';
 import { useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { cacheDirectory, downloadAsync } from 'expo-file-system/legacy';
 import * as MediaLibrary from 'expo-media-library';
@@ -192,9 +192,6 @@ export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
           const offsetX = event.focalX - centerX;
           const offsetY = event.focalY - centerY;
 
-          const imageX = (offsetX - pinchStartTranslateX.value) / pinchStartZoom.value;
-          const imageY = (offsetY - pinchStartTranslateY.value) / pinchStartZoom.value;
-
           translateX.value = pinchStartTranslateX.value + offsetX * (1 - 1 / scale);
           translateY.value = pinchStartTranslateY.value + offsetY * (1 - 1 / scale);
         })
@@ -214,7 +211,16 @@ export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
             );
           }
         }),
-    [pinchStartZoom, pinchStartTranslateX, pinchStartTranslateY, translateX, translateY, viewportHeight, viewportWidth, zoom],
+    [
+      pinchStartZoom,
+      pinchStartTranslateX,
+      pinchStartTranslateY,
+      translateX,
+      translateY,
+      viewportHeight,
+      viewportWidth,
+      zoom,
+    ],
   );
   const panGesture = useMemo(
     () =>

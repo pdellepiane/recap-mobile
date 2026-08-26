@@ -201,14 +201,7 @@ export function useEventDetailChallenges({
       //   }
       // }
     },
-    [
-      event,
-      isOrganizer,
-      goToEventChallengeQuiz,
-      goToEventChallengePhoto,
-      goToEventChallengeQuizEdit,
-      goToEventChallengePhotoEdit,
-    ],
+    [event, goToEventChallengeQuiz, goToEventChallengePhoto],
   );
 
   const onChallengeEdit = useCallback(

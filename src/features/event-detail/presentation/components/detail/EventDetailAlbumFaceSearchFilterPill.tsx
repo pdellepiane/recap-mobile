@@ -10,28 +10,28 @@ type Props = {
   onClear: () => void;
 };
 
-export const EventDetailAlbumFaceSearchFilterPill = memo(function EventDetailAlbumFaceSearchFilterPill({
-  onClear,
-}: Props) {
-  const { t } = useTranslation();
+export const EventDetailAlbumFaceSearchFilterPill = memo(
+  function EventDetailAlbumFaceSearchFilterPill({ onClear }: Props) {
+    const { t } = useTranslation();
 
-  return (
-    <View style={styles.wrap}>
-      <View style={styles.pill}>
-        <Text style={styles.label}>{t('eventDetail.albumFaceSearchFilterLabel')}</Text>
-        <Pressable
-          onPress={onClear}
-          accessibilityRole="button"
-          accessibilityLabel={t('eventDetail.albumFaceSearchClearA11y')}
-          hitSlop={8}
-          style={styles.clearBtn}
-        >
-          <Image source={images.common.remove} style={styles.clearIcon} contentFit="contain" />
-        </Pressable>
+    return (
+      <View style={styles.wrap}>
+        <View style={styles.pill}>
+          <Text style={styles.label}>{t('eventDetail.albumFaceSearchFilterLabel')}</Text>
+          <Pressable
+            onPress={onClear}
+            accessibilityRole="button"
+            accessibilityLabel={t('eventDetail.albumFaceSearchClearA11y')}
+            hitSlop={8}
+            style={styles.clearBtn}
+          >
+            <Image source={images.common.remove} style={styles.clearIcon} contentFit="contain" />
+          </Pressable>
+        </View>
       </View>
-    </View>
-  );
-});
+    );
+  },
+);
 
 const styles = StyleSheet.create({
   wrap: {

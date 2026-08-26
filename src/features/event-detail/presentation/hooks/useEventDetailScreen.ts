@@ -362,7 +362,15 @@ export function useEventDetailScreen({
     });
     const eventTitle = event?.title ?? '';
     goToEventDetailCamera(eventId, eventTitle);
-  }, [activeTab, event?.title, eventId, goToEventDetailCamera, isEventLiveForCamera, t]);
+  }, [
+    activeTab,
+    event?.title,
+    eventId,
+    goToEventDetailCamera,
+    isEventLiveForCamera,
+    isOrganizer,
+    t,
+  ]);
 
   const onTabPress = useCallback(
     (tab: EventDetailTab) => {
@@ -376,7 +384,7 @@ export function useEventDetailScreen({
       });
       setActiveTab(tab);
     },
-    [activeTab, setActiveTab],
+    [activeTab, setActiveTab, eventId, isOrganizer],
   );
 
   const onPullRefresh = useCallback(async () => {
@@ -419,6 +427,7 @@ export function useEventDetailScreen({
     activeTab,
     eventId,
     invalidateRemoteImageCache,
+    isOrganizer,
     reloadEventDetail,
     refetchAlbum,
     refetchChallenges,

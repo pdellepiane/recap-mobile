@@ -47,8 +47,7 @@ export const eventPaths = {
   mediaLike: (eventId: string | number, mediaId: string | number) =>
     `api/events/${encodeURIComponent(String(eventId))}/media/${encodeURIComponent(String(mediaId))}/likes`,
   /** POST /api/events/:id/media/search — selfie face search (Bearer, multipart). */
-  mediaSearch: (id: string | number) =>
-    `api/events/${encodeURIComponent(String(id))}/media/search`,
+  mediaSearch: (id: string | number) => `api/events/${encodeURIComponent(String(id))}/media/search`,
   /** PATCH /api/events/:id/settings — event settings (Bearer). */
   settings: (id: string | number) => `api/events/${encodeURIComponent(String(id))}/settings`,
   /** POST /api/events/join — join event via invitation code (Bearer). */

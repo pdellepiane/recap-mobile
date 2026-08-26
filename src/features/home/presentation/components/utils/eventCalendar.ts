@@ -8,7 +8,6 @@
  *
  * Also: {@link isBeforeEventStartInstant} ⇔ (1) ∨ (2) ⇔ `now < start`.
  */
-
 import { parseEventApiDateMs } from '@/src/features/events/data/eventDateTime';
 
 /** Ventana desde el instante de inicio hasta 24h después. */

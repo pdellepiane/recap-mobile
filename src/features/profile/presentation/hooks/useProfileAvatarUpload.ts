@@ -92,4 +92,4 @@ export function useProfileAvatarUpload() {
     pickAvatarFromCamera,
     pickAvatarFromGallery,
   };
-};
+}

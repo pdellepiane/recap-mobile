@@ -1,7 +1,7 @@
-import { useBannerCardRootStyle } from '../useBannerCardRootStyle';
 import { LiveBannerLeftColumn } from '../LiveBannerLeftColumn';
 import { BANNER_STRUCTURED_FRAME_H } from '../layout';
 import { LiveBannerRightColumn } from '../slideColumns/LiveBannerSlideColumns';
+import { useBannerCardRootStyle } from '../useBannerCardRootStyle';
 import type { HomeBannerItem } from '@/src/core/api/types';
 import { View } from 'react-native';
 

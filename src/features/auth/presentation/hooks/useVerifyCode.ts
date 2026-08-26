@@ -1,12 +1,12 @@
+import analytics from '@/src/core/analytics';
+import { useMountedRef } from '@/src/core/hooks/useMountedRef';
 import { messageForVerifyCodeFailure } from '@/src/features/auth/data/verifyCodeErrorMessage';
 import {
   clearVerifyCodeRateState,
   loadVerifyCodeRateState,
   recordFailedVerifyAttempt,
 } from '@/src/features/auth/data/verifyCodeRateLimitStorage';
-import { useMountedRef } from '@/src/core/hooks/useMountedRef';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
-import analytics from '@/src/core/analytics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TextInput } from 'react-native';
 

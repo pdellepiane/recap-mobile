@@ -27,15 +27,10 @@ export const EventDetailOverviewAddressCard = memo(function EventDetailOverviewA
     const venueT = venue?.trim() ?? '';
     const merged = mapQuery?.trim() ?? '';
     const primary = cityT.length > 0 ? cityT : venueT.length > 0 ? venueT : merged;
-    const secondary =
-      cityT.length > 0 && venueT.length > 0 && venueT !== cityT ? venueT : '';
+    const secondary = cityT.length > 0 && venueT.length > 0 && venueT !== cityT ? venueT : '';
     const openMap = merged.length > 0;
     const label =
-      secondary.length > 0
-        ? `${primary}, ${secondary}`
-        : primary.length > 0
-          ? primary
-          : merged;
+      secondary.length > 0 ? `${primary}, ${secondary}` : primary.length > 0 ? primary : merged;
     return {
       line1: primary,
       line2Raw: secondary,
@@ -43,10 +38,7 @@ export const EventDetailOverviewAddressCard = memo(function EventDetailOverviewA
       a11y: label,
     };
   }, [city, mapQuery, venue]);
-  const accessibilityLabel = useMemo(
-    () => `${a11y}. ${t('common.openInMaps')}`,
-    [a11y, t],
-  );
+  const accessibilityLabel = useMemo(() => `${a11y}. ${t('common.openInMaps')}`, [a11y, t]);
 
   return (
     <Pressable

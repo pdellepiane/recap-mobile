@@ -84,12 +84,13 @@ export function useEventDetailAlbumFaceSearch({ eventId, avatarUrl, t }: Params)
           showShortUserMessage(t('eventDetail.albumLikeError'));
           return;
         }
-        setFaceSearchPhotos((current) =>
-          current?.map((photo) =>
-            photo.id === photoId
-              ? { ...photo, likes: updated.likes_count, likedByMe: updated.liked }
-              : photo,
-          ) ?? null,
+        setFaceSearchPhotos(
+          (current) =>
+            current?.map((photo) =>
+              photo.id === photoId
+                ? { ...photo, likes: updated.likes_count, likedByMe: updated.liked }
+                : photo,
+            ) ?? null,
         );
       })();
     },
@@ -97,7 +98,7 @@ export function useEventDetailAlbumFaceSearch({ eventId, avatarUrl, t }: Params)
   );
 
   const displayPhotos = useMemo(
-    () => (isFaceSearchActive ? faceSearchPhotos ?? [] : null),
+    () => (isFaceSearchActive ? (faceSearchPhotos ?? []) : null),
     [faceSearchPhotos, isFaceSearchActive],
   );
 

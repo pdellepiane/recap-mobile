@@ -1,9 +1,9 @@
-import { useBannerCardRootStyle } from '../useBannerCardRootStyle';
 import { parseGuestImageUris } from '../parseGuestImageUris';
 import {
   FinishedBannerLeftColumn,
   FinishedBannerRightColumn,
 } from '../slideColumns/FinishedBannerSlideColumns';
+import { useBannerCardRootStyle } from '../useBannerCardRootStyle';
 import type { HomeBannerItem } from '@/src/core/api/types';
 import { View } from 'react-native';
 

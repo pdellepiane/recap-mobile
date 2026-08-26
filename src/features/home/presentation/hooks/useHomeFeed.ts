@@ -61,9 +61,9 @@ export function useHomeFeed(): HomeFeed & {
     queryFn: ({ signal }) => fetchHomeFeed(signal),
   });
 
-  const banners = data?.banners ?? [];
-  const hostEvents = data?.hostEvents ?? [];
-  const plans = data?.plans ?? [];
+  const banners = useMemo(() => data?.banners ?? [], [data?.banners]);
+  const hostEvents = useMemo(() => data?.hostEvents ?? [], [data?.hostEvents]);
+  const plans = useMemo(() => data?.plans ?? [], [data?.plans]);
 
   useEffect(() => {
     seedHomeEventCache([...hostEvents, ...plans]);

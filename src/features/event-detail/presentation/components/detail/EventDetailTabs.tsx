@@ -1,8 +1,5 @@
-import {
-  EventDetailTabButton,
-  type EventDetailTabDef,
-} from './EventDetailTabButton';
 import { EventDetailTab } from '../../hooks/useEventDetailScreen';
+import { EventDetailTabButton, type EventDetailTabDef } from './EventDetailTabButton';
 import { useTranslation } from '@/src/i18n';
 import { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';

@@ -95,8 +95,7 @@ export function useEventChallengePhotoCreateScreen({ eventId, editRemoteChalleng
   const resolvedEditRemoteChallengeId = useMemo(
     () =>
       resolveEditRemotePhotoChallengeId({
-        remoteChallengeId:
-          editRemoteChallengeId ?? firstRouteParam(routeParams.remoteChallengeId),
+        remoteChallengeId: editRemoteChallengeId ?? firstRouteParam(routeParams.remoteChallengeId),
         challengeId: firstRouteParam(routeParams.challengeId),
       }),
     [editRemoteChallengeId, routeParams.challengeId, routeParams.remoteChallengeId],
@@ -216,8 +215,7 @@ export function useEventChallengePhotoCreateScreen({ eventId, editRemoteChalleng
       }
 
       const challenge = buildAddedChallenge(trimmed, consumedSuggestion);
-      const position =
-        remoteChallengeCountRef.current + addedChallengesRef.current.length + 1;
+      const position = remoteChallengeCountRef.current + addedChallengesRef.current.length + 1;
       const body = buildPhotoChallengeBody(challenge, position);
       if (!body) {
         showShortUserMessage(t('eventDetail.createPhotoCreateInvalid'));
@@ -267,9 +265,7 @@ export function useEventChallengePhotoCreateScreen({ eventId, editRemoteChalleng
   }, []);
 
   const setChallengeTitle = useCallback((challengeId: string, title: string) => {
-    setAddedChallenges((prev) =>
-      prev.map((c) => (c.id === challengeId ? { ...c, title } : c)),
-    );
+    setAddedChallenges((prev) => prev.map((c) => (c.id === challengeId ? { ...c, title } : c)));
   }, []);
 
   const restoreConsumedPhotoSuggestion = useCallback(

@@ -9,29 +9,29 @@ type Props = {
   onPress: () => void;
 };
 
-export const EventDetailCreateChallengeQuizOption = memo(function EventDetailCreateChallengeQuizOption({
-  onPress,
-}: Props) {
-  const { t } = useTranslation();
+export const EventDetailCreateChallengeQuizOption = memo(
+  function EventDetailCreateChallengeQuizOption({ onPress }: Props) {
+    const { t } = useTranslation();
 
-  return (
-    <Button
-      onPress={onPress}
-      style={[styles.optionCard, styles.optionCardQuiz]}
-      accessibilityLabel={t('eventDetail.challengeTypeQuizTitle')}
-    >
-      <Image
-        source={images.eventDetail.challenges.createQuizChallengeIcon}
-        style={styles.optionIcon}
-        resizeMode="contain"
-      />
-      <View style={styles.optionTextCol}>
-        <Text style={styles.optionTitle}>{t('eventDetail.challengeTypeQuizTitle')}</Text>
-        <Text style={styles.optionBody}>{t('eventDetail.challengeTypeQuizBody')}</Text>
-      </View>
-    </Button>
-  );
-});
+    return (
+      <Button
+        onPress={onPress}
+        style={[styles.optionCard, styles.optionCardQuiz]}
+        accessibilityLabel={t('eventDetail.challengeTypeQuizTitle')}
+      >
+        <Image
+          source={images.eventDetail.challenges.createQuizChallengeIcon}
+          style={styles.optionIcon}
+          resizeMode="contain"
+        />
+        <View style={styles.optionTextCol}>
+          <Text style={styles.optionTitle}>{t('eventDetail.challengeTypeQuizTitle')}</Text>
+          <Text style={styles.optionBody}>{t('eventDetail.challengeTypeQuizBody')}</Text>
+        </View>
+      </Button>
+    );
+  },
+);
 
 const styles = StyleSheet.create({
   optionCard: {

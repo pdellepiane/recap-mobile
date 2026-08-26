@@ -1,3 +1,4 @@
+export { EventChallengeQuizBodyView } from './EventChallengeQuizBodyView';
 export { EventChallengeQuizCompletedBody } from './EventChallengeQuizCompletedBody';
 export { EventChallengeQuizCompletedView } from './EventChallengeQuizCompletedView';
 export { EventChallengeQuizCreateAddedQuestionCard } from './EventChallengeQuizCreateAddedQuestionCard';
@@ -10,16 +11,14 @@ export { EventChallengeQuizCreateOptionsList } from './EventChallengeQuizCreateO
 export { EventChallengeQuizCreateQuestionView } from './EventChallengeQuizCreateQuestionView';
 export { EventChallengeQuizCreateSuggestionCard } from './EventChallengeQuizCreateSuggestionCard';
 export { EventChallengeQuizCreateSuggestionsSection } from './EventChallengeQuizCreateSuggestionsSection';
-export { EventChallengeQuizFinishButton } from './EventChallengeQuizFinishButton';
 export { EventChallengeQuizFooterView } from './EventChallengeQuizFooterView';
-export { EventChallengeQuizUnavailableView } from './EventChallengeQuizUnavailableView';
 export { EventChallengeQuizOptionRow } from './EventChallengeQuizOptionRow';
 export { EventChallengeQuizOptionsList } from './EventChallengeQuizOptionsList';
-export { EventChallengeQuizQuestionCardFrame, QUIZ_CARD } from './EventChallengeQuizQuestionCardFrame';
-export { EventChallengeQuizBodyView } from './EventChallengeQuizBodyView';
-export { EventChallengeQuizView } from './EventChallengeQuizView';
+export { EventChallengeQuizQuestionCardFrame } from './EventChallengeQuizQuestionCardFrame';
 export { EventChallengeQuizResultCorrectCard } from './EventChallengeQuizResultCorrectCard';
 export { EventChallengeQuizResultFeedbackRow } from './EventChallengeQuizResultFeedbackRow';
 export { EventChallengeQuizResultOptionsList } from './EventChallengeQuizResultOptionsList';
 export { EventChallengeQuizResultOutcomeIcon } from './EventChallengeQuizResultOutcomeIcon';
 export { EventChallengeQuizResultWrongCard } from './EventChallengeQuizResultWrongCard';
+export { EventChallengeQuizUnavailableView } from './EventChallengeQuizUnavailableView';
+export { EventChallengeQuizView } from './EventChallengeQuizView';

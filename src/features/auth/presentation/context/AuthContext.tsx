@@ -2,13 +2,13 @@ import analytics from '@/src/core/analytics';
 import { registerSessionExpiredHandler } from '@/src/core/auth/sessionExpiredBridge';
 import { authRepository, notificationRepository } from '@/src/core/di/container';
 import { getAuthAccessToken, setAuthAccessToken } from '@/src/core/http/authSession';
+import { isAbortError } from '@/src/core/http/isAbortError';
 import type { AuthSession } from '@/src/domain/entities';
 import {
   clearPersistedSession,
   loadPersistedSession,
   persistSessionSnapshot,
 } from '@/src/features/auth/data/sessionStorage';
-import { isAbortError } from '@/src/core/http/isAbortError';
 import * as SplashScreen from 'expo-splash-screen';
 import React, {
   createContext,
