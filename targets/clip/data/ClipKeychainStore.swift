@@ -1,22 +1,14 @@
 import Foundation
 import Security
 
-/// Guest session + device id in Keychain (shared App Group when not on simulator).
+/// Persists the clip guest session. Identity is the JWT from `POST /api/clip/start`, not a locally generated token.
 enum ClipKeychainStore {
   private static let service = "com.sinenvolturas.recap.clip"
   private static let accessGroup = "group.com.sinenvolturas.recap"
-  private static let deviceGuestIdKey = "recap.clip.deviceGuestId"
-
-  static func deviceGuestId() -> String {
-    if let existing = string(forKey: deviceGuestIdKey), !existing.isEmpty {
-      return existing
-    }
-    let id = UUID().uuidString.lowercased()
-    setString(id, forKey: deviceGuestIdKey)
-    return id
-  }
+  private static let legacyDeviceGuestIdKey = "recap.clip.deviceGuestId"
 
   static func loadSession(eventId: String) -> ClipGuestSession? {
+    deleteLegacyDeviceGuestId()
     guard let raw = string(forKey: sessionKey(eventId)),
           let data = raw.data(using: .utf8)
     else { return nil }
@@ -24,14 +16,39 @@ enum ClipKeychainStore {
   }
 
   static func saveSession(_ session: ClipGuestSession) {
+    deleteLegacyDeviceGuestId()
     guard let data = try? JSONEncoder().encode(session),
           let raw = String(data: data, encoding: .utf8)
     else { return }
     setString(raw, forKey: sessionKey(session.eventId))
   }
 
+  static func deleteSession(eventId: String) {
+    var query: [String: Any] = [
+      kSecClass as String: kSecClassGenericPassword,
+      kSecAttrService as String: service,
+      kSecAttrAccount as String: sessionKey(eventId),
+    ]
+    #if !targetEnvironment(simulator)
+    query[kSecAttrAccessGroup as String] = accessGroup
+    #endif
+    SecItemDelete(query as CFDictionary)
+  }
+
   private static func sessionKey(_ eventId: String) -> String {
     "recap.clip.guestSession.\(eventId)"
+  }
+
+  private static func deleteLegacyDeviceGuestId() {
+    var query: [String: Any] = [
+      kSecClass as String: kSecClassGenericPassword,
+      kSecAttrService as String: service,
+      kSecAttrAccount as String: legacyDeviceGuestIdKey,
+    ]
+    #if !targetEnvironment(simulator)
+    query[kSecAttrAccessGroup as String] = accessGroup
+    #endif
+    SecItemDelete(query as CFDictionary)
   }
 
   private static func string(forKey key: String) -> String? {

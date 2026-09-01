@@ -16,6 +16,8 @@
     <string>$(MARKETING_VERSION)</string>
     <key>UIApplicationSupportsIndirectInputEvents</key>
     <true/>
+    <key>RecapAPIBaseURL</key>
+    <string>https://dev.api.somosrecap.com</string>
     <key>NSCameraUsageDescription</key>
     <string>Recap usa la cámara para que tomes fotos durante el evento.</string>
     <key>NSAppClip</key>
@@ -25,6 +27,8 @@
       <key>NSAppClipRequestLocationConfirmation</key>
       <false/>
     </dict>
+    <key>AppsFlyerAppClip</key>
+    <true/>
     <key>NSAppTransportSecurity</key>
     <dict>
       <key>NSAllowsArbitraryLoads</key>
@@ -38,5 +42,15 @@
     <string>Automatic</string>
     <key>UIViewControllerBasedStatusBarAppearance</key>
     <false/>
+    <key>UIAppFonts</key>
+    <array>
+      <string>PlusJakartaSans-Regular.ttf</string>
+      <string>PlusJakartaSans-Medium.ttf</string>
+      <string>PlusJakartaSans-SemiBold.ttf</string>
+      <string>PlusJakartaSans-Bold.ttf</string>
+      <string>Signika-Regular.ttf</string>
+      <string>Signika-Light.ttf</string>
+      <string>Signika-SemiBold.ttf</string>
+    </array>
   </dict>
 </plist>

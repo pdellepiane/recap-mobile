@@ -2,23 +2,40 @@ import SwiftUI
 
 @main
 struct RecapClipApp: App {
-  @StateObject private var session = ClipSessionController()
+  @Environment(\.scenePhase) private var scenePhase
+  @StateObject private var session = ClipSessionViewModel()
+  @State private var lastHandledURL: URL?
+
+  init() {
+    ClipFontRegistry.registerIfNeeded()
+    ClipAppsFlyerService.configureIfNeeded()
+  }
 
   var body: some Scene {
     WindowGroup {
-      ClipRootView()
+      RootView()
         .environmentObject(session)
         .preferredColorScheme(.dark)
         .onOpenURL { url in
-          session.handleInvocationURL(url)
-        }
-        .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
-          if let url = activity.webpageURL {
+          // QR code scan via native camera app (has priority over bootstrap)
+          if lastHandledURL != url {
+            lastHandledURL = url
             session.handleInvocationURL(url)
           }
         }
-        .task {
-          await session.bootstrapFromLaunch()
+        .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+          // AppsFlyer App Clip attribution (must run before routing).
+          ClipAppsFlyerService.continueUserActivity(activity)
+          // Universal link from QR code or other sources
+          if let url = activity.webpageURL, lastHandledURL != url {
+            lastHandledURL = url
+            session.handleInvocationURL(url)
+          }
+        }
+        .onChange(of: scenePhase) { phase in
+          if phase == .active {
+            ClipAppsFlyerService.start()
+          }
         }
     }
   }

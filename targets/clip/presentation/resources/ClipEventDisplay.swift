@@ -1,0 +1,40 @@
+import Foundation
+
+enum ClipEventDisplay {
+  static func formattedDateTime(_ raw: String) -> String {
+    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return "" }
+    guard let date = parse(trimmed) else { return trimmed }
+    let formatter = DateFormatter()
+    formatter.locale = Locale.current
+    formatter.setLocalizedDateFormatFromTemplate("EdMMMHmm")
+    return formatter.string(from: date)
+  }
+
+  static func placeLine(city: String, location: String) -> String {
+    [location, city]
+      .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+      .filter { !$0.isEmpty }
+      .joined(separator: ", ")
+  }
+
+  private static func parse(_ raw: String) -> Date? {
+    if let date = ISO8601DateFormatter.clip.date(from: raw) {
+      return date
+    }
+    let iso = ISO8601DateFormatter()
+    iso.formatOptions = [.withInternetDateTime]
+    if let date = iso.date(from: raw) {
+      return date
+    }
+    let sql = DateFormatter()
+    sql.locale = Locale(identifier: "en_US_POSIX")
+    sql.timeZone = TimeZone(secondsFromGMT: 0)
+    sql.dateFormat = "yyyy-MM-dd HH:mm:ss"
+    if let date = sql.date(from: raw) {
+      return date
+    }
+    sql.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
+    return sql.date(from: raw)
+  }
+}

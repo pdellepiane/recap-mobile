@@ -1,36 +1,53 @@
 import Foundation
 
 enum ClipURLParser {
-  static let defaultHost =
-    ProcessInfo.processInfo.environment["EXPO_PUBLIC_APP_CLIP_INVOCATION_HOST"]?
-    .trimmingCharacters(in: .whitespacesAndNewlines)
-    .nilIfEmpty
-    ?? "clip.recap.sinenvolturas.com"
+  static let invitationCodeLength = 6
 
-  /// Port of `parseClipEventIdFromUrl` — supports `/e/{id}` and `/clip/e/{id}`.
-  static func eventId(from url: URL?) -> String? {
+  /// Reads a 6-character invite code from OneLink / App Clip URLs (`?code=` or `?invitation_code=`).
+  static func invitationCode(from url: URL?) -> String? {
     guard let url else { return nil }
-    let parts = url.path.split(separator: "/").map(String.init)
-    guard let eIndex = parts.firstIndex(of: "e"), eIndex + 1 < parts.count else {
-      return nil
+    if let raw = queryValue(in: url, names: ["code", "invitation_code"]) {
+      return normalize(raw)
     }
-    return parts[eIndex + 1].removingPercentEncoding ?? parts[eIndex + 1]
+    let parts = url.path.split(separator: "/").map(String.init)
+    if let inviteIndex = parts.firstIndex(of: "invite"), inviteIndex + 1 < parts.count {
+      return normalize(parts[inviteIndex + 1])
+    }
+    return nil
   }
 
-  static func eventId(from raw: String?) -> String? {
+  static func invitationCode(from raw: String?) -> String? {
     guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
       return nil
     }
     if let url = URL(string: raw), url.scheme != nil {
-      return eventId(from: url)
+      return invitationCode(from: url)
     }
-    if let url = URL(string: "https://\(defaultHost)\(raw.hasPrefix("/") ? raw : "/\(raw)")") {
-      return eventId(from: url)
+    if raw.contains("?") || raw.contains("/") {
+      let withScheme = raw.hasPrefix("http") ? raw : "https://\(raw)"
+      if let url = URL(string: withScheme) {
+        return invitationCode(from: url)
+      }
+    }
+    return normalize(raw)
+  }
+
+  static func normalize(_ value: String) -> String? {
+    let alphanumeric = value.uppercased().filter { $0.isLetter || $0.isNumber }
+    let sliced = String(alphanumeric.prefix(invitationCodeLength))
+    return sliced.count == invitationCodeLength ? sliced : nil
+  }
+
+  private static func queryValue(in url: URL, names: [String]) -> String? {
+    let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+    let items = components?.queryItems ?? []
+    for name in names {
+      if let value = items.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame })?
+        .value
+      {
+        return value.removingPercentEncoding ?? value
+      }
     }
     return nil
   }
-}
-
-private extension String {
-  var nilIfEmpty: String? { isEmpty ? nil : self }
 }
