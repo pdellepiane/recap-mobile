@@ -1,19 +1,20 @@
-/** Native App Clip is opt-in: set EXPO_PUBLIC_APP_CLIP_ENABLED=true in app.config.js / EAS env. */
-export const APP_CLIP_ENABLED = process.env.EXPO_PUBLIC_APP_CLIP_ENABLED === 'true';
+/** Native App Clip target is included in iOS builds via `@bacons/apple-targets`. */
+export const APP_CLIP_ENABLED = true;
 
 /**
  * App Clip product config (native target + invocation URLs).
  *
- * Physical venue QR should encode:
- *   `https://{appClipInvocationHost}/e/{eventId}`
+ * Physical venue QR should encode the AppsFlyer OneLink invite:
+ *   `https://apprecap.onelink.me/P3tf/invite?code={invitationCode}`
  *
- * Register that host as an App Clip Advanced Experience in App Store Connect
- * (and as an associated domain on the Clip target). Prefer a dedicated clip host
- * so the full-app OneLink domain stays separate.
+ * The Clip parses `code` / `invitation_code`, then GET `/api/clip/event/{code}`.
+ * Register the OneLink host as an App Clip Advanced Experience in App Store Connect
+ * (and as an associated domain on the Clip target).
  *
- * Guest identity lives in the native Clip (`ClipKeychainStore` / `ClipGuestAPI`).
+ * Guest identity lives in the native Clip (`ClipKeychainStore` / clip start token).
  * Tokens can survive Clip → full-app install via shared keychain (iOS 15.4+)
- * when App Groups / keychain access group is set.
+ * when App Groups / keychain access group is set. After login, the full app calls
+ * POST /api/clip/merge (`ClipMergeSync`) to attach anonymous clip guests to the account.
  */
 
 export const APP_CLIP_BUNDLE_ID_SUFFIX = 'Clip';

@@ -1,8 +1,16 @@
-export { authUserPaths, eventPaths, homePaths, userPaths } from './paths';
+export { authUserPaths, clipPaths, eventPaths, homePaths, userPaths } from './paths';
 export { resolveApiAssetUrl } from './resolveApiAssetUrl';
 export { EventType } from './types';
 export type {
   ApiErrorBody,
+  ClipEventData,
+  ClipEventResponse,
+  ClipMergeRequest,
+  ClipMergeResponse,
+  ClipMergeResponseData,
+  ClipStartRequest,
+  ClipStartResponse,
+  ClipStartResponseData,
   CurrentUserMeResponse,
   EventChallengeAnswerPostBody,
   EventChallengeAnswerPostResponse,

@@ -4,6 +4,7 @@ import { AppsFlyerSync } from '@/src/features/appsflyer/presentation/AppsFlyerSy
 import { DeviceIdOnLaunchSync } from '@/src/features/appsflyer/presentation/DeviceIdOnLaunchSync';
 import { AuthSync } from '@/src/features/auth/presentation/AuthSync';
 import { AuthProvider } from '@/src/features/auth/presentation/context/AuthContext';
+import { ClipMergeSync } from '@/src/features/clip/presentation/ClipMergeSync';
 import { PushNotificationSync } from '@/src/features/notifications/presentation/PushNotificationSync';
 import '@/src/i18n';
 import { PendingAppActionSync } from '@/src/navigation/PendingAppActionSync';
@@ -89,6 +90,7 @@ export default function RootLayout() {
             <RemoteImageCacheProvider>
               <AuthProvider>
                 <AuthSync />
+                <ClipMergeSync />
                 <PendingAppActionSync />
                 <AppsFlyerSync />
                 {__DEV__ ? <DeviceIdOnLaunchSync /> : null}

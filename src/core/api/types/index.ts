@@ -12,3 +12,4 @@ export * from './eventSettings';
 export * from './homeEvents';
 export * from './notifications';
 export * from './eventJoin';
+export * from './clip';

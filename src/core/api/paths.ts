@@ -1,3 +1,14 @@
+/** Unauthenticated App Clip invite flow. Token from `start` is used as Bearer on Recap event APIs. */
+export const clipPaths = {
+  /** GET /api/clip/event/:invitationCode */
+  event: (invitationCode: string) =>
+    `api/clip/event/${encodeURIComponent(invitationCode)}`,
+  /** POST /api/clip/start */
+  start: 'api/clip/start',
+  /** POST /api/clip/merge — attach anonymous clip guest to authenticated user. */
+  merge: 'api/clip/merge',
+} as const;
+
 export const authUserPaths = {
   requestLoginCode: 'api/auth/request-login-code',
   loginCode: 'api/auth/login-code',

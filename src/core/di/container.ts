@@ -2,6 +2,7 @@ import { apiBaseUrl } from '@/src/core/config/appEnvironment';
 import { FetchHttpClient } from '@/src/core/http/FetchHttpClient';
 import { getAuthAccessToken } from '@/src/core/http/authSession';
 import { AuthRepository } from '@/src/features/auth/data/repositories/AuthRepository';
+import { ClipRepository } from '@/src/features/clip/data/repositories/ClipRepository';
 import { getPersistedAccessToken } from '@/src/features/auth/data/sessionStorage';
 import { EventRepository } from '@/src/features/events/data/repositories/EventRepository';
 import { NotificationRepository } from '@/src/features/notifications/data/repositories/NotificationRepository';
@@ -28,5 +29,6 @@ const authHttp = new FetchHttpClient(apiBaseUrl, { getAccessToken: authAccessTok
 const eventsApi = new FetchHttpClient(apiBaseUrl, { getAccessToken: authAccessTokenForRequests });
 
 export const authRepository = new AuthRepository(authHttp);
+export const clipRepository = new ClipRepository(authHttp);
 export const eventRepository = new EventRepository(eventsApi);
 export const notificationRepository = new NotificationRepository(authHttp);

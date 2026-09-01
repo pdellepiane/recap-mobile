@@ -1,0 +1,35 @@
+import { requireNativeModule } from 'expo-modules-core';
+import { Platform } from 'react-native';
+
+export type StoredClipGuestSession = {
+  eventId: string;
+  token: string;
+  tokenType: string;
+  name: string;
+  invitationCode: string;
+};
+
+type RecapClipKeychainNativeModule = {
+  getStoredGuestSessions(): Promise<StoredClipGuestSession[]>;
+  deleteGuestSession(eventId: string): Promise<void>;
+};
+
+const nativeModule =
+  Platform.OS === 'ios'
+    ? requireNativeModule<RecapClipKeychainNativeModule>('RecapClipKeychain')
+    : null;
+
+/** Guest sessions persisted by the native App Clip (`ClipKeychainStore`). */
+export async function getStoredClipGuestSessions(): Promise<StoredClipGuestSession[]> {
+  if (!nativeModule) {
+    return [];
+  }
+  return nativeModule.getStoredGuestSessions();
+}
+
+export async function deleteStoredClipGuestSession(eventId: string): Promise<void> {
+  if (!nativeModule || !eventId.trim()) {
+    return;
+  }
+  await nativeModule.deleteGuestSession(eventId.trim());
+}
