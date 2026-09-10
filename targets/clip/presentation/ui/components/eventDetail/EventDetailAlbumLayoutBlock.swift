@@ -6,6 +6,8 @@ struct EventDetailAlbumLayoutBlock: View {
   let colW: CGFloat
   let heroStackLayout: ClipHeroStackLayout
   let isLastBlock: Bool
+  var onPhotoPress: (ClipPhoto) -> Void = { _ in }
+  var onLikePress: (ClipPhoto) -> Void = { _ in }
 
   private var marginBottom: CGFloat {
     isLastBlock ? 0 : ClipAlbumLayout.colGap
@@ -14,11 +16,7 @@ struct EventDetailAlbumLayoutBlock: View {
   var body: some View {
     switch block {
     case .single(let photo):
-      EventDetailAlbumTile(
-        photo: photo,
-        width: contentW,
-        marginBottom: marginBottom
-      )
+      tile(photo, width: contentW, height: nil, marginBottom: marginBottom)
     case .pair(let left, let right):
       HStack(alignment: .top, spacing: ClipAlbumLayout.colGap) {
         tile(left, width: colW, height: nil, marginBottom: 0)
@@ -78,7 +76,9 @@ struct EventDetailAlbumLayoutBlock: View {
       photo: photo,
       width: width,
       height: height,
-      marginBottom: marginBottom
+      marginBottom: marginBottom,
+      onPhotoPress: { onPhotoPress(photo) },
+      onLikePress: { onLikePress(photo) }
     )
   }
 }

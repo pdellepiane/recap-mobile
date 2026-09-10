@@ -4,9 +4,10 @@ import { questionHasValidAnswers } from './useEventChallengeQuizCreateScreen';
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
 import { showShortUserMessage } from '@/src/ui';
-import { useCallback, useEffect, useRef } from 'react';
-import { Alert } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useRef } from 'react';
 import type { TextInput } from 'react-native';
+import { Alert, InteractionManager } from 'react-native';
 
 type Params = {
   eventId: string;
@@ -96,15 +97,17 @@ export function useEventChallengeQuizCreateScreenPage({ eventId }: Params) {
     ],
   );
 
-  useEffect(() => {
-    if (!composerOpen) {
-      return;
-    }
-    const id = requestAnimationFrame(() => {
-      inputRef.current?.focus();
-    });
-    return () => cancelAnimationFrame(id);
-  }, [composerOpen]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!composerOpen) {
+        return undefined;
+      }
+      const task = InteractionManager.runAfterInteractions(() => {
+        inputRef.current?.focus();
+      });
+      return () => task.cancel();
+    }, [composerOpen]),
+  );
 
   const canCommitDraft = draft.trim().length > 0;
 

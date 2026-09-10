@@ -29,6 +29,8 @@ enum ClipStrings {
   static var myPhotos: String { ClipL10n.t("clip.myPhotos") }
   static var photoUploadSuccess: String { ClipL10n.t("clip.photoUploadSuccess") }
   static var photoUploadError: String { ClipL10n.t("clip.photoUploadError") }
+  static var photoCaptureError: String { ClipL10n.t("clip.photoCaptureError") }
+  static var photoEncodeError: String { ClipL10n.t("clip.photoEncodeError") }
   static var galleryTitle: String { ClipL10n.t("clip.galleryTitle") }
   static var gallerySubtitle: String { ClipL10n.t("clip.gallerySubtitle") }
   static var galleryEmpty: String { ClipL10n.t("clip.galleryEmpty") }

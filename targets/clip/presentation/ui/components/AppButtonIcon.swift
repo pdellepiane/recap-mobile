@@ -10,9 +10,23 @@ struct AppButtonIcon: View {
   var accessibilityLabel: String = ""
   var iconWidth: CGFloat? = nil
   var iconHeight: CGFloat? = nil
+  var trackingEvent: String? = nil
+  var trackingWhat: String = ""
+  var trackingWhy: String = "user_tap"
+  var trackingExtras: [String: Any] = [:]
 
   var body: some View {
-    Button(action: action) {
+    Button(action: {
+      if let trackingEvent {
+        ClipMixpanelClient.shared.trackEvent(
+          trackingEvent,
+          what: trackingWhat.isEmpty ? imageName : trackingWhat,
+          why: trackingWhy,
+          extras: trackingExtras
+        )
+      }
+      action()
+    }) {
       Image(imageName)
         .resizable()
         .scaledToFit()

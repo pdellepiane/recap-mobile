@@ -17,7 +17,13 @@
     <key>UIApplicationSupportsIndirectInputEvents</key>
     <true/>
     <key>RecapAPIBaseURL</key>
-    <string>https://dev.api.somosrecap.com</string>
+    <string>https://api.somosrecap.com</string>
+    <key>RecapAPITarget</key>
+    <string>production</string>
+    <key>RecapMixpanelToken</key>
+    <string></string>
+    <key>RecapMixpanelServerURL</key>
+    <string>https://api.mixpanel.com</string>
     <key>NSCameraUsageDescription</key>
     <string>Recap usa la cámara para que tomes fotos durante el evento.</string>
     <key>NSAppClip</key>

@@ -22,6 +22,8 @@
     "myPhotos": "Tus fotos",
     "photoUploadSuccess": "Foto enviada para aprobación",
     "photoUploadError": "No pudimos subir la foto. Inténtalo de nuevo.",
+    "photoCaptureError": "No pudimos tomar la foto. Inténtalo de nuevo.",
+    "photoEncodeError": "No pudimos preparar la foto. Inténtalo de nuevo.",
     "galleryTitle": "Galería",
     "gallerySubtitle": "Las fotos aprobadas se ven nítidas. Las pendientes permanecen borrosas hasta que el anfitrión las apruebe.",
     "galleryEmpty": "Aún no hay fotos.",

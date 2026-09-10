@@ -97,7 +97,7 @@ export const useCoordinator = () => {
       goToEventStories: (eventId: string) => {
         router.push(routePaths.eventStories(eventId) as Href);
       },
-      /** Event detail (album tab) then photo modal — push/deeplink `/events/:id/media/:mediaId`. */
+      /** Event detail (album tab) then photo modal — push/deeplink `event/:id/album` or `/events/:id/media/:mediaId`. */
       goToEventDetailOpenAlbumPhoto: (eventId: string, mediaId: string) => {
         router.push(routePaths.eventDetailOpenAlbumPhoto(eventId, mediaId) as Href);
       },
@@ -213,7 +213,9 @@ export const useCoordinator = () => {
           router.push(routePaths.notFound as Href);
           return;
         }
-        if (hrefPathname(pathnameRef.current) === hrefPathname(appActionPath)) {
+        const samePath = hrefPathname(pathnameRef.current) === hrefPathname(appActionPath);
+        // Same event screen with a tab/query (album, challenges, ranking) must still navigate.
+        if (samePath && !appActionPath.includes('?')) {
           return;
         }
         router.push(appActionPath as Href);

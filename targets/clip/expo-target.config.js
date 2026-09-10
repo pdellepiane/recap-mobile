@@ -14,7 +14,18 @@ module.exports = (config) => {
     process.env.EXPO_PUBLIC_APP_CLIP_INVOCATION_HOST?.trim() || 'clip.recap.sinenvolturas.com';
   const apiBaseUrl =
     process.env.EXPO_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, '') ||
-    'https://dev.api.somosrecap.com';
+    'https://api.somosrecap.com';
+  const apiTarget =
+    process.env.EXPO_PUBLIC_API_TARGET?.trim().toLowerCase() === 'production'
+      ? 'production'
+      : process.env.EXPO_PUBLIC_API_TARGET?.trim().toLowerCase() === 'dev'
+        ? 'dev'
+        : apiBaseUrl.includes('dev.')
+          ? 'dev'
+          : 'production';
+  const mixpanelToken = process.env.EXPO_PUBLIC_MIXPANEL_TOKEN?.trim() || '';
+  const mixpanelServerUrl =
+    process.env.EXPO_PUBLIC_MIXPANEL_SERVER_URL?.trim() || 'https://api.mixpanel.com';
   const oneLinkHosts = process.env.EXPO_PUBLIC_APPSFLYER_UNIVERSAL_LINK_DOMAINS
     ? process.env.EXPO_PUBLIC_APPSFLYER_UNIVERSAL_LINK_DOMAINS.split(',')
         .map((domain) => domain.trim())
@@ -39,7 +50,7 @@ module.exports = (config) => {
     deploymentTarget: '16.0',
     /** Native Swift only — do NOT embed React Native / Hermes. */
     exportJs: false,
-    frameworks: ['SwiftUI', 'AVFoundation', 'UIKit', 'PhotosUI', 'StoreKit'],
+    frameworks: ['SwiftUI', 'AVFoundation', 'UIKit', 'PhotosUI', 'StoreKit', 'CryptoKit'],
     icon: '../../assets/images/icon.png',
     colors: {
       $accent: 'FF6B35',
@@ -51,6 +62,9 @@ module.exports = (config) => {
     },
     infoPlist: {
       RecapAPIBaseURL: apiBaseUrl,
+      RecapAPITarget: apiTarget,
+      RecapMixpanelToken: mixpanelToken,
+      RecapMixpanelServerURL: mixpanelServerUrl,
       NSCameraUsageDescription: 'Recap usa la cámara para que tomes fotos durante el evento.',
       NSAppClip: {
         NSAppClipRequestEphemeralUserNotification: false,

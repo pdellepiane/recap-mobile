@@ -54,6 +54,9 @@ export const eventPaths = {
   reactions: (id: string | number) => `api/events/${encodeURIComponent(String(id))}/reactions`,
   /** GET /api/events/:id/media — album / gallery items (Bearer). */
   media: (id: string | number) => `api/events/${encodeURIComponent(String(id))}/media`,
+  /** DELETE /api/events/:id/media/:mediaId — owner or event admin (Bearer). */
+  mediaItem: (eventId: string | number, mediaId: string | number) =>
+    `api/events/${encodeURIComponent(String(eventId))}/media/${encodeURIComponent(String(mediaId))}`,
   /** POST /api/events/:id/media/:mediaId/likes — toggle/record like (Bearer). */
   mediaLike: (eventId: string | number, mediaId: string | number) =>
     `api/events/${encodeURIComponent(String(eventId))}/media/${encodeURIComponent(String(mediaId))}/likes`,

@@ -33,6 +33,7 @@ import type {
   EventChallengesPendingResponse,
   EventDetailApiResponse,
   EventMediaApiItem,
+  EventMediaDeleteResponse,
   EventMediaLikeResponse,
   EventMediaListResponse,
   EventMediaPostResponse,
@@ -321,6 +322,22 @@ export class EventRepository {
       };
     } catch {
       return null;
+    }
+  }
+
+  /** DELETE /api/events/:id/media/:mediaId — photo owner or event admin. */
+  async deleteEventMedia(eventId: string, mediaId: string): Promise<boolean> {
+    try {
+      const res = await this.api.delete<EventMediaDeleteResponse>(
+        eventPaths.mediaItem(eventId, mediaId),
+        { auth: 'bearer' },
+      );
+      return res == null || res.status !== false;
+    } catch (e) {
+      if (isAbortError(e)) {
+        throw e;
+      }
+      return false;
     }
   }
 

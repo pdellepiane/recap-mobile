@@ -10,6 +10,10 @@ struct AppButton: View {
   var suffixAssetIcon: String? = nil
   var variant: Variant = .primary
   var accessibilityLabel: String = ""
+  var trackingEvent: String? = nil
+  var trackingWhat: String = ""
+  var trackingWhy: String = "user_tap"
+  var trackingExtras: [String: Any] = [:]
   
   enum Variant {
     case primary        // Lime green accent, full width
@@ -20,7 +24,17 @@ struct AppButton: View {
   }
 
   var body: some View {
-    Button(action: action) {
+    Button(action: {
+      if let trackingEvent {
+        ClipMixpanelClient.shared.trackEvent(
+          trackingEvent,
+          what: trackingWhat.isEmpty ? text : trackingWhat,
+          why: trackingWhy,
+          extras: trackingExtras
+        )
+      }
+      action()
+    }) {
       HStack(spacing: 8) {
         if prefixAssetIcon != nil {
           if isLoading {

@@ -24,12 +24,15 @@ private struct DownloadAppFeatureRow: View {
   let text: String
 
   var body: some View {
-    HStack(alignment: .center, spacing: 24) {
+    HStack(alignment: .center, spacing: AppTheme.DownloadMetrics.featureIconTextGap) {
       Image(iconName)
         .renderingMode(.template)
         .resizable()
         .scaledToFit()
-        .frame(width: AppTheme.DownloadMetrics.featureIconGlyph, height: AppTheme.DownloadMetrics.featureIconGlyph)
+        .frame(
+          width: AppTheme.DownloadMetrics.featureIconGlyph,
+          height: AppTheme.DownloadMetrics.featureIconGlyph
+        )
         .foregroundColor(.white)
         .frame(
           width: AppTheme.DownloadMetrics.featureIconSize,
@@ -40,7 +43,7 @@ private struct DownloadAppFeatureRow: View {
       Text(text)
         .font(AppTheme.Typography.medium(20))
         .foregroundColor(AppTheme.Colors.textPrimary)
-        .lineSpacing(4)
+        .lineSpacing(3)
         .lineLimit(2)
         .fixedSize(horizontal: false, vertical: true)
         .frame(

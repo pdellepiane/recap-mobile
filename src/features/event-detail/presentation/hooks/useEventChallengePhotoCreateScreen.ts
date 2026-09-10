@@ -101,7 +101,7 @@ export function useEventChallengePhotoCreateScreen({ eventId, editRemoteChalleng
     [editRemoteChallengeId, routeParams.challengeId, routeParams.remoteChallengeId],
   );
   const isEditMode = Boolean(resolvedEditRemoteChallengeId);
-  const [composerOpen, setComposerOpen] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(!isEditMode);
   const [draft, setDraft] = useState('');
   const [addedChallenges, setAddedChallenges] = useState<PhotoCreateAddedChallenge[]>([]);
   const [availableSuggestions, setAvailableSuggestions] = useState<

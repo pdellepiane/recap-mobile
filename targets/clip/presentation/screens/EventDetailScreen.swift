@@ -1,12 +1,16 @@
 import SwiftUI
 
+private enum EventDetailRoute: Hashable {
+  case download
+}
+
 struct EventDetailScreen: View {
   @EnvironmentObject private var session: ClipSessionViewModel
   @StateObject private var viewModel = EventDetailViewModel()
-  @State private var isDownloadPresented = false
+  @State private var navigationPath = NavigationPath()
 
   var body: some View {
-    NavigationStack {
+    NavigationStack(path: $navigationPath) {
       ZStack(alignment: .bottomTrailing) {
       AppTheme.Colors.backgroundPrimary
         .ignoresSafeArea()
@@ -28,15 +32,44 @@ struct EventDetailScreen: View {
 
               switch viewModel.activeTab {
               case .album:
-                EventDetailPromoBanner(photoUrl: viewModel.photos.first?.imageUrl)
+                EventDetailPromoBanner(onSeeMoreTap: openDownload)
                 EventDetailAlbumGrid(
                   photos: viewModel.photos,
-                  isLoading: viewModel.isLoading && !viewModel.photosLoaded
+                  isLoading: viewModel.isLoading && !viewModel.photosLoaded,
+                  onPhotoPress: { photo in
+                    ClipMixpanelClient.shared.trackEvent(
+                      ClipAnalyticsEvents.tapPhotoPress,
+                      what: "clip_album_photo",
+                      why: "user_navigation",
+                      extras: ["photo_id": photo.id]
+                    )
+                    openDownload()
+                  },
+                  onLikePress: { photo in
+                    ClipMixpanelClient.shared.trackEvent(
+                      ClipAnalyticsEvents.tapPhotoLike,
+                      what: "clip_album_like",
+                      why: "user_navigation",
+                      extras: ["photo_id": photo.id]
+                    )
+                    openDownload()
+                  }
                 )
               case .challenges:
                 EventDetailChallengesList(
                   challenges: viewModel.challenges,
-                  onChallengePress: { isDownloadPresented = true }
+                  onChallengePress: { challenge in
+                    ClipMixpanelClient.shared.trackEvent(
+                      ClipAnalyticsEvents.tapSelectChallenge,
+                      what: "clip_challenge_card",
+                      why: "user_navigation",
+                      extras: [
+                        "challenge_id": challenge.id,
+                        "challenge_kind": challenge.kind == .quiz ? "quiz" : "photo",
+                      ]
+                    )
+                    openDownload()
+                  }
                 )
               }
             }
@@ -49,16 +82,27 @@ struct EventDetailScreen: View {
         EventErrorView(message: session.errorMessage ?? ClipStrings.eventNotFound)
       }
 
-      FloatingCameraFab(onPress: session.goToCamera)
+      FloatingCameraFab(
+        onPress: {
+          ClipMixpanelClient.shared.trackEvent(
+            ClipAnalyticsEvents.tapEventDetailCameraFab,
+            what: "clip_camera_fab",
+            why: "user_navigation"
+          )
+          session.goToCamera()
+        },
+        showTooltip: showUploadFirstPhotoTooltip
+      )
         .padding(.horizontal, AppTheme.EventDetailMetrics.fabTrailing)
         .padding(.bottom, 8)
     }
     .toolbar(.hidden, for: .navigationBar)
-    .navigationBarBackButtonHidden(true)
-    .navigationDestination(isPresented: $isDownloadPresented) {
-      DownloadAppScreen()
-        .toolbar(.hidden, for: .navigationBar)
-        .navigationBarBackButtonHidden(true)
+    .navigationDestination(for: EventDetailRoute.self) { route in
+      switch route {
+      case .download:
+        DownloadAppScreen(eventDetail: viewModel)
+          .toolbar(.hidden, for: .navigationBar)
+      }
     }
     }
     .task(id: "\(session.event?.id ?? "")-\(session.mediaRevision)") {
@@ -67,5 +111,33 @@ struct EventDetailScreen: View {
         session.event = updated
       }
     }
+    .onAppear {
+      presentDownloadIfNeeded()
+    }
+    .onChange(of: session.route) { _ in
+      presentDownloadIfNeeded()
+    }
+    .onChange(of: navigationPath.count) { count in
+      if count == 0, case .download = session.route {
+        session.goToDetail()
+      }
+    }
+  }
+
+  private func openDownload() {
+    if navigationPath.isEmpty {
+      navigationPath.append(EventDetailRoute.download)
+    }
+  }
+
+  private func presentDownloadIfNeeded() {
+    guard case .download = session.route else { return }
+    openDownload()
+  }
+
+  private var showUploadFirstPhotoTooltip: Bool {
+    if session.hasUploadedPhoto { return false }
+    if viewModel.hasPhoto(authoredBy: session.guestSession?.name) { return false }
+    return viewModel.photosLoaded
   }
 }

@@ -21,7 +21,7 @@ import {
 } from '@/src/features/events/data/eventChallengesMap';
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
-import { showShortUserMessage, showSuccessToastAfterNavigation } from '@/src/ui';
+import { showShortUserMessage, showSuccessToast, showSuccessToastAfterNavigation } from '@/src/ui';
 import { useFocusEffect } from '@react-navigation/native';
 import { useGlobalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -260,7 +260,7 @@ export function useEventChallengeQuizCreateScreen({ eventId, editRemoteChallenge
     [editRemoteChallengeId, routeParams.challengeId, routeParams.questionId],
   );
   const isEditMode = Boolean(resolvedEditRemoteChallengeId);
-  const [composerOpen, setComposerOpen] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(!isEditMode);
   const [draft, setDraft] = useState('');
   const [addedQuestions, setAddedQuestions] = useState<QuizCreateAddedQuestion[]>([]);
   const [remoteQuizQuestions, setRemoteQuizQuestions] = useState<QuizCreateAddedQuestion[]>([]);
@@ -527,12 +527,12 @@ export function useEventChallengeQuizCreateScreen({ eventId, editRemoteChallenge
         showShortUserMessage(t('eventDetail.createQuizCreateError'));
         return;
       }
-      goBack();
-      showSuccessToastAfterNavigation(t('eventDetail.createQuizCreateSuccess'));
+      showSuccessToast(t('eventDetail.createQuizCreateSuccess'));
       void eventRepository.fetchEventChallenges(eventId).then((refreshed) => {
         setAddedQuestions((prev) => prev.filter((q) => isPublishedQuizQuestion(q)));
         syncRemoteQuizQuestions(refreshed);
       });
+      goBack();
     } finally {
       setIsSubmitting(false);
     }

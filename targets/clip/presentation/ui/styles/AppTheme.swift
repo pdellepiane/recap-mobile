@@ -140,7 +140,7 @@ struct AppTheme {
     static let challengeCaretIconWidth: CGFloat = 14
     static let challengeCaretIconHeight: CGFloat = 25
     static let promoRadius: CGFloat = 24
-    static let promoHeight: CGFloat = 148
+    static let promoBottom: CGFloat = 20
     static let challengeIconWidth: CGFloat = 20
     static let challengeIconHeight: CGFloat = 20
   }
@@ -152,33 +152,70 @@ struct AppTheme {
     static let itemSpacing: CGFloat = 49
   }
 
+  /// Figma banner export is 371×212pt at 1x. Layout is authored in that space and scaled to width.
+  struct PromoBannerMetrics {
+    static let figmaWidth: CGFloat = 371
+    static let figmaHeight: CGFloat = 212
+    static let fill = Color(red: 111 / 255, green: 51 / 255, blue: 232 / 255)
+
+    static let copyLeading: CGFloat = 16
+    static let copyTop: CGFloat = 42
+    static let copyMaxWidth: CGFloat = 185
+    static let copyButtonSpacing: CGFloat = 25
+    static let bodySize: CGFloat = 16
+    static let bodyLineSpacing: CGFloat = 12
+
+    static let buttonWidth: CGFloat = 128
+    static let buttonHeight: CGFloat = 48
+    static let buttonCornerRadius: CGFloat = 16
+    static let buttonFontSize: CGFloat = 14
+    static let buttonArrowSize: CGFloat = 12
+    static let buttonIconSpacing: CGFloat = 8
+
+    static let unionSize = CGSize(width: 97, height: 123)
+    static let unionOrigin = CGPoint(x: 0, y: 3)
+    static let subtractSize = CGSize(width: 89, height: 80)
+    static let subtractOrigin = CGPoint(x: 211, y: 0)
+    static let photoSize = CGSize(width: 168, height: 174)
+    static let photoOrigin = CGPoint(x: 203, y: 32)
+    static let likesSize = CGSize(width: 45, height: 31)
+    static let likesOrigin = CGPoint(x: 310, y: 46)
+    static let partySize = CGSize(width: 78, height: 60)
+    static let partyOrigin = CGPoint(x: 198, y: 152)
+    static let loveSize = CGSize(width: 50, height: 43)
+    static let loveOrigin = CGPoint(x: 321, y: 0)
+  }
+
   struct DownloadMetrics {
     static let background = Color(red: 31 / 255, green: 31 / 255, blue: 31 / 255)
     static let logoCream = Color(red: 255 / 255, green: 254 / 255, blue: 231 / 255)
     static let ctaFill = Color(red: 197 / 255, green: 255 / 255, blue: 40 / 255)
     static let featureIconFill = Color(red: 111 / 255, green: 51 / 255, blue: 232 / 255)
-    static let limeDot = Color(red: 227 / 255, green: 255 / 255, blue: 143 / 255)
-    static let sparkle = Color(red: 162 / 255, green: 108 / 255, blue: 1)
 
-    static let horizontalInset: CGFloat = 54
-    static let featureLeading: CGFloat = 65
+    static let horizontalInset: CGFloat = 24
+    static let featureLeading: CGFloat = 48
     static let featureIconSize: CGFloat = 48
-    static let featureIconGlyph: CGFloat = 20
-    static let featureRowGap: CGFloat = 34
-    static let featureTextWidth: CGFloat = 190
+    static let featureIconGlyph: CGFloat = 18
+    static let featureIconTextGap: CGFloat = 20
+    static let featureRowGap: CGFloat = 28
+    static let featureTextWidth: CGFloat = 220
     static let ctaHeight: CGFloat = 58
-    static let collageHeight: CGFloat = 340
-    static let photoWidth: CGFloat = 204
-    static let photoHeight: CGFloat = 252
-    static let photoRadius: CGFloat = 24
-    static let photoRotation: Double = 8
-    static let challengeListWidth: CGFloat = 220
-    static let logoDotSize: CGFloat = 12
-    static let logoSize: CGFloat = 40
+    static let ctaCornerRadius: CGFloat = 16
+    static let collageHeight: CGFloat = 348
+    static let photoWidth: CGFloat = 318.72
+    static let photoHeight: CGFloat = 245.2
+    static let likeWidth: CGFloat = 50
+    static let likeTopPadding: CGFloat = 28
+    static let likeTrailingPadding: CGFloat = 36
+    static let blobWidth: CGFloat = 82
+    static let sparkleWidth: CGFloat = 62
+    static let challengeListWidth: CGFloat = 214
+    static let circlesIconWidth: CGFloat = 88
+    static let logoHeight: CGFloat = 43
     static let titleSize: CGFloat = 16
-    static let backIconSize: CGFloat = 24
-    static let limeDotSize: CGFloat = 18
-    static let limeDotGap: CGFloat = 15
+    static let backIconSize: CGFloat = 22
+    static let backButtonSize: CGFloat = 44
+    static let headerHeight: CGFloat = 44
   }
 
   struct ButtonMetrics {

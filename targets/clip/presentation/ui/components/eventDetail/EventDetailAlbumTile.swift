@@ -5,6 +5,8 @@ struct EventDetailAlbumTile: View {
   let width: CGFloat
   var height: CGFloat? = nil
   var marginBottom: CGFloat = ClipAlbumLayout.colGap
+  var onPhotoPress: () -> Void = {}
+  var onLikePress: () -> Void = {}
 
   private var tileHeight: CGFloat {
     height ?? width / CGFloat(max(photo.aspectRatio, 0.01))
@@ -26,22 +28,20 @@ struct EventDetailAlbumTile: View {
   }
 
   private var photoButton: some View {
-    photoImage
-      .frame(width: width, height: tileHeight)
-      .clipped()
-      .accessibilityLabel(ClipStrings.photoA11y(author: photo.authorShort))
+    Button(action: onPhotoPress) {
+      photoImage
+        .frame(width: width, height: tileHeight)
+        .clipped()
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(ClipStrings.photoA11y(author: photo.authorShort))
   }
 
   @ViewBuilder
   private var photoImage: some View {
     if let url = URL(string: photo.imageUrl) {
-      AsyncImage(url: url) { phase in
-        switch phase {
-        case .success(let image):
-          image.resizable().scaledToFill()
-        default:
-          AppTheme.Colors.backgroundTertiary
-        }
+      ClipRemoteImage(url: url) {
+        AppTheme.Colors.backgroundTertiary
       }
     } else {
       AppTheme.Colors.backgroundTertiary
@@ -56,6 +56,8 @@ struct EventDetailAlbumTile: View {
     .padding(AppTheme.EventDetailMetrics.albumOverlayPadding)
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(AppTheme.Colors.black55)
+    .contentShape(Rectangle())
+    .onTapGesture(perform: onPhotoPress)
   }
 
   private var authorRow: some View {
@@ -74,13 +76,8 @@ struct EventDetailAlbumTile: View {
   private var authorAvatar: some View {
     let size = AppTheme.EventDetailMetrics.albumAuthorAvatar
     if let avatar = photo.authorAvatarUrl, let url = URL(string: avatar) {
-      AsyncImage(url: url) { phase in
-        switch phase {
-        case .success(let image):
-          image.resizable().scaledToFill()
-        default:
-          avatarPlaceholder
-        }
+      ClipRemoteImage(url: url) {
+        avatarPlaceholder
       }
       .frame(width: size, height: size)
       .clipShape(Circle())
@@ -99,20 +96,23 @@ struct EventDetailAlbumTile: View {
   }
 
   private var likesControl: some View {
-    HStack(spacing: 4) {
-      Image("heart-icon")
-        .renderingMode(.template)
-        .resizable()
-        .scaledToFit()
-        .frame(
-          width: AppTheme.EventDetailMetrics.albumHeartSize,
-          height: AppTheme.EventDetailMetrics.albumHeartSize
-        )
-        .foregroundColor(heartColor)
-      Text(String(photo.likes))
-        .font(AppTheme.Typography.signikaSemiBold(AppTheme.EventDetailMetrics.albumAuthorNameSize))
-        .foregroundColor(AppTheme.Colors.textPrimary)
+    Button(action: onLikePress) {
+      HStack(spacing: 4) {
+        Image("heart-icon")
+          .renderingMode(.template)
+          .resizable()
+          .scaledToFit()
+          .frame(
+            width: AppTheme.EventDetailMetrics.albumHeartSize,
+            height: AppTheme.EventDetailMetrics.albumHeartSize
+          )
+          .foregroundColor(heartColor)
+        Text(String(photo.likes))
+          .font(AppTheme.Typography.signikaSemiBold(AppTheme.EventDetailMetrics.albumAuthorNameSize))
+          .foregroundColor(AppTheme.Colors.textPrimary)
+      }
     }
-    .allowsHitTesting(false)
+    .buttonStyle(.plain)
+    .accessibilityLabel(ClipStrings.albumLikeA11y)
   }
 }

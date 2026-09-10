@@ -1,5 +1,6 @@
 import { EventAlbumPhotoActions } from '../components/EventAlbumPhotoActions';
 import { EventAlbumPhotoAuthor } from '../components/EventAlbumPhotoAuthor';
+import { EventAlbumPhotoDeleteSheet } from '../components/EventAlbumPhotoDeleteSheet';
 import { EventAlbumPhotoImage } from '../components/EventAlbumPhotoImage';
 import { LocalToastOverlay } from '../components/LocalToastOverlay';
 import { useEventAlbumPhotoScreen } from '../hooks/useEventAlbumPhotoScreen';
@@ -19,11 +20,17 @@ export function EventAlbumPhotoScreenPage({ eventId, mediaId }: Props) {
     goBack,
     onLikePress,
     onDownloadPress,
+    onRemovePress,
+    closeRemoveConfirm,
+    confirmRemovePhoto,
+    isRemoveConfirmOpen,
+    isRemoving,
     t,
     photoUri,
     authorAvatarUri,
     liked,
     canLike,
+    canRemove,
     imageZoomStyle,
     imageGesture,
     onImageLayout,
@@ -63,14 +70,26 @@ export function EventAlbumPhotoScreenPage({ eventId, mediaId }: Props) {
           liked={liked}
           canLike={canLike}
           likes={photo.likes}
+          canRemove={canRemove}
           onDownloadPress={onDownloadPress}
           onLikePress={onLikePress}
+          onRemovePress={onRemovePress}
           downloadA11y={t('eventDetail.albumPhotoDownloadA11y')}
           likeA11y={t('eventDetail.albumLikeA11y')}
+          removeA11y={t('eventDetail.albumPhotoRemoveA11y')}
         />
       </View>
 
       <LocalToastOverlay />
+
+      {canRemove || isRemoveConfirmOpen ? (
+        <EventAlbumPhotoDeleteSheet
+          visible={isRemoveConfirmOpen}
+          isDeleting={isRemoving}
+          onClose={closeRemoveConfirm}
+          onConfirm={confirmRemovePhoto}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

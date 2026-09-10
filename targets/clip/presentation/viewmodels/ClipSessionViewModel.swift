@@ -11,6 +11,7 @@ final class ClipSessionViewModel: ObservableObject {
   @Published var isLoading = false
   @Published var errorMessage: String?
   @Published var mediaRevision = 0
+  @Published private(set) var hasUploadedPhoto = false
 
   private let repository: any ClipEventRepository
   private var handledInvitationCode: String?
@@ -20,11 +21,26 @@ final class ClipSessionViewModel: ObservableObject {
   }
 
   func handleInvocationURL(_ url: URL) {
-    guard let code = ClipURLParser.invitationCode(from: url) else {
-      event = nil
-      errorMessage = ClipStrings.eventNotFound
+    // let qrEntryURL = URL(string: "https://apprecap.onelink.me/P3tf/invite?code=GHYTFZ")!
+
+    if let code = ClipURLParser.invitationCode(from: url) {
+      Task { await loadEvent(code: code) }
       return
     }
+    // Experience URL is often `https://apprecap.onelink.me/P3tf` with no query.
+    // AppsFlyer UDL may still deliver `code` a moment later.
+    isLoading = true
+    errorMessage = nil
+    Task {
+      try? await Task.sleep(nanoseconds: 2_000_000_000)
+      if invitationCode == nil, event == nil {
+        isLoading = false
+        errorMessage = ClipStrings.eventNotFound
+      }
+    }
+  }
+
+  func handleResolvedInvitationCode(_ code: String) {
     Task { await loadEvent(code: code) }
   }
 
@@ -41,6 +57,8 @@ final class ClipSessionViewModel: ObservableObject {
       let loaded = try await repository.fetchEvent(invitationCode: upperCode)
       event = loaded
       guestSession = ClipKeychainStore.loadSession(eventId: loaded.id)
+      refreshUploadedPhotoFlag()
+      syncAnalyticsActor()
       if let guestSession {
         await ClipHTTPClient.shared.setCredentials(
           token: guestSession.token,
@@ -65,6 +83,8 @@ final class ClipSessionViewModel: ObservableObject {
     self.event = event
     self.guestSession = guestSession
     ClipKeychainStore.saveSession(guestSession)
+    refreshUploadedPhotoFlag()
+    syncAnalyticsActor()
     route = .camera(event.id)
   }
 
@@ -85,6 +105,8 @@ final class ClipSessionViewModel: ObservableObject {
     guard let eventId = event?.id else { return }
     ClipKeychainStore.deleteSession(eventId: eventId)
     guestSession = nil
+    hasUploadedPhoto = false
+    syncAnalyticsActor()
     route = .event(event?.id ?? route.eventId)
   }
 
@@ -93,8 +115,44 @@ final class ClipSessionViewModel: ObservableObject {
     route = .camera(event.id)
   }
 
+  func markPhotoUploaded() {
+    hasUploadedPhoto = true
+    guard let eventId = event?.id ?? guestSession?.eventId,
+          let name = guestSession?.name.trimmingCharacters(in: .whitespacesAndNewlines),
+          !name.isEmpty
+    else { return }
+    UserDefaults.standard.set(true, forKey: Self.uploadedPhotoKey(eventId: eventId, guestName: name))
+  }
+
+  private func refreshUploadedPhotoFlag() {
+    hasUploadedPhoto = Self.storedHasUploadedPhoto(
+      eventId: event?.id ?? guestSession?.eventId,
+      guestName: guestSession?.name
+    )
+  }
+
+  private static func storedHasUploadedPhoto(eventId: String?, guestName: String?) -> Bool {
+    guard let eventId, !eventId.isEmpty,
+          let name = guestName?.trimmingCharacters(in: .whitespacesAndNewlines),
+          !name.isEmpty
+    else { return false }
+    return UserDefaults.standard.bool(forKey: uploadedPhotoKey(eventId: eventId, guestName: name))
+  }
+
+  private static func uploadedPhotoKey(eventId: String, guestName: String) -> String {
+    "recap.clip.hasUploadedPhoto.\(eventId).\(guestName.lowercased())"
+  }
+
   func goToDownload() {
     route = .download(event?.id ?? route.eventId)
+  }
+
+  private func syncAnalyticsActor() {
+    ClipMixpanelClient.shared.setActor(
+      userId: guestSession.map { "clip:\($0.eventId):\($0.name)" },
+      role: guestSession == nil ? "clip_guest" : "clip_member",
+      authenticated: guestSession != nil
+    )
   }
 
   private static func loadMessage(for error: ClipAPIError) -> String {

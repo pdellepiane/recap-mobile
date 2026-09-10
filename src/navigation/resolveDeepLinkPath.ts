@@ -2,11 +2,9 @@
  * Maps external links into app route paths.
  *
  * Supported public paths intentionally match backend notification actions:
- * - `recap://events/:eventId`
- * - `recap://events/:eventId/ranking`
- * - `recap://events/:eventId/media`
- * - `recap://events/:eventId/media/:mediaId`
- * - `recap://events/:eventId/challenges/:challengeId`
+ * - `recap://event/:eventId` (and `/events/:eventId`)
+ * - `recap://event/:eventId/album` | `/ranking` | `/challenges` | `/guests`
+ * - `recap://events/:eventId/media` | `/media/:mediaId` | `/challenges/:challengeId`
  * - `recap://join?code=:code` or `recap://join/:code`
  * - `https://recap.sinenvolturas.com/join?code=:code`
  * - `https://apprecap.onelink.me/P3tf/invite?code=:code`
@@ -54,7 +52,11 @@ export function resolveActionPathFromDeepLink(value: string): string {
   }
 
   // Expo Router native-intent may pass custom scheme paths without a leading slash.
-  if (trimmed.startsWith('events/') || trimmed.startsWith('join')) {
+  if (
+    trimmed.startsWith('event/') ||
+    trimmed.startsWith('events/') ||
+    trimmed.startsWith('join')
+  ) {
     return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
   }
 

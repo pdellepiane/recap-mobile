@@ -30,6 +30,12 @@ enum CameraLens {
   }
 }
 
+enum ClipCameraCaptureFailure: String {
+  case notReady = "not_ready"
+  case avError = "av_error"
+  case emptyImage = "empty_image"
+}
+
 @MainActor
 final class CameraViewModel: NSObject, ObservableObject {
   @Published var permission: AVAuthorizationStatus = .notDetermined
@@ -72,8 +78,14 @@ final class CameraViewModel: NSObject, ObservableObject {
     }
   }
 
+  private var lastCaptureError: String?
+
   func capturePhoto() async -> UIImage? {
-    guard canCapture else { return nil }
+    lastCaptureError = nil
+    guard canCapture else {
+      lastCaptureError = permission != .authorized ? "permission_\(permission.rawValue)" : "hardware_unavailable"
+      return nil
+    }
     return await withCheckedContinuation { cont in
       continuation = cont
       let settings = AVCapturePhotoSettings()
@@ -81,10 +93,25 @@ final class CameraViewModel: NSObject, ObservableObject {
     }
   }
 
-  func captureAndSave() async -> Bool {
-    guard let image = await capturePhoto() else { return false }
+  func captureAndSave() async -> ClipCameraCaptureFailure? {
+    guard let image = await capturePhoto() else {
+      switch lastCaptureError {
+      case "hardware_unavailable":
+        return .notReady
+      case let value? where value.hasPrefix("permission_"):
+        return .notReady
+      case "empty_image":
+        return .emptyImage
+      default:
+        return .avError
+      }
+    }
     lastCapturedImage = image
-    return true
+    return nil
+  }
+
+  var captureFailureDetail: String {
+    lastCaptureError ?? "unknown"
   }
 
   func toggleCamera() {
@@ -181,8 +208,19 @@ extension CameraViewModel: AVCapturePhotoCaptureDelegate {
     didFinishProcessingPhoto photo: AVCapturePhoto,
     error: Error?
   ) {
+    if let error {
+      Task { @MainActor in
+        lastCaptureError = error.localizedDescription
+        continuation?.resume(returning: nil)
+        continuation = nil
+      }
+      return
+    }
     let image = photo.fileDataRepresentation().flatMap { UIImage(data: $0) }
     Task { @MainActor in
+      if image == nil {
+        lastCaptureError = "empty_image"
+      }
       continuation?.resume(returning: image)
       continuation = nil
     }

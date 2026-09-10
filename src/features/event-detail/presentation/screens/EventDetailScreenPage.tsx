@@ -173,7 +173,7 @@ export const EventDetailScreenPage = ({
             createChallengeLabel={createChallengeLabel}
           />
           <FloatingCameraFab onPress={onFabCameraPress} bottomOffset={cameraFabBottomOffset} />
-          {showAlbumFaceSearch && activeTab === EventDetailTab.Album ? (
+          {activeTab === EventDetailTab.Album ? (
             <EventDetailAlbumFaceSearchOverlays bottomOffset={faceSearchFabBottomOffset} />
           ) : null}
         </EventDetailAlbumFaceSearchProvider>

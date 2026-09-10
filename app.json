@@ -2,7 +2,7 @@
   "expo": {
     "name": "Recap",
     "slug": "recap",
-    "version": "1.0.5",
+    "version": "1.0.7",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "recap",
@@ -85,7 +85,9 @@
         }
       ],
       "@bacons/apple-targets",
-      "./plugins/withClipTargetProductName"
+      "./plugins/withClipTargetProductName",
+      "./plugins/withClipInfoPlistEnv",
+      "./plugins/withClipMixpanelPod"
     ],
     "experiments": {
       "typedRoutes": true,

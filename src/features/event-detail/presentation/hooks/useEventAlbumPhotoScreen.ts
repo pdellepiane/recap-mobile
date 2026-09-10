@@ -1,18 +1,29 @@
 import type { AlbumPhoto } from '../../data/eventAlbum';
+import { canDeleteEventAlbumPhoto } from '../../data/eventAlbumPhotoAccess';
 import {
   getCachedEventAlbumPhoto,
+  removeCachedEventAlbumPhoto,
   setCachedEventAlbumPhoto,
 } from '../../data/eventAlbumPhotoCache';
+import { getEventOrganizerStatus } from '../../data/eventOrganizer';
+import { useEventDetailRoute } from '../context/EventDetailRouteContext';
 import analytics from '@/src/core/analytics';
 import { eventRepository } from '@/src/core/di/container';
+import { isAbortError } from '@/src/core/http/isAbortError';
+import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
 import type { FetchEventMediaResult } from '@/src/features/events/data/repositories/EventRepository';
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
-import { appendRemoteImageEpoch, showShortUserMessage, useRemoteImageCacheEpoch } from '@/src/ui';
+import {
+  appendRemoteImageEpoch,
+  showShortUserMessage,
+  showSuccessToast,
+  useRemoteImageCacheEpoch,
+} from '@/src/ui';
 import { useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { cacheDirectory, downloadAsync } from 'expo-file-system/legacy';
 import * as MediaLibrary from 'expo-media-library';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 import { Gesture as NativeGesture } from 'react-native-gesture-handler';
 import { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
@@ -46,8 +57,13 @@ function applyAlbumPhotoLike(
 export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
   const { t } = useTranslation();
   const { goBack } = useCoordinator();
+  const { session } = useAuth();
+  const { event } = useEventDetailRoute();
   const mediaCacheEpoch = useRemoteImageCacheEpoch();
   const queryClient = useQueryClient();
+  const deletingRef = useRef(false);
+  const [isRemoveConfirmOpen, setIsRemoveConfirmOpen] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
   const photoQueryKey = albumPhotoQueryKey(eventId, mediaId);
   const photoQuery = useQuery({
     queryKey: photoQueryKey,
@@ -61,6 +77,7 @@ export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
     initialData: () => getCachedEventAlbumPhoto(eventId, mediaId),
   });
   const photo = photoQuery.data ?? null;
+  const isOrganizer = getEventOrganizerStatus(event, session?.user.id) === 'organizer';
   const likeMutation = useMutation({
     mutationFn: (photoId: string) => eventRepository.postEventMediaLike(eventId, photoId),
     onSuccess: (updated, photoId) => {
@@ -108,6 +125,75 @@ export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
     });
     likePhoto(photo.id);
   }, [likePhoto, photo]);
+
+  const removePhotoFromAlbumQueries = useCallback(
+    (photoId: string) => {
+      removeCachedEventAlbumPhoto(eventId, photoId);
+      queryClient.setQueryData<AlbumPhoto | null | undefined>(photoQueryKey, null);
+      queryClient.setQueryData<InfiniteData<FetchEventMediaResult, number>>(
+        eventAlbumQueryKey(eventId),
+        (data) => {
+          if (!data) {
+            return data;
+          }
+          return {
+            ...data,
+            pages: data.pages.map((page) => ({
+              ...page,
+              items: page.items.filter((item) => item.id !== photoId),
+            })),
+          };
+        },
+      );
+    },
+    [eventId, photoQueryKey, queryClient],
+  );
+
+  const onRemovePress = useCallback(() => {
+    if (!canDeleteEventAlbumPhoto(photo, isOrganizer) || deletingRef.current) {
+      return;
+    }
+    setIsRemoveConfirmOpen(true);
+  }, [isOrganizer, photo]);
+
+  const closeRemoveConfirm = useCallback(() => {
+    if (deletingRef.current) {
+      return;
+    }
+    setIsRemoveConfirmOpen(false);
+  }, []);
+
+  const confirmRemovePhoto = useCallback(() => {
+    if (!canDeleteEventAlbumPhoto(photo, isOrganizer) || deletingRef.current) {
+      return;
+    }
+    deletingRef.current = true;
+    setIsRemoving(true);
+    void analytics.trackEvent(analytics.events.tap_delete, {
+      what: 'album_photo_deleted',
+      why: 'user_request',
+    });
+    void (async () => {
+      try {
+        const ok = await eventRepository.deleteEventMedia(eventId, photo.id);
+        if (!ok) {
+          showShortUserMessage(t('eventDetail.albumPhotoDeleteError'));
+          return;
+        }
+        setIsRemoveConfirmOpen(false);
+        removePhotoFromAlbumQueries(photo.id);
+        showSuccessToast(t('eventDetail.albumPhotoDeleteSuccess'));
+        goBack();
+      } catch (error) {
+        if (!isAbortError(error)) {
+          showShortUserMessage(t('eventDetail.albumPhotoDeleteError'));
+        }
+      } finally {
+        deletingRef.current = false;
+        setIsRemoving(false);
+      }
+    })();
+  }, [eventId, goBack, isOrganizer, photo, removePhotoFromAlbumQueries, t]);
 
   const onDownloadPress = useCallback(async () => {
     if (!photo?.uri || !cacheDirectory) {
@@ -289,17 +375,25 @@ export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
     [mediaCacheEpoch, photo?.authorAvatarUrl],
   );
 
+  const canRemove = canDeleteEventAlbumPhoto(photo, isOrganizer);
+
   return {
     photo,
     isLoading: photoQuery.isPending && !photo,
     goBack,
     onLikePress,
     onDownloadPress,
+    onRemovePress,
+    closeRemoveConfirm,
+    confirmRemovePhoto,
+    isRemoveConfirmOpen,
+    isRemoving,
     t,
     photoUri,
     authorAvatarUri,
     liked: photo?.likedByMe === true,
     canLike: photo ? !photo.id.startsWith('local-') : false,
+    canRemove,
     imageZoomStyle,
     imageGesture,
     onImageLayout,

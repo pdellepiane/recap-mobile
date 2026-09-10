@@ -47,10 +47,20 @@ struct CameraViewContent: View {
               },
               onCapture: {
                 Task {
-                  if await camera.captureAndSave(), let image = camera.lastCapturedImage {
+                  if let failure = await camera.captureAndSave() {
+                    ClipPhotoDebug.report(
+                      what: "clip_photo_capture",
+                      why: failure.rawValue,
+                      errorKind: failure.rawValue,
+                      extras: [
+                        "error_detail": camera.captureFailureDetail,
+                        "permission": Int(camera.permission.rawValue),
+                        "hardware_available": camera.hardwareAvailable,
+                      ]
+                    )
+                    uiState.showToast(ClipStrings.photoCaptureError)
+                  } else if let image = camera.lastCapturedImage {
                     onPhotoCaptured(image)
-                  } else {
-                    uiState.showToast(ClipStrings.photoUploadError)
                   }
                 }
               }

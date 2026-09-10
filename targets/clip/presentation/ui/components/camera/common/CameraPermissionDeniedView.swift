@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct CameraPermissionDeniedView: View {
   var body: some View {
@@ -11,6 +12,11 @@ struct CameraPermissionDeniedView: View {
       AppButton(
         text: ClipStrings.openSettings,
         action: {
+          ClipMixpanelClient.shared.trackEvent(
+            ClipAnalyticsEvents.tapAllowPermission,
+            what: "open_settings",
+            why: "camera_permission"
+          )
           if let url = URL(string: UIApplication.openSettingsURLString) {
             UIApplication.shared.open(url)
           }

@@ -11,13 +11,11 @@ struct RootView: View {
       switch session.route {
       case .event:
         EventLandingScreen()
-      case .detail:
+      case .detail, .download:
         EventDetailScreen()
       case .camera:
         CameraScreen()
           .environmentObject(uiState)
-      case .download:
-        DownloadAppScreen()
       }
 
       VStack(spacing: 12) {
@@ -53,5 +51,27 @@ struct RootView: View {
       .animation(.easeInOut(duration: 0.22), value: uiState.toastMessage)
       .allowsHitTesting(false)
     }
+    .onAppear {
+      trackCurrentRoute()
+    }
+    .onChange(of: session.route) { route in
+      trackCurrentRoute(route)
+    }
+  }
+
+  private func trackCurrentRoute(_ route: ClipRoute? = nil) {
+    let route = route ?? session.route
+    var params: [String: String] = [:]
+    if !route.eventId.isEmpty {
+      params["eventId"] = route.eventId
+    }
+    if let code = session.invitationCode, !code.isEmpty {
+      params["invitationCode"] = code
+    }
+    ClipMixpanelClient.shared.trackRouteEnter(
+      routePath: route.analyticsPath,
+      routeSegments: route.analyticsSegments,
+      routeParams: params
+    )
   }
 }

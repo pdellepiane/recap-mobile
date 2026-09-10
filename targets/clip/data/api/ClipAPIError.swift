@@ -26,4 +26,25 @@ extension ClipAPIError {
     }
     return nil
   }
+
+  var analyticsKind: String {
+    switch self {
+    case .notFound: return "not_found"
+    case .nameRequired: return "name_required"
+    case .unauthorized: return "unauthorized"
+    case .invalidResponse: return "invalid_response"
+    case .decodingFailed: return "decoding_failed"
+    case .missingInvitationCode: return "missing_invitation_code"
+    case .requestFailed(let statusCode, _): return "http_\(statusCode)"
+    }
+  }
+
+  var analyticsMessage: String {
+    switch self {
+    case .requestFailed(_, let message):
+      return message?.nilIfEmpty ?? analyticsKind
+    default:
+      return analyticsKind
+    }
+  }
 }

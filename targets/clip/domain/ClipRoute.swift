@@ -12,4 +12,30 @@ enum ClipRoute: Hashable {
       return id
     }
   }
+
+  var analyticsPath: String {
+    switch self {
+    case .event:
+      return "/clip/event"
+    case .detail:
+      return "/clip/event-detail"
+    case .camera:
+      return "/clip/camera"
+    case .download:
+      return "/clip/download"
+    }
+  }
+
+  var analyticsSegments: [String] {
+    switch self {
+    case .event:
+      return ["clip", "event"]
+    case .detail:
+      return ["clip", "event-detail"]
+    case .camera:
+      return ["clip", "camera"]
+    case .download:
+      return ["clip", "download"]
+    }
+  }
 }

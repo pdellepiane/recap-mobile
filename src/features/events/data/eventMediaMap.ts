@@ -59,17 +59,24 @@ export function mapEventMediaApiToStorySlides(items: EventMediaApiItem[]): Event
     }));
 }
 
+function mapAlbumPhoto(r: EventMediaApiItem): AlbumPhoto {
+  const thumbnailPath = r.thumbnail_path?.trim();
+  return {
+    id: String(r.id),
+    uri: resolveApiAssetUrl(r.path),
+    aspectRatio: 1,
+    authorShort: mediaAuthorShort(r),
+    authorAvatarUrl: undefined,
+    likes: normalizeMediaLikesCount(r.likes_count),
+    ...(r.liked_by_me === true ? { likedByMe: true } : {}),
+    ...(r.can_delete === true ? { canDelete: true } : {}),
+    ...(thumbnailPath ? { thumbnailUri: resolveApiAssetUrl(thumbnailPath) } : {}),
+  };
+}
+
 /** Maps GET /api/events/:id/media rows to album grid items (newest first). */
 export function mapEventMediaApiToAlbumPhotos(items: EventMediaApiItem[]): AlbumPhoto[] {
   return photoMediaItems(items)
     .sort((a, b) => compareMediaByCreatedAt(a, b, true))
-    .map((r) => ({
-      id: String(r.id),
-      uri: resolveApiAssetUrl(r.path),
-      aspectRatio: 1,
-      authorShort: mediaAuthorShort(r),
-      authorAvatarUrl: undefined,
-      likes: normalizeMediaLikesCount(r.likes_count),
-      ...(r.liked_by_me === true ? { likedByMe: true } : {}),
-    }));
+    .map(mapAlbumPhoto);
 }

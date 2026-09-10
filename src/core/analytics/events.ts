@@ -88,6 +88,7 @@ export const ANALYTICS_EVENTS = {
   // Error Handling
   tap_retry: 'tap_retry',
   tap_resend: 'tap_resend',
+  error_occurred: 'error_occurred',
 
   // Notifications & Alerts
   tap_notification: 'tap_notification',
@@ -136,6 +137,7 @@ export const ANALYTICS_EVENTS = {
 
   // QR Code
   tap_download_qr: 'tap_download_qr',
+  tap_download_app: 'tap_download_app',
 
   // Navigation within screens
   tap_next: 'tap_next',

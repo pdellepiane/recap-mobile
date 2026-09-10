@@ -26,7 +26,7 @@ export function FloatingAlbumFaceSearchFab({
 }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const bottom = (respectBottomSafeArea ? insets.bottom + 24 : 24) + bottomOffset;
+  const bottom = (respectBottomSafeArea ? insets.bottom : 24) + bottomOffset;
   const accessibilityLabel = t('eventDetail.albumFaceSearchFabA11y');
   const [showTooltip, setShowTooltip] = useState(false);
 

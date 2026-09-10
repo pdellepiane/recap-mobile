@@ -3,6 +3,7 @@ import SwiftUI
 struct EventDetailChallengeCard: View {
   let challenge: ClipChallenge
   let listPosition: Int
+  var compact: Bool = false
   var onPress: () -> Void
 
   private var isQuiz: Bool { challenge.kind == .quiz }
@@ -26,15 +27,19 @@ struct EventDetailChallengeCard: View {
             .font(AppTheme.Typography.signikaSemiBold(16))
             .foregroundColor(isQuiz ? AppTheme.Colors.brandLight : AppTheme.Colors.shutterActive)
 
-          Text(ClipStrings.responseCount(challenge.responsesCount))
-            .font(AppTheme.Typography.signikaLight(16))
-            .foregroundColor(AppTheme.Colors.textPrimary)
+          if !compact {
+            Text(ClipStrings.responseCount(challenge.responsesCount))
+              .font(AppTheme.Typography.signikaLight(16))
+              .foregroundColor(AppTheme.Colors.textPrimary)
+          }
         }
         Text(challenge.question)
-          .font(AppTheme.Typography.signikaRegular(20))
+          .font(AppTheme.Typography.signikaRegular(compact ? 16 : 20))
           .foregroundColor(AppTheme.Colors.textPrimary)
           .multilineTextAlignment(.leading)
-          .fixedSize(horizontal: false, vertical: true)
+          .lineLimit(compact ? 1 : nil)
+          .truncationMode(.tail)
+          .fixedSize(horizontal: false, vertical: !compact)
           .frame(maxWidth: .infinity, alignment: .leading)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -47,7 +52,7 @@ struct EventDetailChallengeCard: View {
     }
     .padding(.trailing, 25)
     .padding(.leading, 18)
-    .frame(maxWidth: .infinity, minHeight: 100, alignment: .leading)
+    .frame(maxWidth: .infinity, minHeight: compact ? 84 : 100, alignment: .leading)
     .background(alignment: .bottomLeading) {
       Image(isQuiz ? "reto-quiz-corner" : "reto-photo-corner")
         .resizable()

@@ -24,6 +24,11 @@ struct EventDetailTabs: View {
   private func tabButton(title: String, tab: EventDetailViewModel.Tab, showDot: Bool) -> some View {
     let isActive = activeTab == tab
     return Button {
+      ClipMixpanelClient.shared.trackEvent(
+        ClipAnalyticsEvents.switchEventDetailTab,
+        what: tab == .album ? "album" : "challenges",
+        why: "user_navigation"
+      )
       activeTab = tab
     } label: {
       HStack(spacing: 6) {

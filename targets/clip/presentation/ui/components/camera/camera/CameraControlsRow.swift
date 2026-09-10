@@ -12,7 +12,7 @@ struct CameraControlsRow: View {
 
   var body: some View {
     HStack(alignment: .center, spacing: 0) {
-      AppButtonIcon(imageName: "flash-icon", action: onToggleFlash, size: AppTheme.CameraMetrics.controlSize, iconSize: AppTheme.CameraMetrics.controlIconSize, backgroundColor: AppTheme.Colors.cameraControlOverlay, accessibilityLabel: ClipStrings.flash)
+      AppButtonIcon(imageName: "flash-icon", action: onToggleFlash, size: AppTheme.CameraMetrics.controlSize, iconSize: AppTheme.CameraMetrics.controlIconSize, backgroundColor: AppTheme.Colors.cameraControlOverlay, accessibilityLabel: ClipStrings.flash, trackingEvent: ClipAnalyticsEvents.toggleCameraFlash, trackingWhat: "flash_toggle", trackingWhy: "camera_setting")
       .disabled(!isFlashAvailable)
       .opacity(isFlashAvailable ? 1 : AppTheme.CameraMetrics.controlIconMutedOpacity)
       
@@ -22,13 +22,20 @@ struct CameraControlsRow: View {
       
       Spacer(minLength: 0)
       
-      AppButtonIcon(imageName: "switch-icon", action: onToggleFacing, size: AppTheme.CameraMetrics.controlSize, iconSize: AppTheme.CameraMetrics.controlIconSize, backgroundColor: AppTheme.Colors.cameraControlOverlay, accessibilityLabel: ClipStrings.switchCamera)
+      AppButtonIcon(imageName: "switch-icon", action: onToggleFacing, size: AppTheme.CameraMetrics.controlSize, iconSize: AppTheme.CameraMetrics.controlIconSize, backgroundColor: AppTheme.Colors.cameraControlOverlay, accessibilityLabel: ClipStrings.switchCamera, trackingEvent: ClipAnalyticsEvents.toggleCameraFacing, trackingWhat: "camera_facing_toggle", trackingWhy: "camera_setting")
     }
     .padding(.horizontal, AppTheme.CameraMetrics.controlsHorizontalInset)
   }
 
   private var shutterButton: some View {
-    Button(action: onCapture) {
+    Button(action: {
+      ClipMixpanelClient.shared.trackEvent(
+        ClipAnalyticsEvents.tapCameraCapture,
+        what: "clip_shutter",
+        why: "camera_capture"
+      )
+      onCapture()
+    }) {
       ZStack {
         Circle()
           .stroke(AppTheme.Colors.shutterActive, lineWidth: AppTheme.CameraMetrics.shutterBorderWidth)

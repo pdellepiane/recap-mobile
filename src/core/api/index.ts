@@ -28,6 +28,7 @@ export type {
   EventDetailData,
   EventDetailGuestsPayload,
   EventMediaApiItem,
+  EventMediaDeleteResponse,
   EventMediaLikeData,
   EventMediaLikeResponse,
   EventMediaListResponse,

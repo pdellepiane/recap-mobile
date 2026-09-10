@@ -8,13 +8,17 @@ export type EventMediaApiItem = {
   id: number;
   type: string;
   path: string;
+  thumbnail_path?: string;
+  duration_seconds?: number;
+  processing_status?: string;
   event_id: number;
   guest_id?: number;
+  host_id?: number;
   guest?: EventMediaApiGuest | null;
-  event_challenge_answer_photo_id?: number | null;
   /** API may return a number or a numeric string. */
   likes_count?: number | string | null;
   liked_by_me?: boolean;
+  can_delete?: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -77,6 +81,14 @@ export type EventMediaLikeResponse = {
   status: boolean;
   errors: unknown;
   error: string | null;
+};
+
+/** DELETE /api/events/:id/media/:mediaId */
+export type EventMediaDeleteResponse = {
+  data?: unknown;
+  status: boolean;
+  errors?: unknown;
+  error?: string | null;
 };
 
 /** POST /api/events/:id/media/search — matched media rows (similarity order). */

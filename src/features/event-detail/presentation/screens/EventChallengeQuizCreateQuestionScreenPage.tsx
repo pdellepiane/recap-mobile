@@ -1,3 +1,4 @@
+import { LocalToastOverlay } from '../components/LocalToastOverlay';
 import { EventChallengeQuizCreateQuestionView } from '../components/quiz/EventChallengeQuizCreateQuestionView';
 import { useEventChallengeQuizCreateQuestionScreen } from '../hooks/useEventChallengeQuizCreateQuestionScreen';
 import { useTranslation } from '@/src/i18n';
@@ -37,6 +38,7 @@ export function EventChallengeQuizCreateQuestionScreenPage({
     return (
       <View style={styles.loadingRoot}>
         <ActivityIndicator size="large" color={colors.states.active} />
+        <LocalToastOverlay />
       </View>
     );
   }
@@ -53,39 +55,46 @@ export function EventChallengeQuizCreateQuestionScreenPage({
   ];
 
   return (
-    <EventChallengeQuizCreateQuestionView
-      kicker={
-        isEditMode
-          ? t('eventDetail.createQuizEditChallengeKicker')
-          : t('eventDetail.createQuizNewChallengeKicker')
-      }
-      question={question.text}
-      questionPlaceholder={t('eventDetail.createQuizQuestionPlaceholder')}
-      questionAccessibilityLabel={t('eventDetail.createQuizQuestionLabel')}
-      onQuestionChange={onQuestionChange}
-      allowFreeText={question.allowFreeText}
-      answerOptions={question.answerOptions}
-      correctOptionId={question.correctOptionId}
-      slotLabels={slotLabels}
-      canFinish={canFinish}
-      finishButtonTitle={
-        isEditMode
-          ? t('eventDetail.createQuizUpdateChallenge')
-          : t('eventDetail.createQuizFinishChallenge')
-      }
-      editingOption={editingOption}
-      modalInitialCorrect={modalInitialCorrect}
-      onAllowFreeTextChange={onAllowFreeTextChange}
-      onAnswerPress={onAnswerPress}
-      onTrash={onTrash}
-      onFinish={onFinish}
-      onCloseModal={onCloseModal}
-      onSaveAnswerEdit={onSaveAnswerEdit}
-    />
+    <View style={styles.root}>
+      <EventChallengeQuizCreateQuestionView
+        kicker={
+          isEditMode
+            ? t('eventDetail.createQuizEditChallengeKicker')
+            : t('eventDetail.createQuizNewChallengeKicker')
+        }
+        question={question.text}
+        questionPlaceholder={t('eventDetail.createQuizQuestionPlaceholder')}
+        questionAccessibilityLabel={t('eventDetail.createQuizQuestionLabel')}
+        onQuestionChange={onQuestionChange}
+        allowFreeText={question.allowFreeText}
+        answerOptions={question.answerOptions}
+        correctOptionId={question.correctOptionId}
+        slotLabels={slotLabels}
+        canFinish={canFinish}
+        finishButtonTitle={
+          isEditMode
+            ? t('eventDetail.createQuizUpdateChallenge')
+            : t('eventDetail.createQuizFinishChallenge')
+        }
+        editingOption={editingOption}
+        modalInitialCorrect={modalInitialCorrect}
+        onAllowFreeTextChange={onAllowFreeTextChange}
+        onAnswerPress={onAnswerPress}
+        onTrash={onTrash}
+        onFinish={onFinish}
+        onCloseModal={onCloseModal}
+        onSaveAnswerEdit={onSaveAnswerEdit}
+      />
+      <LocalToastOverlay />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: colors.background.primary,
+  },
   loadingRoot: {
     flex: 1,
     backgroundColor: colors.background.primary,

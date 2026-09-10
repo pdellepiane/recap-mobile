@@ -26,10 +26,12 @@ struct EventDetailHeroHeader: View {
           size: AppTheme.EventDetailMetrics.profileButtonSize,
           backgroundColor: AppTheme.Colors.backgroundPrimary,
           accessibilityLabel: ClipStrings.logout,
+          trackingEvent: ClipAnalyticsEvents.tapLogout,
+          trackingWhat: "clip_logout",
+          trackingWhy: "user_logout"
         )
-         .padding(.top, topInset + AppTheme.EventDetailMetrics.profileTopPadding)
-         .padding(.trailing, AppTheme.EventDetailMetrics.profileTrailing)
-        
+        .padding(.top, topInset + AppTheme.EventDetailMetrics.profileTopPadding)
+        .padding(.trailing, AppTheme.EventDetailMetrics.profileTrailing)
       }
 
       CircleAvatar(imageUrl: coverImageUrl)
@@ -57,13 +59,8 @@ private struct CircleAvatar: View {
   var body: some View {
     Group {
       if let imageUrl, let url = URL(string: imageUrl) {
-        AsyncImage(url: url) { phase in
-          switch phase {
-          case .success(let image):
-            image.resizable().scaledToFill()
-          default:
-            AppTheme.Colors.backgroundElevated
-          }
+        ClipRemoteImage(url: url) {
+          AppTheme.Colors.backgroundElevated
         }
       } else {
         AppTheme.Colors.backgroundElevated

@@ -6,71 +6,48 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { RectButton } from 'react-native-gesture-handler';
 
 type Props = {
-  onEditPress: () => void;
-  onDeletePress: () => void;
+  side: 'left' | 'right';
+  onPress: () => void;
+  icon: any;
+  label: string;
+  a11yLabel: string;
+  style: any;
 };
 
-/** Right-side actions revealed by swiping a challenge row left (host edit/delete). */
-export function EventChallengeListCardSwipeActions({ onEditPress, onDeletePress }: Props) {
-  const { t } = useTranslation();
-  const editLabel = t('eventDetail.challengeSwipeEdit');
-  const deleteLabel = t('eventDetail.challengeSwipeDelete');
-
+/** Swipe action button - 50% width, auto-triggers on swipe release or requires click. */
+export function EventChallengeListCardSwipeActions({
+  side,
+  onPress,
+  icon,
+  label,
+  a11yLabel,
+  style,
+}: Props) {
   return (
-    <View style={styles.row}>
-      <RectButton
-        onPress={onEditPress}
-        style={[styles.action, styles.edit]}
-        accessibilityRole="button"
-        accessibilityLabel={t('eventDetail.challengeSwipeEditA11y')}
-      >
-        <Image
-          source={images.common.edit}
-          style={styles.icon}
-          resizeMode="contain"
-          tintColor={colors.neutral.primary}
-          accessibilityElementsHidden
-        />
-        <Text style={styles.label}>{editLabel}</Text>
-      </RectButton>
-      <RectButton
-        onPress={onDeletePress}
-        style={[styles.action, styles.remove]}
-        accessibilityRole="button"
-        accessibilityLabel={t('eventDetail.challengeSwipeDeleteA11y')}
-      >
-        <Image
-          source={images.common.remove}
-          style={styles.icon}
-          resizeMode="contain"
-          tintColor={colors.neutral.primary}
-          accessibilityElementsHidden
-        />
-        <Text style={styles.label}>{deleteLabel}</Text>
-      </RectButton>
-    </View>
+    <RectButton
+      onPress={onPress}
+      style={[styles.action, style]}
+      accessibilityRole="button"
+      accessibilityLabel={a11yLabel}
+    >
+      <Image
+        source={icon}
+        style={styles.icon}
+        resizeMode="contain"
+        tintColor={colors.neutral.primary}
+        accessibilityElementsHidden
+      />
+      <Text style={styles.label}>{label}</Text>
+    </RectButton>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    width: 152,
-    height: '100%',
-  },
   action: {
-    width: 76,
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-  },
-  edit: {
-    backgroundColor: colors.states.warning,
-  },
-  remove: {
-    backgroundColor: colors.states.error,
-    borderTopRightRadius: radii.card,
-    borderBottomRightRadius: radii.card,
   },
   icon: {
     width: 22,

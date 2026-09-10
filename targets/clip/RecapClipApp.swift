@@ -8,7 +8,8 @@ struct RecapClipApp: App {
 
   init() {
     ClipFontRegistry.registerIfNeeded()
-    ClipAppsFlyerService.configureIfNeeded()
+    ClipAppsFlyerService.shared.configureIfNeeded()
+    ClipMixpanelClient.shared.configureIfNeeded()
   }
 
   var body: some Scene {
@@ -16,6 +17,11 @@ struct RecapClipApp: App {
       RootView()
         .environmentObject(session)
         .preferredColorScheme(.dark)
+        .onAppear {
+          ClipAppsFlyerService.shared.onInvitationCode = { code in
+            session.handleResolvedInvitationCode(code)
+          }
+        }
         .onOpenURL { url in
           // QR code scan via native camera app (has priority over bootstrap)
           if lastHandledURL != url {
@@ -25,7 +31,7 @@ struct RecapClipApp: App {
         }
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
           // AppsFlyer App Clip attribution (must run before routing).
-          ClipAppsFlyerService.continueUserActivity(activity)
+          ClipAppsFlyerService.shared.continueUserActivity(activity)
           // Universal link from QR code or other sources
           if let url = activity.webpageURL, lastHandledURL != url {
             lastHandledURL = url
@@ -34,7 +40,10 @@ struct RecapClipApp: App {
         }
         .onChange(of: scenePhase) { phase in
           if phase == .active {
-            ClipAppsFlyerService.start()
+            ClipAppsFlyerService.shared.start()
+          }
+          if phase == .background {
+            ClipMixpanelClient.shared.flush()
           }
         }
     }

@@ -32,17 +32,10 @@ struct EventAlbumPhotoImage: View {
   @ViewBuilder
   private var photo: some View {
     if let url = URL(string: imageUrl) {
-      AsyncImage(url: url) { phase in
-        switch phase {
-        case .success(let image):
-          image
-            .resizable()
-            .scaledToFit()
-        default:
-          ProgressView()
-            .progressViewStyle(.circular)
-            .tint(AppTheme.Colors.accentPrimary)
-        }
+      ClipRemoteImage(url: url, contentMode: .fit) {
+        ProgressView()
+          .progressViewStyle(.circular)
+          .tint(AppTheme.Colors.accentPrimary)
       }
     } else {
       AppTheme.Colors.backgroundTertiary

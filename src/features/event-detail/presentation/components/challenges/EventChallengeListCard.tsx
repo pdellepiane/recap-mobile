@@ -1,17 +1,13 @@
-import { EventChallengeKind, type EventChallenge } from '../../../data/eventChallenges';
+import { type EventChallenge } from '../../../data/eventChallenges';
 import { EventChallengeCardBody } from './EventChallengeCardBody';
 import { EventChallengeListCardSwipeActions } from './EventChallengeListCardSwipeActions';
+import { useEventChallengeListCard } from './useEventChallengeListCard';
 import { images } from '@/src/assets/images';
 import { useTranslation } from '@/src/i18n';
 import { colors, radii } from '@/src/ui';
-import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { memo, useCallback } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { RectButton, Swipeable } from 'react-native-gesture-handler';
-
-function accessibilitySummary(challenge: EventChallenge) {
-  const q = challenge.question?.trim();
-  return q ? q : challenge.title;
-}
 
 type Props = {
   challenge: EventChallenge;
@@ -36,53 +32,60 @@ export const EventChallengeListCard = memo(function EventChallengeListCard({
   canSwipeToManage = false,
 }: Props) {
   const { t } = useTranslation();
-  const swipeableRef = useRef<Swipeable>(null);
-  const [isSwipeOpen, setIsSwipeOpen] = useState(false);
-  const isQuiz = useMemo(() => challenge.kind === EventChallengeKind.Quiz, [challenge.kind]);
-  const isCompleted = useMemo(
-    () => Object.prototype.hasOwnProperty.call(completedByChallengeId, challenge.id),
-    [challenge.id, completedByChallengeId],
-  );
-  const pointsShown = useMemo(
-    () => (isCompleted ? (completedByChallengeId[challenge.id] ?? 0) : 0),
-    [challenge.id, completedByChallengeId, isCompleted],
-  );
-  const zeroPoints = useMemo(() => isCompleted && pointsShown === 0, [isCompleted, pointsShown]);
-  const accessibilityLabel = useMemo(() => {
-    const summary = accessibilitySummary(challenge);
-    if (isCompleted) {
-      return t('challenges.completedWithSummary', { summary });
-    }
-    return t('challenges.challengeA11yLine', { n: listPosition, summary });
-  }, [challenge, isCompleted, listPosition, t]);
-  const canSwipe = canSwipeToManage && Boolean(onEditPress && onDeletePress);
-
-  const onPress = useCallback(() => {
-    if (isSwipeOpen) {
-      swipeableRef.current?.close();
-      return;
-    }
-    if (!isCompleted) {
-      onChallengePress?.(challenge);
-    }
-  }, [challenge, isCompleted, isSwipeOpen, onChallengePress]);
-
-  const handleEdit = useCallback(() => {
-    swipeableRef.current?.close();
-    onEditPress?.(challenge);
-  }, [challenge, onEditPress]);
-
-  const handleDelete = useCallback(() => {
-    swipeableRef.current?.close();
-    onDeletePress?.(challenge);
-  }, [challenge, onDeletePress]);
+  const {
+    swipeableRef,
+    setIsSwipeOpen,
+    isQuiz,
+    isCompleted,
+    pointsShown,
+    zeroPoints,
+    accessibilityLabel,
+    canSwipe,
+    onPress,
+    handleEdit,
+    handleDeleteClick,
+  } = useEventChallengeListCard({
+    challenge,
+    listPosition,
+    completedByChallengeId,
+    onChallengePress,
+    onEditPress,
+    onDeletePress,
+    canSwipeToManage,
+  });
 
   const renderRightActions = useCallback(
     () =>
       canSwipe ? (
-        <EventChallengeListCardSwipeActions onEditPress={handleEdit} onDeletePress={handleDelete} />
+        <View style={styles.swipeActionsRow}>
+          <EventChallengeListCardSwipeActions
+            side="right"
+            onPress={handleEdit}
+            icon={images.common.edit}
+            label={t('eventDetail.challengeSwipeEdit')}
+            a11yLabel={t('eventDetail.challengeSwipeEditA11y')}
+            style={styles.actionEdit}
+          />
+        </View>
       ) : null,
-    [canSwipe, handleDelete, handleEdit],
+    [canSwipe, handleEdit, t],
+  );
+
+  const renderLeftActions = useCallback(
+    () =>
+      canSwipe ? (
+        <View style={styles.swipeActionsRow}>
+          <EventChallengeListCardSwipeActions
+            side="left"
+            onPress={handleDeleteClick}
+            icon={images.common.remove}
+            label={t('eventDetail.challengeSwipeDelete')}
+            a11yLabel={t('eventDetail.challengeSwipeDeleteA11y')}
+            style={styles.actionDelete}
+          />
+        </View>
+      ) : null,
+    [canSwipe, handleDeleteClick, t],
   );
 
   const card = (
@@ -140,12 +143,16 @@ export const EventChallengeListCard = memo(function EventChallengeListCard({
       <Swipeable
         ref={swipeableRef}
         renderRightActions={renderRightActions}
+        renderLeftActions={renderLeftActions}
         overshootRight={false}
+        overshootLeft={false}
         friction={1}
         rightThreshold={40}
+        leftThreshold={40}
         enableTrackpadTwoFingerGesture
         onSwipeableOpen={() => setIsSwipeOpen(true)}
         onSwipeableClose={() => setIsSwipeOpen(false)}
+        onSwipeableRightOpen={handleEdit}
       >
         {card}
       </Swipeable>
@@ -167,7 +174,6 @@ const styles = StyleSheet.create({
     paddingRight: 14,
     gap: 12,
   },
-  /** Incomplete rows: corner art is absolutely positioned; clip to card and keep min height. */
   cardWithDecor: {
     position: 'relative',
     overflow: 'hidden',
@@ -184,10 +190,21 @@ const styles = StyleSheet.create({
     height: 96,
     zIndex: 0,
   },
-  /** Right side, vertically centered (row `alignItems: 'center'`). */
   rowChevron: {
     width: 22,
     height: 22,
     zIndex: 1,
+  },
+  swipeActionsRow: {
+    flex: 1,
+    flexDirection: 'row',
+  },
+  actionEdit: {
+    backgroundColor: colors.states.warning,
+  },
+  actionDelete: {
+    backgroundColor: colors.states.error,
+    borderTopLeftRadius: radii.card,
+    borderBottomLeftRadius: radii.card,
   },
 });

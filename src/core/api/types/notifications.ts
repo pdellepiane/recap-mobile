@@ -32,7 +32,8 @@ export type GuestNotificationType =
   | 'ranking_position_changed'
   | 'event_started'
   | 'event_starting_soon'
-  | 'event_recap_active';
+  | 'event_recap_active'
+  | 'event_datetime_changed';
 
 /** Host notifications */
 export type HostNotificationType =

@@ -20,13 +20,8 @@ struct EventAlbumPhotoAuthor: View {
   @ViewBuilder
   private var avatar: some View {
     if let avatarUrl, let url = URL(string: avatarUrl) {
-      AsyncImage(url: url) { phase in
-        switch phase {
-        case .success(let image):
-          image.resizable().scaledToFill()
-        default:
-          placeholder
-        }
+      ClipRemoteImage(url: url) {
+        placeholder
       }
       .frame(width: avatarSize, height: avatarSize)
       .clipShape(Circle())

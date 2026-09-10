@@ -314,8 +314,8 @@ export function useEventDetailScreen({
   const hostsLine = useMemo(() => hostsLineForDetailView(event), [event]);
   const organizerGuestList = useMemo(() => organizerGuestListCounts(event), [event]);
   const isEventLiveForCamera = useMemo(
-    () => isEventDetailCameraFabVisible(event?.date, new Date()),
-    [event?.date],
+    () => isEventDetailCameraFabVisible(event?.date, isOrganizer, new Date()),
+    [event?.date, isOrganizer],
   );
 
   // --- Handlers

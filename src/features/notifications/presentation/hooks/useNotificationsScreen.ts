@@ -71,7 +71,7 @@ export function useNotificationsScreen(): {
   onRefresh: () => void;
   onLoadMore: () => void;
 } {
-  const { goToPushRedirect } = useCoordinator();
+  const { goToEventDetail, goToPushRedirect } = useCoordinator();
   const queryClient = useQueryClient();
   const {
     data,
@@ -133,8 +133,11 @@ export function useNotificationsScreen(): {
         goToPushRedirect(item.action);
         return;
       }
+      if (item.eventId) {
+        goToEventDetail(item.eventId, item.targetTab);
+      }
     },
-    [goToPushRedirect, markRead],
+    [goToEventDetail, goToPushRedirect, markRead],
   );
 
   return {

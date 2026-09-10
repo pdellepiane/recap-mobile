@@ -3,11 +3,21 @@ import { useTranslation } from '@/src/i18n';
 import { colors } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
 import type { RefObject } from 'react';
-import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  Image,
+  InputAccessoryView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
 const LIME = colors.accent[500];
 const PLUS_DISABLED = colors.quizCreate.plusDisabled;
 const PHOTO_ICON_TINT = colors.accent[500];
+const KEYBOARD_ACCESSORY_ID = 'event-challenge-photo-create-prompt';
 
 type Props = {
   inputRef: RefObject<TextInput | null>;
@@ -25,6 +35,14 @@ export function EventChallengePhotoCreateComposerOpen({
   onCommit,
 }: Props) {
   const { t } = useTranslation();
+  const keyboardSubmitLabel = t('eventDetail.createPhotoKeyboardSubmit');
+
+  const onKeyboardSubmit = () => {
+    if (!canCommitDraft) {
+      return;
+    }
+    onCommit();
+  };
 
   return (
     <View style={styles.composerOpen}>
@@ -46,9 +64,16 @@ export function EventChallengePhotoCreateComposerOpen({
             onChangeText={setDraft}
             style={styles.composerInput}
             placeholderTextColor={colors.neutral.tertiary}
+            autoFocus
             multiline
             maxLength={180}
             selectionColor={colors.neutral.primary}
+            returnKeyType="done"
+            returnKeyLabel={keyboardSubmitLabel}
+            submitBehavior="blurAndSubmit"
+            enablesReturnKeyAutomatically
+            onSubmitEditing={onKeyboardSubmit}
+            inputAccessoryViewID={Platform.OS === 'ios' ? KEYBOARD_ACCESSORY_ID : undefined}
           />
         </View>
         <Pressable
@@ -69,6 +94,31 @@ export function EventChallengePhotoCreateComposerOpen({
           />
         </Pressable>
       </View>
+      {Platform.OS === 'ios' ? (
+        <InputAccessoryView nativeID={KEYBOARD_ACCESSORY_ID}>
+          <View style={styles.keyboardAccessory}>
+            <Pressable
+              onPress={onKeyboardSubmit}
+              disabled={!canCommitDraft}
+              style={({ pressed }) => [
+                styles.keyboardAccessoryButton,
+                pressed && canCommitDraft && styles.plusPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={keyboardSubmitLabel}
+            >
+              <Text
+                style={[
+                  styles.keyboardAccessoryText,
+                  !canCommitDraft && styles.keyboardAccessoryTextDisabled,
+                ]}
+              >
+                {keyboardSubmitLabel}
+              </Text>
+            </Pressable>
+          </View>
+        </InputAccessoryView>
+      ) : null}
     </View>
   );
 }
@@ -131,5 +181,29 @@ const styles = StyleSheet.create({
   },
   plusPressed: {
     opacity: 0.75,
+  },
+  keyboardAccessory: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    backgroundColor: colors.background.elevated,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.overlay.white22,
+  },
+  keyboardAccessoryButton: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  keyboardAccessoryText: {
+    color: colors.accent[500],
+    fontSize: 16,
+    lineHeight: 24,
+    fontFamily: fontFamilies.signikaSemiBold,
+    fontWeight: '600',
+  },
+  keyboardAccessoryTextDisabled: {
+    color: colors.quizCreate.plusDisabled,
   },
 });

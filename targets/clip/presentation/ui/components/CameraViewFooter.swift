@@ -6,7 +6,7 @@ struct CameraViewFooter: View {
 
   var body: some View {
     HStack(alignment: .top, spacing: 0) {
-      AppButtonIcon(imageName: "gallery-icon", action: onGalleryTap, accessibilityLabel: ClipStrings.gallery)
+      AppButtonIcon(imageName: "gallery-icon", action: onGalleryTap, accessibilityLabel: ClipStrings.gallery, trackingEvent: ClipAnalyticsEvents.tapOpenGallery, trackingWhat: "clip_camera_gallery", trackingWhy: "user_navigation")
       Spacer(minLength: 0)
     }
     .padding(.top, AppTheme.PreviewMetrics.footerTopPadding)

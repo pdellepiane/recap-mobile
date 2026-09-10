@@ -1,3 +1,4 @@
+import { LocalToastOverlay } from '../components/LocalToastOverlay';
 import { EventChallengeQuizCreateAddedQuestionsSection } from '../components/quiz/EventChallengeQuizCreateAddedQuestionsSection';
 import { EventChallengeQuizCreateComposerIdle } from '../components/quiz/EventChallengeQuizCreateComposerIdle';
 import { EventChallengeQuizCreateComposerOpen } from '../components/quiz/EventChallengeQuizCreateComposerOpen';
@@ -73,6 +74,7 @@ export function EventChallengeQuizCreateScreenPage({ eventId }: Props) {
           onSelectSuggestion={addQuestionFromSuggestion}
         />
       </ScrollView>
+      <LocalToastOverlay />
     </View>
   );
 }

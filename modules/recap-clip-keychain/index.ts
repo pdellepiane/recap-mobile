@@ -1,4 +1,4 @@
-import { requireNativeModule } from 'expo-modules-core';
+import { requireOptionalNativeModule } from 'expo-modules-core';
 import { Platform } from 'react-native';
 
 export type StoredClipGuestSession = {
@@ -16,7 +16,7 @@ type RecapClipKeychainNativeModule = {
 
 const nativeModule =
   Platform.OS === 'ios'
-    ? requireNativeModule<RecapClipKeychainNativeModule>('RecapClipKeychain')
+    ? requireOptionalNativeModule<RecapClipKeychainNativeModule>('RecapClipKeychain')
     : null;
 
 /** Guest sessions persisted by the native App Clip (`ClipKeychainStore`). */

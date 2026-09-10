@@ -8,6 +8,17 @@ struct EventLandingContent: View {
   let onJoin: () -> Void
 
   var body: some View {
+    VStack(spacing: 0) {
+      landingBody
+        .frame(maxWidth: .infinity, alignment: .top)
+      Spacer(minLength: 16)
+      versionLabel
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+  }
+
+  @ViewBuilder
+  private var landingBody: some View {
     if viewModel.isEventLoading && viewModel.currentEvent == nil {
       EventLoadingPlaceholder()
     } else if let event = viewModel.currentEvent {
@@ -41,5 +52,13 @@ struct EventLandingContent: View {
         message: viewModel.errorMessage ?? ClipStrings.eventNotFound,
       )
     }
+  }
+
+  private var versionLabel: some View {
+    Text(ClipAPIConfig.displayVersion)
+      .font(AppTheme.Typography.signikaRegular(14))
+      .foregroundStyle(AppTheme.Colors.textPrimary)
+      .padding(.bottom, 20)
+      .allowsHitTesting(false)
   }
 }

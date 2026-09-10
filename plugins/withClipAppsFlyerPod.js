@@ -1,12 +1,13 @@
 const { withMod, withPodfile } = require('@expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
+const { upsertRecapClipPod } = require('./clipPodfile');
 
 /** Matches react-native-appsflyer 6.18.x native dependency. */
 const APPSFLYER_POD_VERSION = '6.18.0';
-const CLIP_TARGET = 'RecapClip';
 const CLIP_INFOPLIST = 'INFOPLIST_FILE = ../targets/clip/Info.plist;';
 const POD_SENTINEL = '# recap-clip-appsflyer-pod';
+const APPSFLYER_POD = `pod 'AppsFlyerFramework', '${APPSFLYER_POD_VERSION}'`;
 
 /**
  * Links AppsFlyerFramework to the native Swift App Clip target.
@@ -16,11 +17,10 @@ const POD_SENTINEL = '# recap-clip-appsflyer-pod';
  */
 function withClipAppsFlyerPod(config) {
   return withPodfile(config, (config) => {
-    if (config.modResults.contents.includes(POD_SENTINEL)) {
-      return config;
-    }
-
-    config.modResults.contents += `\n\n${POD_SENTINEL}\ntarget '${CLIP_TARGET}' do\n  pod 'AppsFlyerFramework', '${APPSFLYER_POD_VERSION}'\nend\n`;
+    config.modResults.contents = upsertRecapClipPod(config.modResults.contents, {
+      sentinel: POD_SENTINEL,
+      podLine: APPSFLYER_POD,
+    });
     return config;
   });
 }

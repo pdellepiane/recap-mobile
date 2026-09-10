@@ -1,12 +1,10 @@
 import type { EventChallenge } from '../../../data/eventChallenges';
 import { EventChallengeListCard } from '../challenges/EventChallengeListCard';
 import { EventDetailChallengesHostEmpty } from './EventDetailChallengesHostEmpty';
-import { EventType } from '@/src/core/api';
-import { getEventType } from '@/src/features/home/presentation/utils/eventDisplay';
-import { useTranslation } from '@/src/i18n';
+import { useEventDetailChallengesTab } from './useEventDetailChallengesTab';
 import { colors, Spinner } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
-import { memo, useMemo } from 'react';
+import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 type Props = {
@@ -34,30 +32,24 @@ export const EventDetailChallengesTab = memo(function EventDetailChallengesTab({
   eventDateIso,
   isOrganizer = false,
 }: Props) {
-  const { t } = useTranslation();
-  const eventType = useMemo(() => getEventType(eventDateIso), [eventDateIso]);
-  const isEventWithoutDateOrBeforeStart = useMemo(
-    () => eventType === EventType.EventToStart || eventType === EventType.EventWithoutDate,
-    [eventType],
-  );
-  const sectionTitle = useMemo(
-    () =>
-      isOrganizer
-        ? t('eventDetail.challengesSectionHost')
-        : t('eventDetail.challengesSectionGuest'),
-    [isOrganizer, t],
-  );
-  const showHostEmpty = useMemo(
-    () => isOrganizer && isChallengesLoaded && challenges.length === 0,
-    [challenges.length, isChallengesLoaded, isOrganizer],
-  );
-  const showInitialLoading = !isChallengesLoaded && challenges.length === 0;
+  const {
+    isEventWithoutDateOrBeforeStart,
+    sectionTitle,
+    showHostEmpty,
+    showInitialLoading,
+    guestIntroText,
+  } = useEventDetailChallengesTab({
+    challenges,
+    isChallengesLoaded,
+    eventDateIso,
+    isOrganizer,
+  });
 
   return (
     <>
       <Text style={styles.sectionTitle}>{sectionTitle}</Text>
       {!isEventWithoutDateOrBeforeStart && !isOrganizer && (
-        <Text style={styles.intro}>{t('eventDetail.challengesGuestIntro')}</Text>
+        <Text style={styles.intro}>{guestIntroText}</Text>
       )}
       {showInitialLoading && (
         <View style={styles.loadingInitial}>

@@ -46,8 +46,8 @@ export const EventDetailAlbumTile = memo(function EventDetailAlbumTile({
     [heightProp, photo.aspectRatio, width],
   );
   const photoUri = useMemo(
-    () => appendRemoteImageEpoch(photo.uri, mediaCacheEpoch),
-    [mediaCacheEpoch, photo.uri],
+    () => appendRemoteImageEpoch(photo.thumbnailUri ?? photo.uri, mediaCacheEpoch),
+    [mediaCacheEpoch, photo.thumbnailUri, photo.uri],
   );
   const liked = photo.likedByMe === true;
   const heartColor = useMemo(() => (liked ? colors.states.error : colors.neutral.primary), [liked]);

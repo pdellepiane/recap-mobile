@@ -17,7 +17,7 @@ struct CameraViewHeader: View {
 
       ZStack {
         HStack(spacing: 0) {
-          AppButtonIcon(imageName: "close-icon", action: onClose, size: AppTheme.CloseButtonMetrics.size, iconSize: AppTheme.CloseButtonMetrics.iconSize, accessibilityLabel: ClipStrings.close)
+          AppButtonIcon(imageName: "close-icon", action: onClose, size: AppTheme.CloseButtonMetrics.size, iconSize: AppTheme.CloseButtonMetrics.iconSize, accessibilityLabel: ClipStrings.close, trackingEvent: ClipAnalyticsEvents.tapCloseButton, trackingWhat: "clip_camera_close", trackingWhy: "user_navigation")
           .zIndex(1)
 
           Spacer(minLength: 0)

@@ -1,65 +1,108 @@
 import SwiftUI
 
 struct EventDetailPromoBanner: View {
-  let photoUrl: String?
-  let onSeeMoreTap: () -> Void = {}
+  var onSeeMoreTap: () -> Void = {}
+
+  private typealias Metrics = AppTheme.PromoBannerMetrics
 
   var body: some View {
-    ZStack(alignment: .leading) {
-      RoundedRectangle(cornerRadius: AppTheme.EventDetailMetrics.promoRadius, style: .continuous)
-        .fill(AppTheme.Colors.brandPrimary)
-
-      HStack(alignment: .center, spacing: 12) {
-        VStack(alignment: .leading, spacing: 12) {
-          Text(ClipStrings.promoBody)
-            .font(AppTheme.Typography.signikaSemiBold(16))
-            .lineSpacing(8)
-            .foregroundColor(.white)
-            .fixedSize(horizontal: false, vertical: true)
-
-          Button(action: onSeeMoreTap) {
-            HStack(spacing: 6) {
-              Text(ClipStrings.seeMore)
-                .font(AppTheme.Typography.signikaSemiBold(14))
-              Image(systemName: "arrow.right")
-                .font(.system(size: 11, weight: .bold))
-            }
-            .foregroundColor(.white)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .background(Capsule().fill(Color.black))
-          }
-          .buttonStyle(AppButtonPressedStyle())
+    Color.clear
+      .aspectRatio(Metrics.figmaWidth / Metrics.figmaHeight, contentMode: .fit)
+      .overlay {
+        GeometryReader { geo in
+          let scale = geo.size.width / Metrics.figmaWidth
+          figmaLayout
+            .frame(width: Metrics.figmaWidth, height: Metrics.figmaHeight, alignment: .topLeading)
+            .scaleEffect(scale, anchor: .topLeading)
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-        promoPhoto
       }
-      .padding(16)
-    }
-    .frame(minHeight: AppTheme.EventDetailMetrics.promoHeight)
-    .padding(.bottom, 20)
+      .padding(.bottom, AppTheme.EventDetailMetrics.promoBottom)
   }
 
-  @ViewBuilder
-  private var promoPhoto: some View {
+  private var figmaLayout: some View {
+    ZStack(alignment: .topLeading) {
+      RoundedRectangle(
+        cornerRadius: AppTheme.EventDetailMetrics.promoRadius,
+        style: .circular
+      )
+      .fill(Metrics.fill)
+
+      collage
+        .frame(width: Metrics.figmaWidth, height: Metrics.figmaHeight, alignment: .topLeading)
+        .allowsHitTesting(false)
+
+      copyColumn
+    }
+  }
+
+  private var collage: some View {
+    ZStack(alignment: .topLeading) {
+      placed("banner-union", size: Metrics.unionSize, origin: Metrics.unionOrigin)
+      placed("banner-subtract", size: Metrics.subtractSize, origin: Metrics.subtractOrigin)
+      placed("banner-photo", size: Metrics.photoSize, origin: Metrics.photoOrigin)
+      placed("banner-photo-likes-icon", size: Metrics.likesSize, origin: Metrics.likesOrigin)
+      placed("banner-party-icon", size: Metrics.partySize, origin: Metrics.partyOrigin)
+      placed("banner-love-icon", size: Metrics.loveSize, origin: Metrics.loveOrigin)
+    }
+  }
+
+  private var copyColumn: some View {
+    VStack(alignment: .leading, spacing: Metrics.copyButtonSpacing) {
+      Text(ClipStrings.promoBody)
+        .font(AppTheme.Typography.signikaRegular(Metrics.bodySize))
+        .lineSpacing(Metrics.bodyLineSpacing)
+        .foregroundColor(.white)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: Metrics.copyMaxWidth, alignment: .leading)
+
+      seeMoreButton
+    }
+    .padding(.leading, Metrics.copyLeading)
+    .padding(.top, Metrics.copyTop)
+  }
+
+  private var seeMoreButton: some View {
+    Button(action: {
+      ClipMixpanelClient.shared.trackEvent(
+        ClipAnalyticsEvents.tapBanner,
+        what: "clip_promo_see_more",
+        why: "user_navigation"
+      )
+      onSeeMoreTap()
+    }) {
+      HStack(spacing: Metrics.buttonIconSpacing) {
+        Text(ClipStrings.seeMore)
+          .font(AppTheme.Typography.signikaSemiBold(Metrics.buttonFontSize))
+        Image(systemName: "arrow.right")
+          .font(.system(size: Metrics.buttonArrowSize, weight: .semibold))
+      }
+      .foregroundColor(.white)
+      .frame(width: Metrics.buttonWidth, height: Metrics.buttonHeight)
+      .background(
+        RoundedRectangle(cornerRadius: Metrics.buttonCornerRadius, style: .continuous)
+          .fill(AppTheme.Colors.backgroundPrimary)
+      )
+    }
+    .buttonStyle(AppButtonPressedStyle())
+    .accessibilityLabel(ClipStrings.seeMore)
+  }
+
+  private func placed(_ name: String, size: CGSize, origin: CGPoint) -> some View {
     Group {
-      if let photoUrl, let url = URL(string: photoUrl) {
-        AsyncImage(url: url) { phase in
-          switch phase {
-          case .success(let image):
-            image.resizable().scaledToFill()
-          default:
-            AppTheme.Colors.backgroundElevated
-          }
-        }
+      if let image = ClipBundledImage.named(name) {
+        Image(uiImage: image)
+          .resizable()
+          .interpolation(.high)
+          .scaledToFit()
       } else {
-        AppTheme.Colors.backgroundElevated
+        Image(name)
+          .resizable()
+          .interpolation(.high)
+          .scaledToFit()
       }
     }
-    .frame(width: 110, height: 120)
-    .clipped()
-    .rotationEffect(.degrees(8))
-    .shadow(color: .black.opacity(0.35), radius: 8, y: 4)
+    .frame(width: size.width, height: size.height)
+    .offset(x: origin.x, y: origin.y)
   }
 }

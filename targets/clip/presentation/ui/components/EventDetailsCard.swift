@@ -45,7 +45,10 @@ struct EventDetailsCard: View {
           isLoading: isLoading,
           isDisabled: !isFormValid,
           prefixAssetIcon: "camera-icon",
-          accessibilityLabel: appButtonText
+          accessibilityLabel: appButtonText,
+          trackingEvent: ClipAnalyticsEvents.formSubmit,
+          trackingWhat: "clip_join",
+          trackingWhy: "join_event"
         )
         .id(scrollAnchorId)
       }

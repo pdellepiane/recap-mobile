@@ -6,10 +6,11 @@ struct ScrollableFormView<Content: View>: View {
   let content: () -> Content
 
   var body: some View {
+    GeometryReader { geo in
     ScrollViewReader { proxy in
       ScrollView(.vertical, showsIndicators: false) {
         content()
-          .frame(maxWidth: .infinity, alignment: .top)
+          .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .top)
           .onTapGesture {
             isNameFieldFocused = false
           }
@@ -24,6 +25,7 @@ struct ScrollableFormView<Content: View>: View {
           }
         }
       }
+    }
     }
     .background(AppTheme.Colors.backgroundPrimary.ignoresSafeArea())
   }

@@ -22,3 +22,7 @@ export function getCachedEventAlbumPhoto(eventId: string, mediaId: string): Albu
 export function setCachedEventAlbumPhoto(eventId: string, photo: AlbumPhoto): void {
   albumPhotoCache.set(cacheKey(eventId, photo.id), photo);
 }
+
+export function removeCachedEventAlbumPhoto(eventId: string, mediaId: string): void {
+  albumPhotoCache.delete(cacheKey(eventId, mediaId));
+}

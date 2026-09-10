@@ -46,7 +46,7 @@ function readJoinCodeFromAppsFlyerData(data: Record<string, unknown>): string | 
  * Maps AppsFlyer OneLink / UDL payload into notification-style action paths.
  *
  * Configure in AppsFlyer dashboard (OneLink custom params):
- * - `action` — e.g. `/events/42/media` or `/join?code=ABC123`
+ * - `action` — e.g. `event/42/album` or `/join?code=ABC123`
  * - `deep_link_value` — same path shape (UDL default)
  * - `code` — invite links such as `.../invite?code=ABC123`
  */

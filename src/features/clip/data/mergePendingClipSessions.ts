@@ -1,5 +1,6 @@
 import { clipRepository } from '@/src/core/di/container';
 import { isApiRequestError } from '@/src/core/http/ApiRequestError';
+import { isAbortError } from '@/src/core/http/isAbortError';
 import {
   deleteStoredClipGuestSession,
   getStoredClipGuestSessions,
@@ -12,7 +13,7 @@ export type ClipMergeResult = {
 
 /**
  * Merges every App Clip guest JWT found in the shared keychain into the signed-in account.
- * Best-effort: invalid/expired clip tokens are cleared locally; other failures are kept for retry.
+ * Best-effort: unknown clip sessions (404) are cleared locally; other failures are kept for retry.
  */
 export async function mergePendingClipSessions(signal?: AbortSignal): Promise<ClipMergeResult> {
   const sessions = await getStoredClipGuestSessions();
@@ -35,7 +36,12 @@ export async function mergePendingClipSessions(signal?: AbortSignal): Promise<Cl
       mergedEventIds.push(...(res.data?.merged_events ?? []));
       await deleteStoredClipGuestSession(session.eventId);
     } catch (error) {
-      if (isApiRequestError(error) && (error.statusCode === 401 || error.statusCode === 404)) {
+      if (isAbortError(error)) {
+        break;
+      }
+      // 401 is often an expired *user* JWT. Deleting would drop the clip session and
+      // make merge impossible after the user is already signed in (or signs in again).
+      if (isApiRequestError(error) && error.statusCode === 404) {
         await deleteStoredClipGuestSession(session.eventId);
         continue;
       }

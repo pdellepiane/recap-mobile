@@ -64,11 +64,15 @@ export function isEventDetailBeforeStartCountdownVisible(
   return isBeforeEventStartInstant(d, now);
 }
 
-/** True when the event is live — album camera capture is allowed. */
+/** Organizer: always. Guest: only while the event is live. */
 export function isEventDetailCameraFabVisible(
   eventDateIso: string | null | undefined,
+  isOrganizer: boolean,
   now: Date,
 ): boolean {
+  if (isOrganizer) {
+    return true;
+  }
   const d = eventDateIso?.trim() ?? '';
   if (!d || parseEventApiDateMs(d) === null) {
     return false;

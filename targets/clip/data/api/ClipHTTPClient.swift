@@ -21,6 +21,10 @@ actor ClipHTTPClient {
     self.tokenType = trimmed.isEmpty ? "Bearer" : trimmed
   }
 
+  func hasAccessToken() -> Bool {
+    !(accessToken ?? "").isEmpty
+  }
+
   func get<T: Decodable>(_ path: String, authenticated: Bool = false) async throws -> T {
     try await send(path: path, method: "GET", body: nil, authenticated: authenticated)
   }
@@ -96,6 +100,7 @@ actor ClipHTTPClient {
 
   private func perform<T: Decodable>(_ request: URLRequest) async throws -> T {
     let (data, response) = try await session.data(for: request)
+
     guard let http = response as? HTTPURLResponse else {
       throw ClipAPIError.invalidResponse
     }

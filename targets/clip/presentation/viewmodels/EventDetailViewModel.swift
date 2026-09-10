@@ -40,6 +40,15 @@ final class EventDetailViewModel: ObservableObject {
     return updated.map { merge($0, onto: event) }
   }
 
+  func hasPhoto(authoredBy guestName: String?) -> Bool {
+    let name = guestName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    guard !name.isEmpty else { return false }
+    return photos.contains {
+      $0.guestName.trimmingCharacters(in: .whitespacesAndNewlines)
+        .caseInsensitiveCompare(name) == .orderedSame
+    }
+  }
+
   private func merge(_ detailed: ClipEvent, onto current: ClipEvent) -> ClipEvent {
     ClipEvent(
       id: detailed.id,

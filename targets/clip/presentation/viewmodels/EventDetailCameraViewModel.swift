@@ -30,13 +30,25 @@ final class EventDetailCameraViewModel: ObservableObject {
     photoUploadTask?.cancel()
     photoUploadTask = Task {
       let guestName = guestSession?.name ?? ClipStrings.photoLabel
+      let httpAuthenticated = await ClipHTTPClient.shared.hasAccessToken()
       updateToast(.uploading(progress: 0))
 
-      let total = max(images.count, 1)
       var uploaded = 0
       for (index, image) in images.enumerated() {
         if Task.isCancelled { return }
-        guard let data = image.jpegData(compressionQuality: 0.85) else { continue }
+        guard let data = image.jpegData(compressionQuality: 0.85) else {
+          ClipPhotoDebug.report(
+            what: "clip_photo_upload",
+            why: "jpeg_encode_failed",
+            errorKind: "jpeg_encode",
+            extras: baseExtras(
+              photoIndex: index + 1,
+              photoCount: images.count,
+              httpAuthenticated: httpAuthenticated
+            )
+          )
+          continue
+        }
         do {
           _ = try await repository.uploadEventMedia(
             eventId: event.id,
@@ -47,15 +59,31 @@ final class EventDetailCameraViewModel: ObservableObject {
           uploaded += 1
         } catch {
           updateToast(.none)
-          onUploadError?(ClipStrings.photoUploadError)
+          reportFailure(
+            userMessage: ClipStrings.photoUploadError,
+            why: "api_failed",
+            errorKind: "api",
+            error: error,
+            photoIndex: index + 1,
+            photoCount: images.count,
+            httpAuthenticated: httpAuthenticated,
+            extra: ["jpeg_bytes": data.count]
+          )
           return
         }
-        updateToast(.uploading(progress: Int(Double(index + 1) / Double(total) * 100)))
       }
 
       if uploaded == 0 {
         updateToast(.none)
-        onUploadError?(ClipStrings.photoUploadError)
+        reportFailure(
+          userMessage: ClipStrings.photoEncodeError,
+          why: "jpeg_encode_failed_all",
+          errorKind: "jpeg_encode",
+          error: nil,
+          photoIndex: 0,
+          photoCount: images.count,
+          httpAuthenticated: httpAuthenticated
+        )
         return
       }
 
@@ -71,6 +99,46 @@ final class EventDetailCameraViewModel: ObservableObject {
     photoUploadTask?.cancel()
     photoUploadTask = nil
     updateToast(.none)
+  }
+
+  private func reportFailure(
+    userMessage: String,
+    why: String,
+    errorKind: String,
+    error: Error?,
+    photoIndex: Int,
+    photoCount: Int,
+    httpAuthenticated: Bool,
+    extra: [String: Any] = [:]
+  ) {
+    var extras = baseExtras(
+      photoIndex: photoIndex,
+      photoCount: photoCount,
+      httpAuthenticated: httpAuthenticated
+    )
+    extra.forEach { extras[$0.key] = $0.value }
+    ClipPhotoDebug.report(
+      what: "clip_photo_upload",
+      why: why,
+      errorKind: errorKind,
+      extras: extras,
+      error: error
+    )
+    onUploadError?(userMessage)
+  }
+
+  private func baseExtras(
+    photoIndex: Int,
+    photoCount: Int,
+    httpAuthenticated: Bool
+  ) -> [String: Any] {
+    [
+      "event_id": event.id,
+      "photo_index": photoIndex,
+      "photo_count": photoCount,
+      "has_guest_session": guestSession != nil,
+      "http_authenticated": httpAuthenticated,
+    ]
   }
 
   private func updateToast(_ state: ClipPhotoUploadToastState) {

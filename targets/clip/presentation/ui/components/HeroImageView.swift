@@ -21,17 +21,8 @@ struct HeroImageView: View {
   @ViewBuilder
   private var imageContent: some View {
     if let imageUrl, let url = URL(string: imageUrl) {
-      AsyncImage(url: url) { phase in
-        switch phase {
-        case .success(let image):
-          image
-            .resizable()
-            .scaledToFill()
-        case .failure:
-          Color.gray.opacity(0.3)
-        default:
-          Color.gray.opacity(0.3)
-        }
+      ClipRemoteImage(url: url) {
+        Color.gray.opacity(0.3)
       }
     } else {
       Color.gray.opacity(0.2)

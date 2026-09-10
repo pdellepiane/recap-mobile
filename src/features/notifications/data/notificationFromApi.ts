@@ -10,6 +10,7 @@ import type {
   NotificationType,
 } from '@/src/core/api/types/notifications';
 import { EventDetailTab } from '@/src/navigation/eventDetailTabs';
+import { defaultActionPathForNotificationType } from '@/src/navigation/resolveAppActionPath';
 
 const TARGET_TAB_BY_TYPE: Partial<Record<NotificationType, EventDetailTab>> = {
   media_liked: EventDetailTab.Album,
@@ -19,6 +20,7 @@ const TARGET_TAB_BY_TYPE: Partial<Record<NotificationType, EventDetailTab>> = {
   event_started: EventDetailTab.Overview,
   event_starting_soon: EventDetailTab.Overview,
   event_recap_active: EventDetailTab.Album,
+  event_datetime_changed: EventDetailTab.Overview,
   media_uploaded: EventDetailTab.Album,
   new_guest_registered: EventDetailTab.Overview,
   challenge_answered: EventDetailTab.Challenges,
@@ -190,6 +192,9 @@ function mapMessage(item: NotificationApiItem): NotificationMessage {
       }
       return { kind: 'plain', text: body || subject };
 
+    case 'event_datetime_changed':
+      return { kind: 'plain', text: body || subject };
+
     case 'ranking_position_changed': {
       if (body) {
         return { kind: 'plain', text: body };
@@ -257,6 +262,7 @@ function mapLeading(item: NotificationApiItem): NotificationLeading {
 
     case 'event_starting_soon':
     case 'event_recap_active':
+    case 'event_datetime_changed':
       if (thumb) {
         return { kind: 'thumbnail', imageUrl: thumb };
       }
@@ -324,11 +330,16 @@ function mapTargetTab(item: NotificationApiItem): EventDetailTab | undefined {
 
 export function notificationFromApiItem(item: NotificationApiItem): NotificationItem {
   const eventName = resolveEventName(item);
+  const eventId = resolveEventId(item);
+  const action =
+    item.action?.trim() ||
+    defaultActionPathForNotificationType(item.type, eventId) ||
+    undefined;
 
   return {
     id: String(item.id),
-    eventId: resolveEventId(item),
-    action: item.action?.trim() || undefined,
+    eventId,
+    action,
     targetTab: mapTargetTab(item),
     isSeen: item.is_read,
     message: mapMessage(item),

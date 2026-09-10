@@ -40,13 +40,21 @@ struct CameraScreen: View {
                 uiState.photoUploadToast = state
               }
               upload.onUploadComplete = {
+                session.markPhotoUploaded()
                 session.mediaRevision += 1
-                session.goToDetail()
               }
               upload.onUploadError = { error in
                 uiState.showToast(error)
               }
               upload.uploadPhotos(images)
+            } else {
+              ClipPhotoDebug.report(
+                what: "clip_photo_upload",
+                why: "missing_event",
+                errorKind: "missing_event",
+                extras: ["photo_count": images.count]
+              )
+              uiState.showToast(ClipStrings.photoUploadError)
             }
           }
         )
@@ -75,6 +83,16 @@ struct CameraScreen: View {
         let images = await Self.loadImages(from: newItems)
         await MainActor.run {
           pickerItems = []
+          if images.isEmpty {
+            ClipPhotoDebug.report(
+              what: "clip_photo_capture",
+              why: "gallery_decode_failed",
+              errorKind: "gallery_decode",
+              extras: ["picker_item_count": newItems.count]
+            )
+            uiState.showToast(ClipStrings.photoEncodeError)
+            return
+          }
           handlePickedImages(images)
         }
       }
@@ -122,6 +140,12 @@ struct CameraScreen: View {
   }
 
   private func handlePickedImages(_ images: [UIImage]) {
+    ClipMixpanelClient.shared.trackEvent(
+      ClipAnalyticsEvents.tapSelectPhotoFromGallery,
+      what: "clip_gallery_pick",
+      why: "camera_gallery",
+      extras: ["photo_count": images.count]
+    )
     if photos.isEmpty {
       startPreview(with: images)
     } else {
@@ -130,6 +154,11 @@ struct CameraScreen: View {
   }
 
   private func deletePhoto(_ id: UUID) {
+    ClipMixpanelClient.shared.trackEvent(
+      ClipAnalyticsEvents.tapDiscardPhoto,
+      what: "clip_preview_delete",
+      why: "camera_preview"
+    )
     photos.removeAll { $0.id == id }
     if photos.isEmpty {
       selectedPhotoId = nil

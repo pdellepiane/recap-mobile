@@ -1,6 +1,8 @@
 import { usePhotoCreateDraft } from '../context/PhotoCreateDraftContext';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
-import { useEffect, useRef } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useRef } from 'react';
+import { InteractionManager } from 'react-native';
 import type { TextInput } from 'react-native';
 
 type Params = {
@@ -14,15 +16,17 @@ export function useEventChallengePhotoCreateScreenPage({ eventId: _eventId }: Pa
 
   const { composerOpen, isPublishing } = photoDraft;
 
-  useEffect(() => {
-    if (!composerOpen) {
-      return;
-    }
-    const id = requestAnimationFrame(() => {
-      inputRef.current?.focus();
-    });
-    return () => cancelAnimationFrame(id);
-  }, [composerOpen]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!composerOpen) {
+        return undefined;
+      }
+      const task = InteractionManager.runAfterInteractions(() => {
+        inputRef.current?.focus();
+      });
+      return () => task.cancel();
+    }, [composerOpen]),
+  );
 
   const canCommitDraft = photoDraft.draft.trim().length > 0 && !isPublishing;
 

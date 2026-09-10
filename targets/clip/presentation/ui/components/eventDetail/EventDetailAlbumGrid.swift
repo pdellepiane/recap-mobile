@@ -4,6 +4,8 @@ import UIKit
 struct EventDetailAlbumGrid: View {
   let photos: [ClipPhoto]
   var isLoading: Bool = false
+  var onPhotoPress: (ClipPhoto) -> Void = { _ in }
+  var onLikePress: (ClipPhoto) -> Void = { _ in }
 
   private var contentW: CGFloat {
     UIScreen.main.bounds.width - AppTheme.EventDetailMetrics.contentInset * 2
@@ -45,7 +47,9 @@ struct EventDetailAlbumGrid: View {
             contentW: contentW,
             colW: colW,
             heroStackLayout: heroStackLayout,
-            isLastBlock: index == layoutBlocks.count - 1
+            isLastBlock: index == layoutBlocks.count - 1,
+            onPhotoPress: onPhotoPress,
+            onLikePress: onLikePress
           )
         }
       }
