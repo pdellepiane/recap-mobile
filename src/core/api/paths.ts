@@ -4,8 +4,9 @@ export const clipPaths = {
   event: (invitationCode: string) =>
     `api/clip/event/${encodeURIComponent(invitationCode)}`,
   /** POST /api/clip/start */
+  /** POST /api/clip/start — App Clip only (guest JWT). */
   start: 'api/clip/start',
-  /** POST /api/clip/merge — attach anonymous clip guest to authenticated user. */
+  /** POST /api/clip/merge — full Recap app only, after the user is authenticated. Never called from the App Clip. */
   merge: 'api/clip/merge',
 } as const;
 
@@ -62,6 +63,11 @@ export const eventPaths = {
     `api/events/${encodeURIComponent(String(eventId))}/media/${encodeURIComponent(String(mediaId))}/likes`,
   /** POST /api/events/:id/media/search — selfie face search (Bearer, multipart). */
   mediaSearch: (id: string | number) => `api/events/${encodeURIComponent(String(id))}/media/search`,
+  /** GET /api/events/:id/recap — grouped recap stories (Bearer). */
+  recap: (id: string | number) => `api/events/${encodeURIComponent(String(id))}/recap`,
+  /** PATCH /api/events/:id/recap/settings — host section visibility for guests (Bearer). */
+  recapSettings: (id: string | number) =>
+    `api/events/${encodeURIComponent(String(id))}/recap/settings`,
   /** PATCH /api/events/:id/settings — event settings (Bearer). */
   settings: (id: string | number) => `api/events/${encodeURIComponent(String(id))}/settings`,
   /** POST /api/events/join — join event via invitation code (Bearer). */

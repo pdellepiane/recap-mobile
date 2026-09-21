@@ -11,10 +11,8 @@ struct RootView: View {
       switch session.route {
       case .event:
         EventLandingScreen()
-      case .detail, .download:
+      case .detail, .download, .camera:
         EventDetailScreen()
-      case .camera:
-        CameraScreen()
           .environmentObject(uiState)
       }
 

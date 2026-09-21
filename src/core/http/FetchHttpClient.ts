@@ -103,6 +103,7 @@ export class FetchHttpClient implements HttpClient {
         parsed,
       );
     }
+    console.log('FetchHttpClient: parsed response', parsed);
     return parsed as T;
   }
 

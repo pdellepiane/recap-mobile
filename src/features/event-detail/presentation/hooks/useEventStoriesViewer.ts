@@ -12,11 +12,20 @@ type SegmentTiming = {
 /**
  * Advances the stories carousel with a progress bar; calls `onFinish` after the last slide.
  * Hold to pause via {@link pauseProgress} / {@link resumeProgress}.
+ * Tap previous on the first slide restarts that story from the beginning.
+ * Left/right taps always start the destination story at 0s.
+ * Recap passes per-group duration; event stories keep the default beat.
  */
-export function useEventStoriesViewer(slideCount: number, onFinish: () => void) {
+export function useEventStoriesViewer(
+  slideCount: number,
+  onFinish: () => void,
+  durationMsForIndex?: (index: number) => number,
+) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const indexRef = useRef(0);
+  const durationRef = useRef(durationMsForIndex);
+  durationRef.current = durationMsForIndex;
   const timingRef = useRef<SegmentTiming>({
     segmentStartMs: 0,
     segmentOffsetMs: 0,
@@ -68,13 +77,15 @@ export function useEventStoriesViewer(slideCount: number, onFinish: () => void) 
       }
 
       const elapsedMs = timing.segmentOffsetMs + (Date.now() - timing.segmentStartMs);
-      const p = elapsedMs / STORY_DURATION_MS;
+      const durationMs = Math.max(1, durationRef.current?.(indexRef.current) ?? STORY_DURATION_MS);
+      const p = elapsedMs / durationMs;
 
       if (p >= 1) {
         const idx = indexRef.current;
         if (idx >= slideCount - 1) {
           onFinish();
         } else {
+          setProgress(0);
           setCurrentIndex(idx + 1);
         }
         return;
@@ -93,24 +104,37 @@ export function useEventStoriesViewer(slideCount: number, onFinish: () => void) 
     };
   }, [currentIndex, slideCount, onFinish]);
 
-  const goPrev = useCallback(() => {
-    setCurrentIndex((i) => {
-      if (i <= 0) {
-        return i;
-      }
-      return i - 1;
-    });
+  const resetSegment = useCallback(() => {
+    const timing = timingRef.current;
+    timing.segmentStartMs = Date.now();
+    timing.segmentOffsetMs = 0;
+    setProgress(0);
   }, []);
 
+  const restartCurrent = useCallback(() => {
+    resetSegment();
+  }, [resetSegment]);
+
+  const goPrev = useCallback(() => {
+    if (indexRef.current <= 0) {
+      restartCurrent();
+      return;
+    }
+    // Reset in this tap so the previous story paints at 0s, not the current elapsed.
+    resetSegment();
+    indexRef.current -= 1;
+    setCurrentIndex(indexRef.current);
+  }, [resetSegment, restartCurrent]);
+
   const goNext = useCallback(() => {
-    setCurrentIndex((i) => {
-      if (i >= slideCount - 1) {
-        onFinish();
-        return i;
-      }
-      return i + 1;
-    });
-  }, [slideCount, onFinish]);
+    if (indexRef.current >= slideCount - 1) {
+      onFinish();
+      return;
+    }
+    resetSegment();
+    indexRef.current += 1;
+    setCurrentIndex(indexRef.current);
+  }, [slideCount, onFinish, resetSegment]);
 
   return { currentIndex, progress, goPrev, goNext, pauseProgress, resumeProgress };
 }

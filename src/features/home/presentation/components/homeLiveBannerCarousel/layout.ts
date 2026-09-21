@@ -7,17 +7,17 @@ export const PROMO_RADIUS = 16;
 /** Structured “event live” banner card corners (design ~24px). */
 export const LIVE_BANNER_RADIUS = 24;
 /**
- * Fixed height for all structured banner slides (`no_event`, `event_to_start`, `event_live`, `event_finished`).
- * Full-bleed fallback slides use measured cover height instead.
+ * Fixed height for structured banner slides (`no_event`, `event_to_start`, `event_live`).
+ * `event_finished` uses {@link FINISHED_BANNER_FRAME_H}. Full-bleed fallback slides use measured cover height.
  */
 export const BANNER_STRUCTURED_FRAME_H = 158;
-
-export const COLLAGE_CELL = 54;
-export const COLLAGE_COL_OVERLAP = -20;
-export const COLLAGE_ROW_OVERLAP = -13;
-export const COLLAGE_STAGGER = 18;
-/** Circular guest collage on the finished-event banner (must match `rightPanel` in slide columns). */
+/** Finished-event banner: purple hero + footer (Figma ~248pt on a 353pt card). */
+export const FINISHED_BANNER_FRAME_H = 248;
+export const FINISHED_BANNER_HERO_H = 152;
 export const FINISHED_GUEST_COLLAGE_FRAME = 214;
+export function structuredSlideHeight(finished: boolean): number {
+  return finished ? FINISHED_BANNER_FRAME_H : BANNER_STRUCTURED_FRAME_H;
+}
 
 export type BannerLayoutMetrics = {
   screenWidth: number;

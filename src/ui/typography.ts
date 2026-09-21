@@ -4,6 +4,7 @@ export const fontFamilies = {
   medium: 'PlusJakartaSans-Medium',
   semiBold: 'PlusJakartaSans-SemiBold',
   bold: 'PlusJakartaSans-Bold',
+  extraBold: 'PlusJakartaSans-ExtraBold',
   italic: 'PlusJakartaSans-Italic',
   signikaLight: 'Signika-Light',
   signikaRegular: 'Signika-Regular',

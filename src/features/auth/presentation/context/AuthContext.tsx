@@ -9,6 +9,8 @@ import {
   loadPersistedSession,
   persistSessionSnapshot,
 } from '@/src/features/auth/data/sessionStorage';
+import { mergePendingClipSessions } from '@/src/features/clip/data/mergePendingClipSessions';
+import { refreshAfterClipMerge } from '@/src/features/clip/data/refreshAfterClipMerge';
 import * as SplashScreen from 'expo-splash-screen';
 import React, {
   createContext,
@@ -133,6 +135,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw new Error('Missing access token after login');
       }
       await persistSessionSnapshot(access, user);
+      try {
+        const result = await mergePendingClipSessions('login');
+        if (result.mergedEventIds.length > 0) {
+          refreshAfterClipMerge(result.mergedEventIds);
+        }
+      } catch {
+        // Login already succeeded; clip merge retries on the next authenticated launch/open.
+      }
       setSession({ user });
       await refreshUser();
     },

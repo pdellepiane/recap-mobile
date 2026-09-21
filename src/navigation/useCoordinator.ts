@@ -97,6 +97,10 @@ export const useCoordinator = () => {
       goToEventStories: (eventId: string) => {
         router.push(routePaths.eventStories(eventId) as Href);
       },
+      /** Recap modal — stack fade is short; chrome fade-in lives in the viewer. */
+      goToEventRecap: (eventId: string) => {
+        router.push(routePaths.eventRecap(eventId) as Href);
+      },
       /** Event detail (album tab) then photo modal — push/deeplink `event/:id/album` or `/events/:id/media/:mediaId`. */
       goToEventDetailOpenAlbumPhoto: (eventId: string, mediaId: string) => {
         router.push(routePaths.eventDetailOpenAlbumPhoto(eventId, mediaId) as Href);

@@ -24,6 +24,7 @@ export { EventDetailRankingAvatar } from './EventDetailRankingAvatar';
 export { EventDetailRankingHostEmpty } from './EventDetailRankingHostEmpty';
 export { EventDetailRankingListRow } from './EventDetailRankingListRow';
 export { EventDetailRankingTab } from './EventDetailRankingTab';
+export { EventDetailRecapBanner } from './EventDetailRecapBanner';
 export { EventDetailScrollBody } from './EventDetailScrollBody';
 export { EventDetailShareSheet } from './EventDetailShareSheet';
 export { EventDetailShareUrlRow } from './EventDetailShareUrlRow';

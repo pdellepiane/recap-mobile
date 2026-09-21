@@ -5,14 +5,15 @@ import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
 type Props = {
   topInset: number;
   onBack: () => void;
+  message?: string;
 };
 
-export function EventStoriesFallback({ topInset, onBack }: Props) {
+export function EventStoriesFallback({ topInset, onBack, message }: Props) {
   const { t } = useTranslation();
   return (
     <View style={[styles.fallback, { paddingTop: topInset + 24 }]}>
       <StatusBar barStyle="light-content" backgroundColor={colors.background.primary} />
-      <Text style={styles.fallbackText}>{t('stories.noStories')}</Text>
+      <Text style={styles.fallbackText}>{message ?? t('stories.noStories')}</Text>
       <Pressable onPress={onBack} style={styles.fallbackBtn} accessibilityRole="button">
         <Text style={styles.fallbackBtnText}>{t('common.back')}</Text>
       </Pressable>

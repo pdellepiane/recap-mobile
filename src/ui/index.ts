@@ -30,6 +30,8 @@ export { showShortUserMessage } from './showShortUserMessage';
 export { SlideUpBottomModal } from './SlideUpBottomModal';
 export type { SlideUpBottomModalProps } from './SlideUpBottomModal';
 export { Spinner } from './Spinner';
+export { StoriesChrome } from './StoriesChrome';
+export type { StoriesChromeProps } from './StoriesChrome';
 export { createStyles } from './StyleSheet';
 export { Switch } from './Switch';
 export type { SwitchProps } from './Switch';

@@ -15,7 +15,9 @@ import { useEventDetailChallenges } from './useEventDetailChallenges';
 import { useEventDetailRanking } from './useEventDetailRanking';
 import { useEventDetailShare } from './useEventDetailShare';
 import { useEventDetailTabsAccess } from './useEventDetailTabsAccess';
+import { openWarmedEventRecap, warmEventRecap } from './warmEventRecap';
 import analytics from '@/src/core/analytics';
+import { EventType } from '@/src/core/api';
 import { eventRepository } from '@/src/core/di/container';
 import { useAbortController } from '@/src/core/hooks/useAbortController';
 import { isAbortError } from '@/src/core/http/isAbortError';
@@ -23,11 +25,13 @@ import type { Event } from '@/src/domain/entities';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
 import type { EventDetailReactionPressPayload } from '@/src/features/event-detail/data/eventReactions';
 import { isDuringEventStartPlus24hWindow } from '@/src/features/home/presentation/components/utils/eventCalendar';
+import { getEventType } from '@/src/features/home/presentation/utils/eventDisplay';
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
 import {
   showShortUserMessage,
   useInvalidateRemoteImageCache,
+  useRemoteImageCacheEpoch,
   type SpawnFloatingReaction,
 } from '@/src/ui';
 import { useFocusEffect } from '@react-navigation/native';
@@ -101,6 +105,7 @@ export type EventDetailScreenHandlers = {
   onChallengeDelete?: ReturnType<typeof useEventDetailChallenges>['handlers']['onChallengeDelete'];
   onProfileAvatarPress: () => void;
   onParticipantsModalOpen: () => void;
+  onRecapPress: () => void;
   onSharePress: () => void;
   onShareSheetClose: () => void;
   onShareConfirm: () => Promise<void>;
@@ -139,6 +144,7 @@ export function useEventDetailScreen({
   const {
     goBack,
     goToEventStories,
+    goToEventRecap,
     goToEventDetailCamera,
     goToEventChallengeQuizCreate,
     goToEventChallengePhotoCreate,
@@ -146,6 +152,7 @@ export function useEventDetailScreen({
   } = useCoordinator();
   const { t } = useTranslation();
   const invalidateRemoteImageCache = useInvalidateRemoteImageCache();
+  const mediaCacheEpoch = useRemoteImageCacheEpoch();
   const { session } = useAuth();
   const {
     event,
@@ -439,6 +446,18 @@ export function useEventDetailScreen({
     goToEventStories(eventId);
   }, [eventId, goToEventStories]);
 
+  useEffect(() => {
+    if (!eventId || getEventType(event?.date) !== EventType.EventFinished) {
+      return undefined;
+    }
+    void warmEventRecap(eventId, mediaCacheEpoch);
+    return undefined;
+  }, [event?.date, eventId, mediaCacheEpoch]);
+
+  const onRecapPress = useCallback(() => {
+    void openWarmedEventRecap(eventId, mediaCacheEpoch, goToEventRecap);
+  }, [eventId, goToEventRecap, mediaCacheEpoch]);
+
   const onDetailRefresh = useCallback(() => {
     void onPullRefresh();
   }, [onPullRefresh]);
@@ -545,6 +564,7 @@ export function useEventDetailScreen({
     ...challengeHandlers,
     onProfileAvatarPress,
     onParticipantsModalOpen,
+    onRecapPress,
     ...shareHandlers,
     onCreateChallengeSheetOpen,
     onCreateChallengeSheetClose,

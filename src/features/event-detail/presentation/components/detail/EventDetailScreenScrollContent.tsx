@@ -47,6 +47,7 @@ export type EventDetailScreenScrollContentProps = {
   onChallengeDelete?: ReturnType<typeof useEventDetailScreen>['handlers']['onChallengeDelete'];
   onProfileAvatarPress: () => void;
   onParticipantsModalOpen: () => void;
+  onRecapPress: () => void;
   onSharePress: () => void;
   onShareSheetClose: () => void;
   onShareConfirmPress: () => void;
@@ -97,6 +98,7 @@ export const EventDetailScreenScrollContent = memo(function EventDetailScreenScr
   onChallengeDelete,
   onProfileAvatarPress,
   onParticipantsModalOpen,
+  onRecapPress,
   onSharePress,
   onShareSheetClose,
   onShareConfirmPress,
@@ -151,6 +153,7 @@ export const EventDetailScreenScrollContent = memo(function EventDetailScreenScr
         confirmedGuestsCount={organizerGuestList.listConfirmed}
         totalInvitedGuestsCount={organizerGuestList.listTotalInvited}
         onOpenParticipantsModal={onParticipantsModalOpen}
+        onRecapPress={onRecapPress}
         onShareEventPress={onSharePress}
         onAlbumPhotoLike={onAlbumPhotoLike}
         onAlbumPhotoPress={onAlbumPhotoPress}

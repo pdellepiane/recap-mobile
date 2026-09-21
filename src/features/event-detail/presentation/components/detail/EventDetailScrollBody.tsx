@@ -59,6 +59,7 @@ export type Props = {
   confirmedGuestsCount?: number;
   totalInvitedGuestsCount?: number;
   onOpenParticipantsModal?: () => void;
+  onRecapPress?: () => void;
   onShareEventPress?: () => void;
   refreshing?: boolean;
   onRefresh?: () => void;
@@ -109,6 +110,7 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
   confirmedGuestsCount,
   totalInvitedGuestsCount,
   onOpenParticipantsModal,
+  onRecapPress,
   onShareEventPress,
   refreshing = false,
   onRefresh,
@@ -195,6 +197,7 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
         isOrganizer={isOrganizer}
         onAlbumPhotoLike={onAlbumPhotoLike}
         onAlbumPhotoPress={onAlbumPhotoPress}
+        onRecapPress={onRecapPress}
       />
 
       <View style={bottomSpacerStyle} />

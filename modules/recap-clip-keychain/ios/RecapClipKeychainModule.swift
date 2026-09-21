@@ -2,12 +2,14 @@ import ExpoModulesCore
 import Foundation
 import Security
 
-/// Reads App Clip guest JWTs written by `ClipKeychainStore` in the RecapClip target.
+/// Reads App Clip guest JWTs written by `ClipKeychainStore` (App Group file + defaults).
 public class RecapClipKeychainModule: Module {
-  private enum Keychain {
+  private enum Store {
     static let service = "com.sinenvolturas.recap.clip"
-    static let accessGroup = "group.com.sinenvolturas.recap"
+    static let appGroup = "group.com.sinenvolturas.recap"
     static let sessionPrefix = "recap.clip.guestSession."
+    static let defaultsSessionsKey = "recap.clip.guestSessions"
+    static let sessionsFileName = "clip-guest-sessions.json"
     static let legacyDeviceGuestIdKey = "recap.clip.deviceGuestId"
   }
 
@@ -16,7 +18,12 @@ public class RecapClipKeychainModule: Module {
 
     AsyncFunction("getStoredGuestSessions") { () -> [[String: String]] in
       Self.deleteLegacyDeviceGuestId()
-      return Self.loadAllSessions().map { session in
+      let sessions = Self.loadAllSessions()
+      NSLog(
+        "[Recap] clip merge sessions from App Group count=%d",
+        sessions.count
+      )
+      return sessions.map { session in
         [
           "eventId": session.eventId,
           "token": session.token,
@@ -56,12 +63,72 @@ public class RecapClipKeychainModule: Module {
   }
 
   private static func loadAllSessions() -> [GuestSession] {
-    loadSessionEventIds().compactMap { eventId in
+    var byEventId: [String: GuestSession] = [:]
+    merge(&byEventId, from: defaultsSessions())
+    merge(&byEventId, from: fileSessions())
+    for eventId in loadSessionEventIds() {
       guard let raw = string(forKey: sessionKey(eventId)),
-            let data = raw.data(using: .utf8)
-      else { return nil }
-      return try? JSONDecoder().decode(GuestSession.self, from: data)
+            let session = decodeSession(raw)
+      else { continue }
+      byEventId[eventId] = session
     }
+    return Array(byEventId.values)
+  }
+
+  private static func merge(_ into: inout [String: GuestSession], from rawById: [String: String]) {
+    for (eventId, raw) in rawById {
+      if let session = decodeSession(raw) {
+        into[eventId] = session
+      }
+    }
+  }
+
+  private static func decodeSession(_ raw: String) -> GuestSession? {
+    guard let data = raw.data(using: .utf8) else { return nil }
+    return try? JSONDecoder().decode(GuestSession.self, from: data)
+  }
+
+  private static func sharedContainerURL() -> URL? {
+    FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Store.appGroup)
+  }
+
+  private static func sessionsFileURL() -> URL? {
+    sharedContainerURL()?.appendingPathComponent(Store.sessionsFileName)
+  }
+
+  private static func fileSessions() -> [String: String] {
+    guard let url = sessionsFileURL(),
+          let data = try? Data(contentsOf: url),
+          let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: String]
+    else { return [:] }
+    return parsed
+  }
+
+  private static func writeFileSessions(_ all: [String: String]) {
+    guard let url = sessionsFileURL() else { return }
+    guard let data = try? JSONSerialization.data(withJSONObject: all, options: [.prettyPrinted]) else {
+      return
+    }
+    try? data.write(to: url, options: [.atomic])
+  }
+
+  private static func defaultsSessions() -> [String: String] {
+    UserDefaults(suiteName: Store.appGroup)?
+      .dictionary(forKey: Store.defaultsSessionsKey) as? [String: String] ?? [:]
+  }
+
+  private static func deleteSessionFromDefaults(eventId: String) {
+    guard let defaults = UserDefaults(suiteName: Store.appGroup) else { return }
+    var all = defaultsSessions()
+    all.removeValue(forKey: eventId)
+    defaults.set(all, forKey: Store.defaultsSessionsKey)
+    defaults.synchronize()
+  }
+
+  private static func deleteSessionFromFile(eventId: String) {
+    var all = fileSessions()
+    all.removeValue(forKey: eventId)
+    writeFileSessions(all)
   }
 
   private static func loadSessionEventIds() -> [String] {
@@ -77,9 +144,9 @@ public class RecapClipKeychainModule: Module {
 
     return items.compactMap { item in
       guard let account = item[kSecAttrAccount as String] as? String,
-            account.hasPrefix(Keychain.sessionPrefix)
+            account.hasPrefix(Store.sessionPrefix)
       else { return nil }
-      return String(account.dropFirst(Keychain.sessionPrefix.count))
+      return String(account.dropFirst(Store.sessionPrefix.count))
     }
   }
 
@@ -87,11 +154,13 @@ public class RecapClipKeychainModule: Module {
     var query = baseQuery(returnData: false)
     query[kSecAttrAccount as String] = sessionKey(eventId)
     SecItemDelete(query as CFDictionary)
+    deleteSessionFromDefaults(eventId: eventId)
+    deleteSessionFromFile(eventId: eventId)
   }
 
   private static func deleteLegacyDeviceGuestId() {
     var query = baseQuery(returnData: false)
-    query[kSecAttrAccount as String] = Keychain.legacyDeviceGuestIdKey
+    query[kSecAttrAccount as String] = Store.legacyDeviceGuestIdKey
     SecItemDelete(query as CFDictionary)
   }
 
@@ -107,20 +176,17 @@ public class RecapClipKeychainModule: Module {
   }
 
   private static func sessionKey(_ eventId: String) -> String {
-    "\(Keychain.sessionPrefix)\(eventId)"
+    "\(Store.sessionPrefix)\(eventId)"
   }
 
   private static func baseQuery(returnData: Bool) -> [String: Any] {
     var query: [String: Any] = [
       kSecClass as String: kSecClassGenericPassword,
-      kSecAttrService as String: Keychain.service,
+      kSecAttrService as String: Store.service,
     ]
     if returnData {
       query[kSecReturnData as String] = true
     }
-    #if !targetEnvironment(simulator)
-    query[kSecAttrAccessGroup as String] = Keychain.accessGroup
-    #endif
     return query
   }
 }

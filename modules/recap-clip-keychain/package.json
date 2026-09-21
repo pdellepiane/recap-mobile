@@ -1,8 +1,14 @@
 {
   "name": "recap-clip-keychain",
   "version": "1.0.0",
+  "description": "Reads App Clip guest sessions from the Recap App Group container.",
   "main": "index.ts",
+  "license": "UNLICENSED",
+  "homepage": "https://github.com/sin-envolturas/recap",
+  "author": "Recap",
   "peerDependencies": {
-    "expo": "*"
+    "expo": "*",
+    "react": "*",
+    "react-native": "*"
   }
 }

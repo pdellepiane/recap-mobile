@@ -1,3 +1,4 @@
+import { EventStoriesProgressRow } from './EventStoriesProgressRow';
 import { appendRemoteImageEpoch, colors, useRemoteImageCacheEpoch } from '@/src/ui';
 import { Image as ExpoImage } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
@@ -30,27 +31,7 @@ export function EventStoriesTopChrome({
       style={[styles.root, chromeStyle, { paddingTop: topInset + 8 }]}
       pointerEvents="box-none"
     >
-      <View style={styles.progressRow}>
-        {slideIds.map((id, i) => (
-          <View key={id} style={styles.progressSegment}>
-            <View style={styles.progressTrack}>
-              <View
-                style={[
-                  styles.progressFill,
-                  {
-                    width:
-                      i < currentIndex
-                        ? '100%'
-                        : i === currentIndex
-                          ? `${Math.round(progress * 100)}%`
-                          : '0%',
-                  },
-                ]}
-              />
-            </View>
-          </View>
-        ))}
-      </View>
+      <EventStoriesProgressRow slideIds={slideIds} currentIndex={currentIndex} progress={progress} />
 
       <View style={styles.headerRow}>
         <ExpoImage
@@ -74,25 +55,6 @@ const styles = StyleSheet.create({
     right: 0,
     paddingHorizontal: 12,
     zIndex: 4,
-  },
-  progressRow: {
-    flexDirection: 'row',
-    gap: 4,
-    marginBottom: 12,
-  },
-  progressSegment: {
-    flex: 1,
-  },
-  progressTrack: {
-    height: 3,
-    borderRadius: 2,
-    backgroundColor: colors.overlay.white35,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: colors.neutral.primary,
-    borderRadius: 2,
   },
   headerRow: {
     flexDirection: 'row',

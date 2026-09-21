@@ -1,34 +1,68 @@
 import { useMountedRef } from '@/src/core/hooks/useMountedRef';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
 import {
   cancelAnimation,
+  Easing,
   Extrapolation,
   interpolate,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 
-const DISMISS_DISTANCE = 110;
-const DISMISS_VELOCITY = 480;
-const SPRING = { damping: 22, stiffness: 320 };
+/** Short downward drag dismisses; morph tracks the finger quickly. */
+const DISMISS_DISTANCE = 56;
+const DISMISS_VELOCITY = 360;
+const CLOSE_MS = 180;
+const SNAP_BACK_MS = 200;
+const CLOSE_EASING = Easing.bezier(0.16, 1, 0.3, 1);
 /** Final circular crop size when dragging (WhatsApp-style). */
-const MORPH_END_SIZE = 68;
-/** Translation at which the morph reaches ~100%. */
-const DRAG_MORPH_RANGE = 260;
+const MORPH_END_SIZE = 88;
+/** Shrink completes over a shorter drag so it feels fast. */
+const DRAG_MORPH_RANGE = 140;
+/** Keep the behind-screen blur until the circle is this far through the shrink. */
+const BLUR_UNTIL_MORPH = 0.9;
+
+function recapMorphLayout(drag: number, screenW: number, screenH: number) {
+  'worklet';
+  const t = interpolate(drag, [0, DRAG_MORPH_RANGE], [0, 1], Extrapolation.CLAMP);
+  const drop = interpolate(drag, [0, DRAG_MORPH_RANGE, screenH], [0, 0, screenH], Extrapolation.CLAMP);
+  if (t <= 0) {
+    return { t, drop, size: 0, left: 0, top: 0, fullscreen: true as const };
+  }
+  const coverCircle = Math.sqrt(screenW * screenW + screenH * screenH) * 0.8;
+  const size = interpolate(t, [0, 1], [coverCircle, MORPH_END_SIZE], Extrapolation.CLAMP);
+  return {
+    t,
+    drop,
+    size,
+    left: (screenW - size) / 2,
+    top: (screenH - size) / 2,
+    fullscreen: false as const,
+  };
+}
 
 /**
  * Vertical pan down to dismiss (WhatsApp stories-style). `resetKey` resets position when context changes (e.g. slide).
- *
- * Returns styles for: dim layer fading out, media frame morphing to a circle, and chrome UI opacity.
  */
 export function useSwipeDownToClose(onClose: () => void, resetKey: number) {
   const { width: screenW, height: screenH } = useWindowDimensions();
   const translateY = useSharedValue(0);
+  const dragOffset = useSharedValue(0);
+  const blocksTapRef = useRef(false);
+  const setBlocksTap = useCallback((next: boolean) => {
+    blocksTapRef.current = next;
+  }, []);
+  const releaseBlocksTap = useCallback(() => {
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        blocksTapRef.current = false;
+      }, 48);
+    });
+  }, []);
   const mountedRef = useMountedRef();
   const close = useCallback(() => {
     if (!mountedRef.current) {
@@ -48,59 +82,119 @@ export function useSwipeDownToClose(onClose: () => void, resetKey: number) {
   const panGesture = useMemo(
     () =>
       Gesture.Pan()
-        .activeOffsetY(12)
-        .failOffsetX([-44, 44])
+        .activeOffsetY(8)
+        .failOffsetX([-56, 56])
+        .onStart(() => {
+          cancelAnimation(translateY);
+          dragOffset.value = translateY.value;
+          runOnJS(setBlocksTap)(true);
+        })
         .onUpdate((e) => {
-          translateY.value = Math.max(0, e.translationY);
+          translateY.value = Math.min(screenH, Math.max(0, dragOffset.value + e.translationY));
         })
         .onEnd((e) => {
-          const shouldClose = translateY.value > DISMISS_DISTANCE || e.velocityY > DISMISS_VELOCITY;
+          const drag = translateY.value;
+          const shouldClose = drag >= DISMISS_DISTANCE || (drag >= 24 && e.velocityY > DISMISS_VELOCITY);
           if (shouldClose) {
-            translateY.value = withTiming(screenH, { duration: 240 }, (finished) => {
-              if (finished) {
-                runOnJS(close)();
-              }
-            });
-          } else {
-            translateY.value = withSpring(0, SPRING);
+            translateY.value = withTiming(
+              screenH,
+              { duration: CLOSE_MS, easing: CLOSE_EASING },
+              (finished) => {
+                if (finished) {
+                  runOnJS(close)();
+                }
+              },
+            );
+            return;
           }
+          if (drag <= 0.5) {
+            translateY.value = 0;
+            return;
+          }
+          translateY.value = withTiming(0, { duration: SNAP_BACK_MS, easing: CLOSE_EASING });
+        })
+        .onFinalize(() => {
+          runOnJS(releaseBlocksTap)();
         }),
-    [close, screenH, translateY],
+    [close, dragOffset, releaseBlocksTap, screenH, setBlocksTap, translateY],
   );
 
-  const dimmerStyle = useAnimatedStyle(() => ({
-    position: 'absolute' as const,
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    zIndex: 0,
-    backgroundColor: '#000',
-    opacity: interpolate(translateY.value, [0, DRAG_MORPH_RANGE + 40], [1, 0], Extrapolation.CLAMP),
-  }));
+  const dimmerStyle = useAnimatedStyle(() => {
+    const t = interpolate(translateY.value, [0, DRAG_MORPH_RANGE], [0, 1], Extrapolation.CLAMP);
+    return {
+      backgroundColor: '#000',
+      opacity: interpolate(t, [0, 0.06, BLUR_UNTIL_MORPH, 1], [1, 0.52, 0.52, 0], Extrapolation.CLAMP),
+    };
+  });
+
+  const frostStyle = useAnimatedStyle(() => {
+    const t = interpolate(translateY.value, [0, DRAG_MORPH_RANGE], [0, 1], Extrapolation.CLAMP);
+    return {
+      opacity: interpolate(t, [0, 0.05, BLUR_UNTIL_MORPH, 1], [0, 1, 1, 0], Extrapolation.CLAMP),
+    };
+  });
 
   const mediaShellStyle = useAnimatedStyle(() => {
-    const t = interpolate(translateY.value, [0, DRAG_MORPH_RANGE], [0, 1], Extrapolation.CLAMP);
-    const w = screenW + (MORPH_END_SIZE - screenW) * t;
-    const h = screenH + (MORPH_END_SIZE - screenH) * t;
-    const left = (screenW - w) / 2;
-    const top = translateY.value;
-    const borderRadius = t * (Math.min(w, h) / 2);
+    const layout = recapMorphLayout(translateY.value, screenW, screenH);
+    if (layout.fullscreen) {
+      return {
+        position: 'absolute' as const,
+        left: 0,
+        top: 0,
+        width: screenW,
+        height: screenH,
+        borderRadius: 0,
+        borderTopLeftRadius: 0,
+        borderTopRightRadius: 0,
+        borderBottomLeftRadius: 0,
+        borderBottomRightRadius: 0,
+        overflow: 'hidden' as const,
+        backgroundColor: '#000',
+        zIndex: 1,
+      };
+    }
+    const borderRadius = layout.size / 2;
     return {
       position: 'absolute' as const,
-      left,
-      top,
-      width: w,
-      height: h,
+      left: layout.left,
+      top: layout.top + layout.drop,
+      width: layout.size,
+      height: layout.size,
       borderRadius,
+      borderTopLeftRadius: borderRadius,
+      borderTopRightRadius: borderRadius,
+      borderBottomLeftRadius: borderRadius,
+      borderBottomRightRadius: borderRadius,
       overflow: 'hidden' as const,
+      backgroundColor: '#000',
       zIndex: 1,
     };
   }, [screenH, screenW]);
 
+  /** Keeps photo + chrome in screen space so the circle clips them instead of dragging them in Y. */
+  const contentPinStyle = useAnimatedStyle(() => {
+    const layout = recapMorphLayout(translateY.value, screenW, screenH);
+    if (layout.fullscreen) {
+      return {
+        position: 'absolute' as const,
+        left: 0,
+        top: 0,
+        width: screenW,
+        height: screenH,
+      };
+    }
+    return {
+      position: 'absolute' as const,
+      left: -layout.left,
+      top: -layout.top,
+      width: screenW,
+      height: screenH,
+    };
+  }, [screenH, screenW]);
+
   const chromeStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(translateY.value, [0, 56], [1, 0], Extrapolation.CLAMP),
+    opacity: 1,
   }));
 
-  return { panGesture, dimmerStyle, mediaShellStyle, chromeStyle };
+  return { panGesture, dimmerStyle, frostStyle, mediaShellStyle, contentPinStyle, chromeStyle, blocksTapRef };
 }

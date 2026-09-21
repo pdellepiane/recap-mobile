@@ -22,9 +22,15 @@ const nativeModule =
 /** Guest sessions persisted by the native App Clip (`ClipKeychainStore`). */
 export async function getStoredClipGuestSessions(): Promise<StoredClipGuestSession[]> {
   if (!nativeModule) {
+    console.log('[Recap] clip merge skipped: RecapClipKeychain native module missing');
     return [];
   }
-  return nativeModule.getStoredGuestSessions();
+  const sessions = await nativeModule.getStoredGuestSessions();
+  console.log('[Recap] clip merge sessions from App Group', {
+    count: sessions.length,
+    eventIds: sessions.map((session) => session.eventId),
+  });
+  return sessions;
 }
 
 export async function deleteStoredClipGuestSession(eventId: string): Promise<void> {

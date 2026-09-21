@@ -87,6 +87,7 @@ export const EventDetailScreenPage = ({
     onChallengeDelete,
     onProfileAvatarPress,
     onParticipantsModalOpen,
+    onRecapPress,
     onSharePress,
     onShareSheetClose,
     onShareConfirmPress,
@@ -160,6 +161,7 @@ export const EventDetailScreenPage = ({
             onChallengeDelete={isOrganizerRoleKnown && isOrganizer ? onChallengeDelete : undefined}
             onProfileAvatarPress={onProfileAvatarPress}
             onParticipantsModalOpen={onParticipantsModalOpen}
+            onRecapPress={onRecapPress}
             onSharePress={onSharePress}
             onShareSheetClose={onShareSheetClose}
             onShareConfirmPress={onShareConfirmPress}

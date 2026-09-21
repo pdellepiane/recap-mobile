@@ -6,6 +6,7 @@ private enum EventDetailRoute: Hashable {
 
 struct EventDetailScreen: View {
   @EnvironmentObject private var session: ClipSessionViewModel
+  @EnvironmentObject private var uiState: ClipUIStateViewModel
   @StateObject private var viewModel = EventDetailViewModel()
   @State private var navigationPath = NavigationPath()
 
@@ -104,6 +105,12 @@ struct EventDetailScreen: View {
           .toolbar(.hidden, for: .navigationBar)
       }
     }
+    .fullScreenCover(isPresented: cameraPresented) {
+      CameraScreen()
+        .environmentObject(session)
+        .environmentObject(uiState)
+        .toolbar(.hidden, for: .navigationBar)
+    }
     }
     .task(id: "\(session.event?.id ?? "")-\(session.mediaRevision)") {
       guard let event = session.event else { return }
@@ -122,6 +129,20 @@ struct EventDetailScreen: View {
         session.goToDetail()
       }
     }
+  }
+
+  private var cameraPresented: Binding<Bool> {
+    Binding(
+      get: {
+        if case .camera = session.route { return true }
+        return false
+      },
+      set: { presented in
+        if !presented {
+          session.goToDetail()
+        }
+      }
+    )
   }
 
   private func openDownload() {

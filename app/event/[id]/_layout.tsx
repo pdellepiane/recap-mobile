@@ -76,6 +76,16 @@ export default function EventIdLayout() {
           }}
         />
         <Stack.Screen
+          name="recap"
+          options={{
+            presentation: 'transparentModal',
+            gestureEnabled: false,
+            contentStyle: { backgroundColor: 'transparent' },
+            animation: 'fade',
+            animationDuration: 180,
+          }}
+        />
+        <Stack.Screen
           name="album-photo"
           options={{
             presentation: 'modal',

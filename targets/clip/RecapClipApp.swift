@@ -18,6 +18,7 @@ struct RecapClipApp: App {
         .environmentObject(session)
         .preferredColorScheme(.dark)
         .onAppear {
+          ClipKeychainStore.logStoredSessions("clip-launch")
           ClipAppsFlyerService.shared.onInvitationCode = { code in
             session.handleResolvedInvitationCode(code)
           }

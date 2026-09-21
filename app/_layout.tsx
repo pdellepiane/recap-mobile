@@ -43,6 +43,7 @@ export default function RootLayout() {
     'PlusJakartaSans-Medium': require('../assets/fonts/PlusJakartaSans-Medium.ttf'),
     'PlusJakartaSans-SemiBold': require('../assets/fonts/PlusJakartaSans-SemiBold.ttf'),
     'PlusJakartaSans-Bold': require('../assets/fonts/PlusJakartaSans-Bold.ttf'),
+    'PlusJakartaSans-ExtraBold': require('../assets/fonts/PlusJakartaSans-ExtraBold.ttf'),
     'PlusJakartaSans-Italic': require('../assets/fonts/PlusJakartaSans-Italic.ttf'),
     'PlusJakartaSans-Light': require('../assets/fonts/PlusJakartaSans-Light.ttf'),
     'Signika-Light': require('../assets/fonts/Signika-Light.ttf'),

@@ -12,9 +12,9 @@ export const APP_CLIP_ENABLED = true;
  * (and as an associated domain on the Clip target).
  *
  * Guest identity lives in the native Clip (`ClipKeychainStore` / clip start token).
- * Tokens can survive Clip → full-app install via shared keychain (iOS 15.4+)
- * when App Groups / keychain access group is set. After login, the full app calls
- * POST /api/clip/merge (`ClipMergeSync`) to attach anonymous clip guests to the account.
+ * Tokens survive Clip → full-app via the App Group container (and keychain when sharing is entitled).
+ * After login or authenticated launch/open, the full Recap app calls POST `/api/clip/merge`
+ * (`ClipMergeSync` / `loginWithCode`). The App Clip never sends that request.
  */
 
 export const APP_CLIP_BUNDLE_ID_SUFFIX = 'Clip';

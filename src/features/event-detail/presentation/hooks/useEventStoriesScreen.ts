@@ -73,10 +73,20 @@ export function useEventStoriesScreen(eventId: string) {
 
   const { currentIndex, progress, goPrev, goNext, pauseProgress, resumeProgress } =
     useEventStoriesViewer(slideCount, onFinish);
-  const { panGesture, dimmerStyle, mediaShellStyle, chromeStyle } = useSwipeDownToClose(
-    onFinish,
-    currentIndex,
-  );
+  const { panGesture, dimmerStyle, frostStyle, mediaShellStyle, chromeStyle, blocksTapRef } =
+    useSwipeDownToClose(onFinish, currentIndex);
+  const onGoPrev = useCallback(() => {
+    if (blocksTapRef.current) {
+      return;
+    }
+    goPrev();
+  }, [blocksTapRef, goPrev]);
+  const onGoNext = useCallback(() => {
+    if (blocksTapRef.current) {
+      return;
+    }
+    goNext();
+  }, [blocksTapRef, goNext]);
 
   const vote = votes[currentIndex];
   const slide = bundle?.slides[currentIndex];
@@ -98,10 +108,11 @@ export function useEventStoriesScreen(eventId: string) {
     slideCount,
     currentIndex,
     progress,
-    goPrev,
-    goNext,
+    goPrev: onGoPrev,
+    goNext: onGoNext,
     panGesture,
     dimmerStyle,
+    frostStyle,
     mediaShellStyle,
     chromeStyle,
     vote,

@@ -21,7 +21,9 @@ final class ClipSessionViewModel: ObservableObject {
   }
 
   func handleInvocationURL(_ url: URL) {
-    // let qrEntryURL = URL(string: "https://apprecap.onelink.me/P3tf/invite?code=GHYTFZ")!
+    #if DEBUG
+    let url = URL(string: "https://apprecap.onelink.me/P3tf/invite?code=GHYTFZ")!
+    #endif
 
     if let code = ClipURLParser.invitationCode(from: url) {
       Task { await loadEvent(code: code) }
@@ -57,6 +59,7 @@ final class ClipSessionViewModel: ObservableObject {
       let loaded = try await repository.fetchEvent(invitationCode: upperCode)
       event = loaded
       guestSession = ClipKeychainStore.loadSession(eventId: loaded.id)
+      ClipKeychainStore.logStoredSessions("load eventId=\(loaded.id)")
       refreshUploadedPhotoFlag()
       syncAnalyticsActor()
       if let guestSession {

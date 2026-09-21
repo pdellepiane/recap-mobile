@@ -4,11 +4,12 @@ import { useHomeJoinEvent } from './useHomeJoinEvent';
 import analytics from '@/src/core/analytics';
 import { EventType } from '@/src/core/api/types';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
+import { warmEventRecap } from '@/src/features/event-detail/presentation/hooks/warmEventRecap';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
-import { useInvalidateRemoteImageCache } from '@/src/ui';
+import { useInvalidateRemoteImageCache, useRemoteImageCacheEpoch } from '@/src/ui';
 import { useFocusEffect } from '@react-navigation/native';
 import * as Linking from 'expo-linking';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 const SIN_ENVOLTURAS_MARKETING_URL = 'https://sinenvolturas.com/evento/crear/tipo';
 
@@ -17,7 +18,7 @@ const SIN_ENVOLTURAS_MARKETING_URL = 'https://sinenvolturas.com/evento/crear/tip
  */
 export function useHomeScreen() {
   const { session, refreshUser } = useAuth();
-  const { goToEventDetail } = useCoordinator();
+  const { goToEventDetail, goToEventRecap } = useCoordinator();
   const {
     isJoinEventSheetOpen,
     onOpenJoinEvent,
@@ -26,6 +27,7 @@ export function useHomeScreen() {
     onJoinEventEnterCodePress,
   } = useHomeJoinEvent();
   const invalidateRemoteImageCache = useInvalidateRemoteImageCache();
+  const mediaCacheEpoch = useRemoteImageCacheEpoch();
   const {
     banners,
     myEvents,
@@ -60,6 +62,14 @@ export function useHomeScreen() {
 
   const displayName = session ? firstNameFromDisplayName(session.user.name) : '';
 
+  useEffect(() => {
+    banners.forEach((item) => {
+      if (item.banner_type === EventType.EventFinished) {
+        void warmEventRecap(String(item.id), mediaCacheEpoch);
+      }
+    });
+  }, [banners, mediaCacheEpoch]);
+
   const handleOpenEvent = useCallback(
     (id: string) => {
       void analytics.trackEvent(analytics.events.tap_open_event, {
@@ -81,9 +91,18 @@ export function useHomeScreen() {
         void Linking.openURL(SIN_ENVOLTURAS_MARKETING_URL);
         return;
       }
-      handleOpenEvent(String(item.id));
+      const eventId = String(item.id);
+      // if (item.banner_type === EventType.EventFinished) {
+      //   void analytics.trackEvent(analytics.events.tap_open_event, {
+      //     what: 'finished_banner_recap_tapped',
+      //     why: 'user_navigation',
+      //   });
+      //   void openWarmedEventRecap(eventId, mediaCacheEpoch, goToEventRecap);
+      //   return;
+      // }
+      handleOpenEvent(eventId);
     },
-    [banners, handleOpenEvent],
+    [banners, goToEventRecap, handleOpenEvent, mediaCacheEpoch],
   );
 
   return {

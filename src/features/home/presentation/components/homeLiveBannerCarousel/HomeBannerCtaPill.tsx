@@ -6,21 +6,28 @@ import {
   StyleProp,
   StyleSheet,
   Text,
+  TextStyle,
   View,
   ViewStyle,
 } from 'react-native';
 
 export type HomeBannerCtaPillProps = {
   label: string;
-  /** Right chevron; omit for text-only pills (e.g. “Ver recuerdo”). */
+  /** Right chevron; omit for text-only pills (e.g. “Ver Recap”). */
   trailingIcon?: ImageSourcePropType;
   style?: StyleProp<ViewStyle>;
+  labelStyle?: StyleProp<TextStyle>;
 };
 
-export function HomeBannerCtaPill({ label, trailingIcon, style }: HomeBannerCtaPillProps) {
+export function HomeBannerCtaPill({
+  label,
+  trailingIcon,
+  style,
+  labelStyle,
+}: HomeBannerCtaPillProps) {
   return (
     <View style={[styles.base, style]}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, labelStyle]}>{label}</Text>
       {trailingIcon ? (
         <Image source={trailingIcon} style={styles.icon} resizeMode="contain" />
       ) : null}
@@ -41,14 +48,14 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.background.primary,
-    fontFamily: fontFamilies.signikaMedium,
+    fontFamily: fontFamilies.bold,
     fontSize: 12,
     fontWeight: '500',
     lineHeight: 16,
     letterSpacing: 0.4,
   },
   icon: {
-    width: 16,
-    height: 16,
+    width: 12,
+    height: 12,
   },
 });

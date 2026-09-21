@@ -5,6 +5,7 @@ import PhotosUI
 struct CameraScreen: View {
   @EnvironmentObject private var session: ClipSessionViewModel
   @EnvironmentObject private var uiState: ClipUIStateViewModel
+  @Environment(\.dismiss) private var dismiss
   @StateObject private var camera = CameraViewModel()
   @State private var isFlashOn = false
   @State private var photos: [ClipCapturedPhoto] = []
@@ -63,7 +64,7 @@ struct CameraScreen: View {
           camera: camera,
           cameraViewArea: AnyView(cameraViewArea),
           eventTitle: session.event?.title ?? ClipStrings.cameraTitle,
-          onClose: session.goToDetail,
+          onClose: { dismiss() },
           isFlashOn: $isFlashOn,
           onOpenGallery: openGallery,
           onPhotoCaptured: { image in

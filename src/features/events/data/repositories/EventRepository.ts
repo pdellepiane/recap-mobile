@@ -12,6 +12,15 @@ import {
 } from '../eventMediaMap';
 import { buildEventMediaFormData } from '../eventMediaUpload';
 import { mapRankingApiItemsToRows } from '../eventRankingMap';
+import {
+  patchCachedEventRecapSettings,
+  setCachedEventRecap,
+} from '../eventRecapCache';
+import {
+  mapEventRecapApiToBundle,
+  recapSettingsFromApi,
+  recapSettingsToApi,
+} from '../eventRecapMap';
 import { getCachedHomeEvent } from '../homeEventCache';
 import { prepareEventMediaUploadFile } from '../prepareEventMediaUploadFile';
 import {
@@ -44,6 +53,8 @@ import type {
   EventRankingListResponse,
   EventReactionKind,
   EventReactionPostResponse,
+  EventRecapGetResponse,
+  EventRecapSettingsPatchResponse,
   EventSettingsPatchBody,
   EventSettingsPatchResponse,
   HomeBannerItem,
@@ -64,6 +75,7 @@ import {
 import { emitEventChallengesListRefresh } from '@/src/features/event-detail/data/eventChallengesListRefresh';
 import { buildEventMediaSelfieFormData } from '@/src/features/event-detail/data/eventMediaSelfieUpload';
 import type { RankingRow } from '@/src/features/event-detail/data/eventRanking';
+import type { EventRecapBundle, RecapSettings } from '@/src/features/event-detail/data/eventRecap';
 import type { EventStorySlide } from '@/src/features/event-detail/data/eventStories';
 
 function parseHomeEventsBody(res: HomeEventsListResponse): DomainEvent[] {
@@ -299,6 +311,50 @@ export class EventRepository {
         throw e;
       }
       return [];
+    }
+  }
+
+  /** GET /api/events/:id/recap — grouped highlight stories. */
+  async fetchEventRecap(eventId: string, opts?: FetchOpts): Promise<EventRecapBundle | null> {
+    try {
+      const res = await this.api.get<EventRecapGetResponse>(eventPaths.recap(eventId), bearer(opts));
+      if (!res.status || !res.data) {
+        return null;
+      }
+      const bundle = mapEventRecapApiToBundle(res.data);
+      setCachedEventRecap(eventId, bundle);
+      return bundle;
+    } catch (e) {
+      if (isAbortError(e)) {
+        throw e;
+      }
+      return null;
+    }
+  }
+
+  /** PATCH /api/events/:id/recap/settings — which recap groups guests can see. */
+  async patchEventRecapSettings(
+    eventId: string,
+    settings: RecapSettings,
+    opts?: FetchOpts,
+  ): Promise<RecapSettings | null> {
+    try {
+      const res = await this.api.patch<EventRecapSettingsPatchResponse>(
+        eventPaths.recapSettings(eventId),
+        recapSettingsToApi(settings),
+        bearer(opts),
+      );
+      if (!res.status || !res.data) {
+        return null;
+      }
+      const next = recapSettingsFromApi(res.data);
+      patchCachedEventRecapSettings(eventId, next);
+      return next;
+    } catch (e) {
+      if (isAbortError(e)) {
+        throw e;
+      }
+      return null;
     }
   }
 

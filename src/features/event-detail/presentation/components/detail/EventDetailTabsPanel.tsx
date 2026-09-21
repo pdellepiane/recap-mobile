@@ -3,14 +3,17 @@ import { EventDetailAlbumTab } from './EventDetailAlbumTab';
 import { EventDetailChallengesTab } from './EventDetailChallengesTab';
 import { EventDetailOverviewTab } from './EventDetailOverviewTab';
 import { EventDetailRankingTab } from './EventDetailRankingTab';
+import { EventDetailRecapBanner } from './EventDetailRecapBanner';
 import { EventDetailTabs } from './EventDetailTabs';
+import { EventType } from '@/src/core/api';
 import type { AlbumPhoto } from '@/src/features/event-detail/data/eventAlbum';
 import type { EventChallenge } from '@/src/features/event-detail/data/eventChallenges';
 import type { EventGuestListRow } from '@/src/features/event-detail/data/eventDetailDerived';
 import type { RankingRow } from '@/src/features/event-detail/data/eventRanking';
+import { getEventType } from '@/src/features/home/presentation/utils/eventDisplay';
 import { useTranslation } from '@/src/i18n';
 import { colors } from '@/src/ui';
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 type Props = {
@@ -42,6 +45,7 @@ type Props = {
   isOrganizer: boolean;
   onAlbumPhotoLike?: (photoId: string) => void;
   onAlbumPhotoPress?: (photoId: string) => void;
+  onRecapPress?: () => void;
 };
 
 export const EventDetailTabsPanel = memo(function EventDetailTabsPanel({
@@ -73,8 +77,13 @@ export const EventDetailTabsPanel = memo(function EventDetailTabsPanel({
   isOrganizer,
   onAlbumPhotoLike,
   onAlbumPhotoPress,
+  onRecapPress,
 }: Props) {
   const { t } = useTranslation();
+  const isFinished = useMemo(
+    () => getEventType(eventDateIso) === EventType.EventFinished,
+    [eventDateIso],
+  );
 
   return (
     <>
@@ -84,6 +93,7 @@ export const EventDetailTabsPanel = memo(function EventDetailTabsPanel({
         visibleTabs={visibleTabs}
         showChallengesPendingDot={showChallengesPendingDot}
       />
+      {isFinished && onRecapPress ? <EventDetailRecapBanner onPress={onRecapPress} /> : null}
 
       {activeTab === EventDetailTab.Overview ? (
         <EventDetailOverviewTab

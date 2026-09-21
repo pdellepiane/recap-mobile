@@ -1,6 +1,7 @@
 import { EventStoriesBottomChrome } from './EventStoriesBottomChrome';
-import { EventStoriesTapStrip } from './EventStoriesTapStrip';
 import { EventStoriesTopChrome } from './EventStoriesTopChrome';
+import { useTranslation } from '@/src/i18n';
+import { StoriesChrome } from '@/src/ui';
 
 type Props = {
   chromeStyle: object;
@@ -40,35 +41,40 @@ export function EventStoriesChrome({
   onResumeProgress,
   onVote,
 }: Props) {
+  const { t } = useTranslation();
+
   return (
-    <>
-      <EventStoriesTapStrip
-        chromeStyle={chromeStyle}
-        tapStripTop={tapStripTop}
-        tapStripBottom={tapStripBottom}
-        onGoPrev={onGoPrev}
-        onGoNext={onGoNext}
-        onPauseProgress={onPauseProgress}
-        onResumeProgress={onResumeProgress}
-      />
-
-      <EventStoriesTopChrome
-        chromeStyle={chromeStyle}
-        topInset={topInset}
-        authorAvatarUrl={authorAvatarUrl}
-        authorName={authorName}
-        slideIds={slideIds}
-        currentIndex={currentIndex}
-        progress={progress}
-      />
-
-      <EventStoriesBottomChrome
-        chromeStyle={chromeStyle}
-        bottomInset={bottomInset}
-        vote={vote}
-        onVote={onVote}
-      />
-    </>
+    <StoriesChrome
+      chromeStyle={chromeStyle}
+      tapStripTop={tapStripTop}
+      tapStripBottom={tapStripBottom}
+      onGoPrev={onGoPrev}
+      onGoNext={onGoNext}
+      onPauseProgress={onPauseProgress}
+      onResumeProgress={onResumeProgress}
+      prevAccessibilityLabel={t('stories.prev')}
+      nextAccessibilityLabel={t('stories.next')}
+      holdToPauseAccessibilityLabel={t('stories.holdToPause')}
+      header={
+        <EventStoriesTopChrome
+          chromeStyle={chromeStyle}
+          topInset={topInset}
+          authorAvatarUrl={authorAvatarUrl}
+          authorName={authorName}
+          slideIds={slideIds}
+          currentIndex={currentIndex}
+          progress={progress}
+        />
+      }
+      footer={
+        <EventStoriesBottomChrome
+          chromeStyle={chromeStyle}
+          bottomInset={bottomInset}
+          vote={vote}
+          onVote={onVote}
+        />
+      }
+    />
   );
 }
 

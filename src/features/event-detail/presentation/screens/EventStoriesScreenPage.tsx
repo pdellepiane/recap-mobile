@@ -1,3 +1,4 @@
+import { EventRecapDimmer } from '../components/recap/EventRecapDimmer';
 import { EventStoriesChrome } from '../components/stories/EventStoriesChrome';
 import { EventStoriesFallback } from '../components/stories/EventStoriesFallback';
 import { useEventStoriesScreen } from '../hooks/useEventStoriesScreen';
@@ -28,6 +29,7 @@ export function EventStoriesScreenPage({ eventId }: Props) {
     goNext,
     panGesture,
     dimmerStyle,
+    frostStyle,
     mediaShellStyle,
     chromeStyle,
     vote,
@@ -55,8 +57,12 @@ export function EventStoriesScreenPage({ eventId }: Props) {
     <GestureDetector gesture={panGesture}>
       <View style={[styles.root, { width: screenW, height: screenH }]} collapsable={false}>
         <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-        <Animated.View style={dimmerStyle} pointerEvents="none" />
-        <Animated.View style={mediaShellStyle}>
+        <EventRecapDimmer
+          swipeStyle={dimmerStyle}
+          frostStyle={frostStyle}
+          imageUrl={slide?.imageUrl}
+        />
+        <Animated.View style={[styles.mediaClip, mediaShellStyle]} collapsable={false}>
           <Pressable
             style={styles.mediaPressable}
             onPressIn={pauseProgress}
@@ -103,10 +109,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'transparent',
   },
+  mediaClip: {
+    overflow: 'hidden',
+    backgroundColor: '#000',
+  },
   mediaPressable: {
     flex: 1,
     width: '100%',
     height: '100%',
+    overflow: 'hidden',
   },
   mediaFill: {
     width: '100%',
