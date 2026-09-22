@@ -35,7 +35,7 @@ export const routePaths = {
   eventMap: (eventId: string) => `/event/${eventId}/map`,
   eventDetailParticipants: (eventId: string) => `/event/${eventId}/participants`,
   eventStories: (eventId: string) => `/event/${eventId}/stories`,
-  eventRecap: (eventId: string) => `/event/${eventId}/recap`,
+  eventRecap: (eventId: string) => `/recap/${eventId}`,
   eventDetailOpenAlbumPhoto: (eventId: string, mediaId: string) =>
     `/event/${eventId}?tab=${encodeURIComponent(EventDetailTab.Album)}&openAlbumPhotoId=${encodeURIComponent(mediaId)}`,
   eventDetailAlbumPhotoModal: (eventId: string, mediaId: string) =>

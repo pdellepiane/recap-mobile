@@ -66,6 +66,10 @@ export const colors = {
     white06: 'rgba(255, 255, 255, 0.06)',
     white55: 'rgba(255, 255, 255, 0.55)',
     white65: 'rgba(255, 255, 255, 0.65)',
+    /** Dark liquid-glass fallback fill (Recap secondary at ~62%). */
+    glassFill: 'rgba(42, 42, 42, 0.62)',
+    /** Hairline on glass fallback when native liquid glass is unavailable. */
+    glassStroke: 'rgba(255, 255, 255, 0.16)',
   },
   transparent: {
     white: 'rgba(255, 255, 255, 0)',

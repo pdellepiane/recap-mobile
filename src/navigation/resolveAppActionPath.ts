@@ -26,10 +26,7 @@ function normalizeAppActionPath(actionPath: string): string | null {
  * Default `action` path for a notification type when the payload omits `action`.
  * Matches backend push destinations (`event/:id/...`).
  */
-export function defaultActionPathForNotificationType(
-  type: string,
-  eventId: string,
-): string | null {
+export function defaultActionPathForNotificationType(type: string, eventId: string): string | null {
   const id = eventId.trim();
   if (!id) {
     return null;
@@ -78,6 +75,10 @@ function resolveEventSubPath(eventId: string, subPath: string): string | null {
 
   if (subPath === 'guests' || subPath === 'participants') {
     return routePaths.eventDetailParticipants(eventId);
+  }
+
+  if (subPath === 'recap') {
+    return routePaths.eventRecap(eventId);
   }
 
   const mediaItemMatch = subPath.match(/^(?:media|album)\/(\d+)$/);

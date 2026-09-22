@@ -1,14 +1,13 @@
 import { HomeBannerCarousel } from '../components/HomeBannerCarousel';
 import { HomeFeedCarouselSections } from '../components/HomeFeedCarouselSections';
 import { HomeHeader } from '../components/HomeHeader';
-import { JoinEventSheet } from '../components/JoinEventSheet';
 import { useHomeScreen } from '../hooks/useHomeScreen';
 import { images } from '@/src/assets/images';
 import { useTranslation } from '@/src/i18n';
-import { AppRefreshControl, colors, ScreenLoading } from '@/src/ui';
+import { AppRefreshControl, colors, floatingTabBarContentPadding, ScreenLoading } from '@/src/ui';
 import { Image } from 'expo-image';
 import { ScrollView, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export function HomeScreenPage() {
   const {
@@ -24,13 +23,9 @@ export function HomeScreenPage() {
     handleRefresh,
     handleOpenEvent,
     handleSlidePress,
-    handleOpenJoinEvent,
-    isJoinEventSheetOpen,
-    onJoinEventSheetClose,
-    onJoinEventScanQrPress,
-    onJoinEventEnterCodePress,
   } = useHomeScreen();
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
 
   if (isLoading) {
     return <ScreenLoading />;
@@ -48,14 +43,10 @@ export function HomeScreenPage() {
       />
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.contentContainer}
+        contentContainerStyle={{ paddingBottom: floatingTabBarContentPadding(insets.bottom) }}
         refreshControl={<AppRefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
       >
-        <HomeHeader
-          greeting={t('home.greeting', { name: displayName })}
-          joinEventAccessibilityLabel={t('home.joinEventOpen')}
-          onOpenJoinEvent={handleOpenJoinEvent}
-        />
+        <HomeHeader greeting={t('home.greeting', { name: displayName })} />
         <HomeBannerCarousel banners={banners} onSlidePress={handleSlidePress} />
         <HomeFeedCarouselSections
           hasEvents={hasEvents}
@@ -66,12 +57,6 @@ export function HomeScreenPage() {
           onOpenEvent={handleOpenEvent}
         />
       </ScrollView>
-      <JoinEventSheet
-        visible={isJoinEventSheetOpen}
-        onClose={onJoinEventSheetClose}
-        onScanQrPress={onJoinEventScanQrPress}
-        onEnterCodePress={onJoinEventEnterCodePress}
-      />
     </SafeAreaView>
   );
 }
@@ -91,8 +76,5 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     width: '100%',
     height: 280,
-  },
-  contentContainer: {
-    paddingBottom: 30,
   },
 });

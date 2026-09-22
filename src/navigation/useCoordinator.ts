@@ -97,7 +97,7 @@ export const useCoordinator = () => {
       goToEventStories: (eventId: string) => {
         router.push(routePaths.eventStories(eventId) as Href);
       },
-      /** Recap modal — stack fade is short; chrome fade-in lives in the viewer. */
+      /** Recap modal at the root stack — not nested under event detail. */
       goToEventRecap: (eventId: string) => {
         router.push(routePaths.eventRecap(eventId) as Href);
       },

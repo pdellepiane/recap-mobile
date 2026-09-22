@@ -55,7 +55,6 @@ export const images = {
       heart: require('@/assets/images/recap/home-banner-love-recap.png'),
       union: require('@/assets/images/recap/home-banner-recap-union.png'),
       photo: require('@/assets/images/recap/home-banner-photo-recap.png'),
-      emojiLove: require('@/assets/images/recap/home-banner-emoji-love.png'),
     },
   },
   home: {

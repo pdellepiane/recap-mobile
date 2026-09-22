@@ -6,10 +6,10 @@ import { ProfileMenuRow } from '../components/ProfileMenuRow';
 import { useProfileScreen } from '../hooks/useProfileScreen';
 import { images } from '@/src/assets/images';
 import { useTranslation } from '@/src/i18n';
-import { AppRefreshControl, colors, ScreenLoading } from '@/src/ui';
+import { AppRefreshControl, colors, floatingTabBarContentPadding, ScreenLoading } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
 import { ScrollView, StyleSheet, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 //
 export const ProfileScreenPage = () => {
@@ -39,6 +39,7 @@ export const ProfileScreenPage = () => {
     handleOpenExternalLink,
     handleRefresh,
   } = useProfileScreen();
+  const insets = useSafeAreaInsets();
 
   if (isLoading) {
     return <ScreenLoading />;
@@ -48,7 +49,7 @@ export const ProfileScreenPage = () => {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.contentContainer}
+        contentContainerStyle={{ paddingBottom: floatingTabBarContentPadding(insets.bottom) }}
         refreshControl={<AppRefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
       >
         <ProfileHeader
@@ -143,8 +144,5 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.neutral.secondary,
     marginTop: 10,
-  },
-  contentContainer: {
-    paddingBottom: 30,
   },
 });

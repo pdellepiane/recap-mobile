@@ -1,16 +1,18 @@
 import { images } from '@/src/assets/images';
 import { useTranslation } from '@/src/i18n';
-import { colors } from '@/src/ui';
+import { colors, floatingTabBarContentPadding } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
 import { Image, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const ILLUSTRATION_SIZE = 260;
 
 export function NotificationsEmptyState() {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { paddingBottom: floatingTabBarContentPadding(insets.bottom) }]}>
       <Image
         source={images.notifications.empty}
         style={styles.illustration}
@@ -29,7 +31,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
-    paddingBottom: 48,
   },
   illustration: {
     width: ILLUSTRATION_SIZE,

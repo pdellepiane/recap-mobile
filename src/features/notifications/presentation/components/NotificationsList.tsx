@@ -1,9 +1,10 @@
 import type { NotificationItem } from '../../data/notificationItem';
 import { NotificationListItem } from './NotificationListItem';
 import { NotificationsListFooter } from './NotificationsListFooter';
-import { AppRefreshControl, colors } from '@/src/ui';
+import { AppRefreshControl, colors, floatingTabBarContentPadding } from '@/src/ui';
 import { FlatList, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Props = {
   items: NotificationItem[];
@@ -22,6 +23,7 @@ export function NotificationsList({
   isLoadingMore = false,
   onLoadMore,
 }: Props) {
+  const insets = useSafeAreaInsets();
   return (
     <Animated.View entering={FadeIn.duration(260).delay(80)} style={styles.list}>
       <FlatList
@@ -29,7 +31,7 @@ export function NotificationsList({
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <NotificationListItem item={item} onPress={onItemPress} />}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={{ paddingBottom: floatingTabBarContentPadding(insets.bottom) }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           onRefresh ? (
@@ -47,9 +49,6 @@ export function NotificationsList({
 const styles = StyleSheet.create({
   list: {
     flex: 1,
-  },
-  content: {
-    paddingBottom: 24,
   },
   separator: {
     height: 1,
