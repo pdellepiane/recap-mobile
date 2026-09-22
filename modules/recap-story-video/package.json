@@ -1,0 +1,14 @@
+{
+  "name": "recap-story-video",
+  "version": "1.0.0",
+  "description": "Builds a story video from recap photo frames.",
+  "main": "index.ts",
+  "license": "UNLICENSED",
+  "homepage": "https://github.com/sin-envolturas/recap",
+  "author": "Recap",
+  "peerDependencies": {
+    "expo": "*",
+    "react": "*",
+    "react-native": "*"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["RecapStoryVideoModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.recapstoryvideo.RecapStoryVideoModule"],
+    "publication": {
+      "groupId": "com.sinenvolturas.recap",
+      "artifactId": "recap-story-video",
+      "version": "1.0.0",
+      "repository": "local-maven-repo"
+    }
+  }
+}
