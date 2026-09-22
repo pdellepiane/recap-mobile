@@ -1,10 +1,20 @@
+import { useRecapEnterAnimation } from '../../hooks/useRecapEnterAnimation';
 import { EventRecapChromeLayer } from './EventRecapChromeLayer';
 import { EventRecapDimmer } from './EventRecapDimmer';
 import { EventRecapMediaLayer } from './EventRecapMediaLayer';
-import { useRecapEnterAnimation } from '../../hooks/useRecapEnterAnimation';
 import type { RecapSlide } from '@/src/features/event-detail/data/eventRecap';
-import type { ComponentProps } from 'react';
-import { StatusBar, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useTranslation } from '@/src/i18n';
+import { colors } from '@/src/ui';
+import { fontFamilies } from '@/src/ui/typography';
+import type { ComponentProps, RefObject } from 'react';
+import {
+  ActivityIndicator,
+  StatusBar,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
@@ -24,6 +34,8 @@ type Props = {
   slideIds: readonly string[];
   currentIndex: number;
   progress: number;
+  mediaProgress: number;
+  captureTargetRef: RefObject<View | null>;
   isOrganizer: boolean;
   isGroupVisibleToGuests: boolean;
   isTogglingVisibility: boolean;
@@ -32,6 +44,7 @@ type Props = {
   onPauseProgress: () => void;
   onResumeProgress: () => void;
   onClose: () => void;
+  isSharing: boolean;
   onShare: () => void;
   onOpenVisibilitySheet: () => void;
 };
@@ -53,6 +66,8 @@ export function EventRecapViewer({
   slideIds,
   currentIndex,
   progress,
+  mediaProgress,
+  captureTargetRef,
   isOrganizer,
   isGroupVisibleToGuests,
   isTogglingVisibility,
@@ -61,12 +76,15 @@ export function EventRecapViewer({
   onPauseProgress,
   onResumeProgress,
   onClose,
+  isSharing,
   onShare,
   onOpenVisibilitySheet,
 }: Props) {
+  const { t } = useTranslation();
   const { width, height } = useWindowDimensions();
   const { mediaEnterStyle, chromeEnterStyle } = useRecapEnterAnimation(true);
   const lightChrome = slide.kind === 'ranking';
+  const preparingLabel = t('recap.sharePreparing');
 
   return (
     <GestureDetector gesture={panGesture}>
@@ -86,7 +104,8 @@ export function EventRecapViewer({
             <Animated.View style={[styles.mediaFill, mediaEnterStyle]} pointerEvents="box-none">
               <EventRecapMediaLayer
                 slide={slide}
-                progress={progress}
+                progress={mediaProgress}
+                captureTargetRef={captureTargetRef}
                 onPauseProgress={onPauseProgress}
                 onResumeProgress={onResumeProgress}
               />
@@ -111,11 +130,22 @@ export function EventRecapViewer({
               onPauseProgress={onPauseProgress}
               onResumeProgress={onResumeProgress}
               onClose={onClose}
+              isSharing={isSharing}
               onShare={onShare}
               onOpenVisibilitySheet={onOpenVisibilitySheet}
             />
           </Animated.View>
         </Animated.View>
+        {isSharing ? (
+          <View
+            style={styles.shareOverlay}
+            accessibilityRole="progressbar"
+            accessibilityLabel={preparingLabel}
+          >
+            <ActivityIndicator size="large" color={colors.states.active} />
+            <Text style={styles.shareOverlayLabel}>{preparingLabel}</Text>
+          </View>
+        ) : null}
       </View>
     </GestureDetector>
   );
@@ -133,5 +163,22 @@ const styles = StyleSheet.create({
   },
   mediaFill: {
     ...StyleSheet.absoluteFillObject,
+  },
+  shareOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 14,
+    backgroundColor: colors.overlay.black70,
+  },
+  shareOverlayLabel: {
+    color: colors.neutral.primary,
+    fontFamily: fontFamilies.semiBold,
+    fontSize: 17,
+    fontWeight: '600',
+    lineHeight: 22,
+    textAlign: 'center',
+    paddingHorizontal: 32,
   },
 });

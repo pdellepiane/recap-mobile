@@ -409,6 +409,8 @@
     "mostLiked": "Más likeada",
     "likesCount": "{{count}} likes",
     "share": "Compartir",
+    "sharePreparing": "Preparando el video…",
+    "shareVideoError": "No se pudo compartir esta historia en video. Inténtalo de nuevo.",
     "prev": "Foto anterior",
     "next": "Siguiente foto",
     "close": "Cerrar recap",

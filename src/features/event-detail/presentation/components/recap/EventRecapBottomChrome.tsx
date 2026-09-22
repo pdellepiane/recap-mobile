@@ -15,6 +15,7 @@ type Props = {
   isOrganizer: boolean;
   isTogglingVisibility: boolean;
   light?: boolean;
+  isSharing: boolean;
   onShare: () => void;
   onHidePress: () => void;
 };
@@ -25,6 +26,7 @@ export function EventRecapBottomChrome({
   isOrganizer,
   isTogglingVisibility,
   light,
+  isSharing,
   onShare,
   onHidePress,
 }: Props) {
@@ -63,8 +65,9 @@ export function EventRecapBottomChrome({
         <Button
           onPress={onShare}
           accessibilityLabel={shareLabel}
+          disabled={isSharing}
           trackingEvent={analytics.events.tap_share}
-          trackingParams={{ what: 'recap_photo_share', why: 'user_share' }}
+          trackingParams={{ what: 'recap_story_video', why: 'user_share' }}
           style={[styles.shareBtn, light && styles.shareBtnLight]}
         >
           <View style={styles.shareInner}>

@@ -27,6 +27,7 @@ type Props = {
   onPauseProgress: () => void;
   onResumeProgress: () => void;
   onClose: () => void;
+  isSharing: boolean;
   onShare: () => void;
   onOpenVisibilitySheet: () => void;
 };
@@ -52,6 +53,7 @@ export function EventRecapChromeLayer({
   onPauseProgress,
   onResumeProgress,
   onClose,
+  isSharing,
   onShare,
   onOpenVisibilitySheet,
 }: Props) {
@@ -97,6 +99,7 @@ export function EventRecapChromeLayer({
               isOrganizer={isOrganizer}
               isTogglingVisibility={isTogglingVisibility}
               light={light}
+              isSharing={isSharing}
               onShare={onShare}
               onHidePress={onOpenVisibilitySheet}
             />

@@ -1,5 +1,4 @@
 /** Recap viewer groups from GET /api/events/:id/recap. At most four stories. */
-
 import type { RankingRow } from './eventRanking';
 
 export const RECAP_GROUP_KEYS = ['gallery', 'topPhotos', 'challenges', 'ranking'] as const;
@@ -170,6 +169,54 @@ export function recapShareImageUrl(slide: RecapSlide, progress: number): string 
   return '';
 }
 
+/** Beats in the current story, one per photo or card shown on screen. */
+export function recapStoryFrameCount(slide: RecapSlide): number {
+  if (slide.kind === 'gallery' || slide.kind === 'topPhotos') {
+    return slide.photos.length;
+  }
+  if (slide.kind === 'challenges') {
+    return slide.challenges.length;
+  }
+  return slide.rankings.length > 0 ? 1 : 0;
+}
+
+/** Progress where this beat is fully on screen, before the gallery crossfade. */
+export function recapStoryFrameProgress(index: number, count: number): number {
+  if (count <= 1) {
+    return 0;
+  }
+  return (index + 0.35) / count;
+}
+
+/** How long that beat stays up in the story, in milliseconds. */
+export function recapStoryFrameHoldMs(slide: RecapSlide): number {
+  if (slide.kind === 'gallery' || slide.kind === 'topPhotos') {
+    return RECAP_GALLERY_PHOTO_MS;
+  }
+  return RECAP_CARD_MS;
+}
+
+/** Remote photos to warm before capturing the on-screen frames. */
+export function recapStoryFrameUrls(slide: RecapSlide): string[] {
+  if (slide.kind === 'gallery' || slide.kind === 'topPhotos') {
+    return slide.photos.map((photo) => photo.imageUrl.trim()).filter(Boolean);
+  }
+  if (slide.kind === 'challenges') {
+    const urls: string[] = [];
+    slide.challenges.forEach((challenge) => {
+      if (challenge.variant !== 'photo') {
+        return;
+      }
+      const url = challenge.topPhotoUrls[0]?.trim() ?? '';
+      if (url) {
+        urls.push(url);
+      }
+    });
+    return urls;
+  }
+  return [];
+}
+
 /** Photo used as the swipe-down frost (current slide, or first available still). */
 export function recapBackdropImageUrl(slide: RecapSlide, progress: number): string {
   return recapShareImageUrl(slide, progress) || slidePhotoUrls(slide, 1)[0] || '';
@@ -194,7 +241,8 @@ function slidePhotoUrls(slide: RecapSlide, limit?: number): string[] {
       if (challenge.variant !== 'photo') {
         continue;
       }
-      const photos = limit == null ? challenge.topPhotoUrls : challenge.topPhotoUrls.slice(0, limit);
+      const photos =
+        limit == null ? challenge.topPhotoUrls : challenge.topPhotoUrls.slice(0, limit);
       photos.forEach((url) => pushPhotoUrl(urls, url));
       if (limit != null && urls.length >= limit) {
         break;

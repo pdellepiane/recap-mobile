@@ -29,7 +29,12 @@ const BLUR_UNTIL_MORPH = 0.9;
 function recapMorphLayout(drag: number, screenW: number, screenH: number) {
   'worklet';
   const t = interpolate(drag, [0, DRAG_MORPH_RANGE], [0, 1], Extrapolation.CLAMP);
-  const drop = interpolate(drag, [0, DRAG_MORPH_RANGE, screenH], [0, 0, screenH], Extrapolation.CLAMP);
+  const drop = interpolate(
+    drag,
+    [0, DRAG_MORPH_RANGE, screenH],
+    [0, 0, screenH],
+    Extrapolation.CLAMP,
+  );
   if (t <= 0) {
     return { t, drop, size: 0, left: 0, top: 0, fullscreen: true as const };
   }
@@ -48,7 +53,7 @@ function recapMorphLayout(drag: number, screenW: number, screenH: number) {
 /**
  * Vertical pan down to dismiss (WhatsApp stories-style). `resetKey` resets position when context changes (e.g. slide).
  */
-export function useSwipeDownToClose(onClose: () => void, resetKey: number) {
+export function useSwipeDownToClose(onClose: () => void, resetKey: number, gestureEnabled = true) {
   const { width: screenW, height: screenH } = useWindowDimensions();
   const translateY = useSharedValue(0);
   const dragOffset = useSharedValue(0);
@@ -82,6 +87,7 @@ export function useSwipeDownToClose(onClose: () => void, resetKey: number) {
   const panGesture = useMemo(
     () =>
       Gesture.Pan()
+        .enabled(gestureEnabled)
         .activeOffsetY(8)
         .failOffsetX([-56, 56])
         .onStart(() => {
@@ -94,7 +100,8 @@ export function useSwipeDownToClose(onClose: () => void, resetKey: number) {
         })
         .onEnd((e) => {
           const drag = translateY.value;
-          const shouldClose = drag >= DISMISS_DISTANCE || (drag >= 24 && e.velocityY > DISMISS_VELOCITY);
+          const shouldClose =
+            drag >= DISMISS_DISTANCE || (drag >= 24 && e.velocityY > DISMISS_VELOCITY);
           if (shouldClose) {
             translateY.value = withTiming(
               screenH,
@@ -116,14 +123,19 @@ export function useSwipeDownToClose(onClose: () => void, resetKey: number) {
         .onFinalize(() => {
           runOnJS(releaseBlocksTap)();
         }),
-    [close, dragOffset, releaseBlocksTap, screenH, setBlocksTap, translateY],
+    [close, dragOffset, gestureEnabled, releaseBlocksTap, screenH, setBlocksTap, translateY],
   );
 
   const dimmerStyle = useAnimatedStyle(() => {
     const t = interpolate(translateY.value, [0, DRAG_MORPH_RANGE], [0, 1], Extrapolation.CLAMP);
     return {
       backgroundColor: '#000',
-      opacity: interpolate(t, [0, 0.06, BLUR_UNTIL_MORPH, 1], [1, 0.52, 0.52, 0], Extrapolation.CLAMP),
+      opacity: interpolate(
+        t,
+        [0, 0.06, BLUR_UNTIL_MORPH, 1],
+        [1, 0.52, 0.52, 0],
+        Extrapolation.CLAMP,
+      ),
     };
   });
 
@@ -196,5 +208,13 @@ export function useSwipeDownToClose(onClose: () => void, resetKey: number) {
     opacity: 1,
   }));
 
-  return { panGesture, dimmerStyle, frostStyle, mediaShellStyle, contentPinStyle, chromeStyle, blocksTapRef };
+  return {
+    panGesture,
+    dimmerStyle,
+    frostStyle,
+    mediaShellStyle,
+    contentPinStyle,
+    chromeStyle,
+    blocksTapRef,
+  };
 }

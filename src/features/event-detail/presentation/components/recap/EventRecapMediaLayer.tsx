@@ -8,11 +8,13 @@ import {
 } from '@/src/features/event-detail/data/eventRecap';
 import { useTranslation } from '@/src/i18n';
 import { colors } from '@/src/ui';
-import { Pressable, StyleSheet } from 'react-native';
+import type { RefObject } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 type Props = {
   slide: RecapSlide;
   progress: number;
+  captureTargetRef: RefObject<View | null>;
   onPauseProgress: () => void;
   onResumeProgress: () => void;
 };
@@ -41,21 +43,24 @@ function RecapSlideBody({ slide, progress }: { slide: RecapSlide; progress: numb
 export function EventRecapMediaLayer({
   slide,
   progress,
+  captureTargetRef,
   onPauseProgress,
   onResumeProgress,
 }: Props) {
   const { t } = useTranslation();
 
   return (
-    <Pressable
-      style={styles.pressable}
-      onPressIn={onPauseProgress}
-      onPressOut={onResumeProgress}
-      accessibilityRole="button"
-      accessibilityLabel={t('recap.holdToPause')}
-    >
-      <RecapSlideBody slide={slide} progress={progress} />
-    </Pressable>
+    <View ref={captureTargetRef} collapsable={false} style={styles.pressable}>
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        onPressIn={onPauseProgress}
+        onPressOut={onResumeProgress}
+        accessibilityRole="button"
+        accessibilityLabel={t('recap.holdToPause')}
+      >
+        <RecapSlideBody slide={slide} progress={progress} />
+      </Pressable>
+    </View>
   );
 }
 

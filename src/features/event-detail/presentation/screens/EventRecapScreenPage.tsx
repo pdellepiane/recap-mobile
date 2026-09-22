@@ -19,6 +19,8 @@ export function EventRecapScreenPage({ eventId }: Props) {
     slideCount,
     currentIndex,
     progress,
+    mediaProgress,
+    captureTargetRef,
     goPrev,
     goNext,
     panGesture,
@@ -39,6 +41,7 @@ export function EventRecapScreenPage({ eventId }: Props) {
     tapStripBottom,
     pauseProgress,
     resumeProgress,
+    isSharing,
     onSharePress,
     onOpenVisibilitySheet,
     onCloseVisibilitySheet,
@@ -73,6 +76,8 @@ export function EventRecapScreenPage({ eventId }: Props) {
         slideIds={slideIds}
         currentIndex={currentIndex}
         progress={progress}
+        mediaProgress={mediaProgress}
+        captureTargetRef={captureTargetRef}
         isOrganizer={isOrganizer}
         isGroupVisibleToGuests={isGroupVisibleToGuests}
         isTogglingVisibility={isTogglingVisibility}
@@ -81,6 +86,7 @@ export function EventRecapScreenPage({ eventId }: Props) {
         onPauseProgress={pauseProgress}
         onResumeProgress={resumeProgress}
         onClose={goBack}
+        isSharing={isSharing}
         onShare={onSharePress}
         onOpenVisibilitySheet={onOpenVisibilitySheet}
       />
