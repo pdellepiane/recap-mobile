@@ -1,11 +1,11 @@
-import { parseGuestImageUris } from '../parseGuestImageUris';
 import {
-  FinishedBannerLeftColumn,
-  FinishedBannerRightColumn,
+  FinishedBannerArtwork,
+  FinishedBannerCopy,
 } from '../slideColumns/FinishedBannerSlideColumns';
 import { useBannerCardRootStyle } from '../useBannerCardRootStyle';
 import type { HomeBannerItem } from '@/src/core/api/types';
-import { View } from 'react-native';
+import { colors } from '@/src/ui';
+import { StyleSheet, View } from 'react-native';
 
 type Props = {
   banner: HomeBannerItem;
@@ -13,15 +13,17 @@ type Props = {
 
 export function FinishedBannerSlide({ banner }: Props) {
   const styles = useBannerCardRootStyle();
-  const coverFb = banner.cover?.trim() ?? '';
-  const faces = parseGuestImageUris(banner.guest_images, coverFb);
 
   return (
-    <View style={styles.root}>
-      <View style={styles.row}>
-        <FinishedBannerLeftColumn eventName={banner.name} />
-        <FinishedBannerRightColumn faceUris={faces} />
-      </View>
+    <View style={[styles.root, local.card]}>
+      <FinishedBannerArtwork />
+      <FinishedBannerCopy eventName={banner.name} />
     </View>
   );
 }
+
+const local = StyleSheet.create({
+  card: {
+    backgroundColor: colors.brand[800],
+  },
+});

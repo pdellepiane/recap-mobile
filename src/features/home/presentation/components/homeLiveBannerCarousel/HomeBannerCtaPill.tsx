@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 999,
+    borderRadius: 12,
     height: 32,
     width: 108,
     gap: 8,
@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.background.primary,
-    fontFamily: fontFamilies.bold,
+    fontFamily: fontFamilies.signikaMedium,
     fontSize: 12,
     fontWeight: '500',
     lineHeight: 16,

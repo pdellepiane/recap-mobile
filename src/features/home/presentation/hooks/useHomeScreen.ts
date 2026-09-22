@@ -1,6 +1,5 @@
 import { firstNameFromDisplayName } from '../utils/eventDisplay';
 import { useHomeFeed } from './useHomeFeed';
-import { useHomeJoinEvent } from './useHomeJoinEvent';
 import analytics from '@/src/core/analytics';
 import { EventType } from '@/src/core/api/types';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
@@ -19,13 +18,6 @@ const SIN_ENVOLTURAS_MARKETING_URL = 'https://sinenvolturas.com/evento/crear/tip
 export function useHomeScreen() {
   const { session, refreshUser } = useAuth();
   const { goToEventDetail, goToEventRecap } = useCoordinator();
-  const {
-    isJoinEventSheetOpen,
-    onOpenJoinEvent,
-    onJoinEventSheetClose,
-    onJoinEventScanQrPress,
-    onJoinEventEnterCodePress,
-  } = useHomeJoinEvent();
   const invalidateRemoteImageCache = useInvalidateRemoteImageCache();
   const mediaCacheEpoch = useRemoteImageCacheEpoch();
   const {
@@ -92,14 +84,15 @@ export function useHomeScreen() {
         return;
       }
       const eventId = String(item.id);
-      // if (item.banner_type === EventType.EventFinished) {
-      //   void analytics.trackEvent(analytics.events.tap_open_event, {
-      //     what: 'finished_banner_recap_tapped',
-      //     why: 'user_navigation',
-      //   });
-      //   void openWarmedEventRecap(eventId, mediaCacheEpoch, goToEventRecap);
-      //   return;
-      // }
+      if (item.banner_type === EventType.EventFinished) {
+        void analytics.trackEvent(analytics.events.tap_open_event, {
+          what: 'finished_banner_recap_tapped',
+          why: 'user_navigation',
+        });
+        void warmEventRecap(eventId, mediaCacheEpoch);
+        goToEventRecap(eventId);
+        return;
+      }
       handleOpenEvent(eventId);
     },
     [banners, goToEventRecap, handleOpenEvent, mediaCacheEpoch],
@@ -118,10 +111,5 @@ export function useHomeScreen() {
     handleRefresh,
     handleOpenEvent,
     handleSlidePress,
-    handleOpenJoinEvent: onOpenJoinEvent,
-    isJoinEventSheetOpen,
-    onJoinEventSheetClose,
-    onJoinEventScanQrPress,
-    onJoinEventEnterCodePress,
   };
 }
