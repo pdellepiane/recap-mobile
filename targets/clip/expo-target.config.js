@@ -50,7 +50,7 @@ module.exports = (config) => {
     deploymentTarget: '16.0',
     /** Native Swift only — do NOT embed React Native / Hermes. */
     exportJs: false,
-    frameworks: ['SwiftUI', 'AVFoundation', 'UIKit', 'PhotosUI', 'StoreKit', 'CryptoKit'],
+    frameworks: ['SwiftUI', 'AVFoundation', 'UIKit', 'PhotosUI', 'StoreKit', 'CryptoKit', 'ActivityKit'],
     icon: '../../assets/images/icon.png',
     colors: {
       $accent: 'FF6B35',
@@ -65,6 +65,8 @@ module.exports = (config) => {
       RecapAPITarget: apiTarget,
       RecapMixpanelToken: mixpanelToken,
       RecapMixpanelServerURL: mixpanelServerUrl,
+      RecapClipInvocationHost: clipHost,
+      NSSupportsLiveActivities: true,
       NSCameraUsageDescription: 'Recap usa la cámara para que tomes fotos durante el evento.',
       NSAppClip: {
         NSAppClipRequestEphemeralUserNotification: false,

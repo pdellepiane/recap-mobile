@@ -1,0 +1,14 @@
+{
+  "name": "recap-live-activity",
+  "version": "1.0.0",
+  "description": "Starts and updates Recap event Live Activities on iOS.",
+  "main": "index.ts",
+  "license": "UNLICENSED",
+  "homepage": "https://github.com/sin-envolturas/recap",
+  "author": "Recap",
+  "peerDependencies": {
+    "expo": "*",
+    "react": "*",
+    "react-native": "*"
+  }
+}

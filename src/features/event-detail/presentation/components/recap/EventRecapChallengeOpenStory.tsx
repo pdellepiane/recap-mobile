@@ -34,7 +34,9 @@ function hashText(value: string): number {
 }
 
 function centerHeavy(row: RecapChallengeOpenAnswer[]): RecapChallengeOpenAnswer[] {
-  const sorted = [...row].sort((a, b) => b.totalAnswers - a.totalAnswers || a.text.localeCompare(b.text));
+  const sorted = [...row].sort(
+    (a, b) => b.totalAnswers - a.totalAnswers || a.text.localeCompare(b.text),
+  );
   const centered: RecapChallengeOpenAnswer[] = [];
   sorted.forEach((item, index) => {
     if (index % 2 === 0) {
@@ -186,7 +188,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: colors.background.elevated,
     alignItems: 'center',
-    minHeight: 145,
   },
   headerBg: {
     position: 'absolute',
@@ -222,10 +223,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   cloudStage: {
-    flex: 1,
+    flexGrow: 1,
     width: '100%',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     paddingHorizontal: 18,
+    paddingTop: 100,
   },
   cloudRow: {
     flexDirection: 'row',

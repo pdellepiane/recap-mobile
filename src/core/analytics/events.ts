@@ -8,6 +8,8 @@ export const ANALYTICS_EVENTS = {
 
   // Photos/Media
   tap_event_detail_camera_fab: 'tap_event_detail_camera_fab',
+  live_activity_started: 'live_activity_started',
+  live_activity_updated: 'live_activity_updated',
   tap_camera_capture: 'tap_camera_capture',
   tap_photo_like: 'tap_photo_like',
   tap_photo_download: 'tap_photo_download',

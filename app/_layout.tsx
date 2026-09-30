@@ -5,6 +5,7 @@ import { DeviceIdOnLaunchSync } from '@/src/features/appsflyer/presentation/Devi
 import { AuthSync } from '@/src/features/auth/presentation/AuthSync';
 import { AuthProvider } from '@/src/features/auth/presentation/context/AuthContext';
 import { ClipMergeSync } from '@/src/features/clip/presentation/ClipMergeSync';
+import { EventLiveActivitySync } from '@/src/features/event-detail/presentation/EventLiveActivitySync';
 import { PushNotificationSync } from '@/src/features/notifications/presentation/PushNotificationSync';
 import '@/src/i18n';
 import { PendingAppActionSync } from '@/src/navigation/PendingAppActionSync';
@@ -16,6 +17,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import {
+  Appearance,
   StyleSheet,
   Text,
   TextInput,
@@ -37,6 +39,7 @@ const navigationTheme = {
 };
 
 SplashScreen.preventAutoHideAsync();
+Appearance.setColorScheme('dark');
 
 type ComponentWithDefaultProps<TProps extends object> = {
   defaultProps?: Partial<TProps> & { style?: unknown };
@@ -104,6 +107,7 @@ export default function RootLayout() {
               <AuthProvider>
                 <AuthSync />
                 <ClipMergeSync />
+                <EventLiveActivitySync />
                 <PendingAppActionSync />
                 <AppsFlyerSync />
                 {__DEV__ ? <DeviceIdOnLaunchSync /> : null}

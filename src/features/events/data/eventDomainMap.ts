@@ -149,6 +149,7 @@ export function mapEventDetailDataToDomain(data: EventDetailData): Event {
     ...(cover ? { coverImageUrl: cover } : {}),
     ...(hosts.length > 0 ? { hosts } : {}),
     ...(eventGuests.length > 0 ? { guests: eventGuests } : {}),
+    ...(typeof data.guests?.going_count === 'number' ? { goingCount: data.guests.going_count } : {}),
     ...(showGuestList !== undefined ? { showGuestList } : {}),
     ...(isPublic !== undefined ? { isPublic } : {}),
     ...(hasInvitationCode ? { invitationCode } : {}),

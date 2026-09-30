@@ -11,6 +11,19 @@ enum ClipEventDisplay {
     return formatter.string(from: date)
   }
 
+  /// Same live window as Recap: event `datetime` through +24h.
+  static let liveWindow: TimeInterval = 24 * 60 * 60
+
+  static func isLive(_ datetime: String, now: Date = Date()) -> Bool {
+    guard let start = parse(datetime) else { return false }
+    let elapsed = now.timeIntervalSince(start)
+    return elapsed >= 0 && elapsed <= liveWindow
+  }
+
+  static func liveEndDate(_ datetime: String) -> Date? {
+    parse(datetime).map { $0.addingTimeInterval(liveWindow) }
+  }
+
   static func placeLine(city: String, location: String) -> String {
     [location, city]
       .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }

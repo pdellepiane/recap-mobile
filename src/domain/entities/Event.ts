@@ -41,5 +41,7 @@ export type Event = {
   invitationCode?: string;
   /** From GET /api/events/:id `plan.has_facial_recognition` — album face-search FAB. */
   hasFacialRecognition?: boolean;
+  /** From GET /api/events/:id `guests.going_count` when the guest list is truncated. */
+  goingCount?: number;
   shareUrl: string;
 };

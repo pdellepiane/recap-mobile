@@ -90,6 +90,8 @@ export const colors = {
   /** Not defined in figma colors. */
   events: {
     rankingBronze: '#B67921',
+    /** Recap quiz summary option bar track. */
+    recapBarTrack: '#141414',
   },
 } as const;
 

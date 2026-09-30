@@ -1,21 +1,11 @@
-const MIN_BOTTOM_INSET = 10;
-const FLOAT_GAP = 8;
 const EXTRA_SCROLL_GAP = 16;
 
-export const FLOATING_TAB_BAR_PILL_HEIGHT = 64;
-export const FLOATING_TAB_BAR_TOP_GAP = 8;
+/** Join FAB size; native tab bar insets the scene, so screens only pad for this overlay. */
+export const JOIN_EVENT_FAB_SIZE = 64;
+export const JOIN_EVENT_FAB_GAP = 12;
+export const FLOATING_TAB_BAR_PILL_HEIGHT = JOIN_EVENT_FAB_SIZE;
 
-/** Bottom padding so tab-screen content clears the floating glass bar. */
-export function floatingTabBarContentPadding(bottomInset: number): number {
-  return (
-    FLOATING_TAB_BAR_TOP_GAP +
-    FLOATING_TAB_BAR_PILL_HEIGHT +
-    Math.max(bottomInset, MIN_BOTTOM_INSET) +
-    FLOAT_GAP +
-    EXTRA_SCROLL_GAP
-  );
-}
-
-export function floatingTabBarBottomInset(bottomInset: number): number {
-  return Math.max(bottomInset, MIN_BOTTOM_INSET) + FLOAT_GAP;
+/** Bottom padding so tab-screen content clears the join FAB above the native tab bar. */
+export function floatingTabBarContentPadding(_bottomInset: number): number {
+  return JOIN_EVENT_FAB_SIZE + JOIN_EVENT_FAB_GAP + EXTRA_SCROLL_GAP;
 }

@@ -405,9 +405,11 @@
     "holdToPause": "Hold to pause story"
   },
   "recap": {
+    "galleryIntro": "This is how we lived every moment together",
     "topFavoritesTitle": "Favorite photos",
     "mostLiked": "Most liked",
-    "likesCount": "{{count}} likes",
+    "likesCount_one": "{{count}} like",
+    "likesCount_other": "{{count}} likes",
     "share": "Share",
     "sharePreparing": "Preparing your video…",
     "shareVideoError": "Couldn't share this story as a video. Try again.",
@@ -442,6 +444,15 @@
     "sectionHiddenBanner": "This section is hidden from your guests",
     "visibilityCancel": "Cancel",
     "settingsError": "Could not update recap visibility."
+  },
+  "liveActivity": {
+    "appName": "Recap",
+    "uploadPhoto": "Upload photo",
+    "body": "Upload your photos and relive the best moments ✨",
+    "guests": "{{count}} guests",
+    "guestsOne": "{{count}} guest",
+    "photos": "{{count}} photos",
+    "photosOne": "{{count}} photo"
   },
   "map": {
     "noLocation": "There is no location for this event.",

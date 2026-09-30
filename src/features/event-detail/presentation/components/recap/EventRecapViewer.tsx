@@ -45,6 +45,8 @@ type Props = {
   onResumeProgress: () => void;
   onClose: () => void;
   isSharing: boolean;
+  /** True once share progress is running and the recorder is about to start. */
+  sharePlayback: boolean;
   onShare: () => void;
   onOpenVisibilitySheet: () => void;
 };
@@ -77,6 +79,7 @@ export function EventRecapViewer({
   onResumeProgress,
   onClose,
   isSharing,
+  sharePlayback,
   onShare,
   onOpenVisibilitySheet,
 }: Props) {
@@ -106,6 +109,10 @@ export function EventRecapViewer({
                 slide={slide}
                 progress={mediaProgress}
                 captureTargetRef={captureTargetRef}
+                includeBrandLogo={isSharing}
+                capturing={isSharing}
+                sharePlayback={sharePlayback}
+                topInset={topInset}
                 onPauseProgress={onPauseProgress}
                 onResumeProgress={onResumeProgress}
               />

@@ -29,3 +29,22 @@ export function buildClipEventInvocationUrl(eventId: string): string {
   const id = eventId.trim();
   return `https://${APP_CLIP_INVOCATION_HOST}/e/${encodeURIComponent(id)}`;
 }
+
+/** Dual-open camera URL: App Clip if Recap is absent, Recap camera if installed. */
+export function buildClipEventCameraInvocationUrl(
+  eventId: string,
+  options?: { invitationCode?: string; title?: string },
+): string {
+  const base = `${buildClipEventInvocationUrl(eventId)}/camera`;
+  const params = new URLSearchParams();
+  const code = options?.invitationCode?.trim();
+  if (code) {
+    params.set('code', code);
+  }
+  const title = options?.title?.trim();
+  if (title) {
+    params.set('title', title);
+  }
+  const query = params.toString();
+  return query ? `${base}?${query}` : base;
+}

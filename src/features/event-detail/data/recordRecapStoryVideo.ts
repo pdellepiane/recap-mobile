@@ -1,11 +1,19 @@
 import { cacheDirectory, deleteAsync, readDirectoryAsync } from 'expo-file-system/legacy';
-import { createRecapStorySlideshow, isRecapStoryVideoAvailable } from 'recap-story-video';
+import {
+  cancelRecapStoryRecording,
+  isRecapStoryVideoAvailable,
+  startRecapStoryRecording,
+  stopRecapStoryRecording,
+} from 'recap-story-video';
+
+const RECORDING_MAX_WIDTH = 1080;
+const RECORDING_FPS = 60;
 
 async function removeQuietly(uri: string): Promise<void> {
   await deleteAsync(uri, { idempotent: true }).catch(() => undefined);
 }
 
-/** Drops slideshows from earlier shares so the cache does not keep growing. */
+/** Drops videos from earlier shares so the cache does not keep growing. */
 async function removePreviousStoryVideos(): Promise<void> {
   if (!cacheDirectory) {
     return;
@@ -19,25 +27,25 @@ async function removePreviousStoryVideos(): Promise<void> {
 }
 
 /**
- * Builds a video from screenshots of the story frames.
- * Width and height 0 let the encoder match the screenshot size.
+ * Records the native view with `viewTag` while `play` runs, and resolves with the mp4 URI.
+ * Motion is captured in real time at 60fps, so the video matches what was on screen.
  */
-export async function createRecapStoryVideo(
-  frameUris: string[],
-  frameDurationMs: number,
+export async function recordRecapStoryVideo(
+  viewTag: number,
+  play: () => Promise<void>,
 ): Promise<string> {
-  const frames = frameUris.map((uri) => uri.trim()).filter(Boolean);
-  if (!cacheDirectory || frames.length === 0 || !isRecapStoryVideoAvailable()) {
+  if (!cacheDirectory || !isRecapStoryVideoAvailable()) {
     throw new Error('recap_story_video_unavailable');
   }
-
   await removePreviousStoryVideos();
   const outputPath = `${cacheDirectory}recap-story-${Date.now()}.mp4`;
+  await startRecapStoryRecording(viewTag, outputPath, RECORDING_MAX_WIDTH, RECORDING_FPS);
   try {
-    await createRecapStorySlideshow(frames, outputPath, 0, 0, frameDurationMs);
-    return outputPath;
+    await play();
   } catch (error) {
+    await cancelRecapStoryRecording().catch(() => undefined);
     await removeQuietly(outputPath);
     throw error;
   }
+  return stopRecapStoryRecording();
 }

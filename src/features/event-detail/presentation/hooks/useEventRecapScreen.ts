@@ -1,17 +1,17 @@
-import { createRecapStoryVideo } from '../../data/createRecapStoryVideo';
 import { getEventOrganizerStatus } from '../../data/eventOrganizer';
 import {
   RECAP_CARD_MS,
+  RECAP_SHARE_SETTLE_MS,
   recapBackdropImageUrl,
+  recapShareVideoDurationMs,
   recapStoryDurationMs,
   recapStoryFrameCount,
-  recapStoryFrameHoldMs,
-  recapStoryFrameProgress,
   recapStoryFrameUrls,
   toggleRecapGroup,
   type EventRecapBundle,
   type RecapGroupKey,
 } from '../../data/eventRecap';
+import { recordRecapStoryVideo } from '../../data/recordRecapStoryVideo';
 import { EVENT_RECAP_BOTTOM_CHROME_HEIGHT } from '../components/recap/EventRecapBottomChrome';
 import { EVENT_RECAP_HIDDEN_SECTION_BAR_HEIGHT } from '../components/recap/EventRecapHiddenSectionBar';
 import { useEventDetail } from './useEventDetail';
@@ -31,9 +31,8 @@ import { deleteAsync } from 'expo-file-system/legacy';
 import { Image as ExpoImage } from 'expo-image';
 import * as Sharing from 'expo-sharing';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, Share, View } from 'react-native';
+import { Platform, Share, View, findNodeHandle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { captureRef } from 'react-native-view-shot';
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => {
@@ -41,7 +40,7 @@ function wait(ms: number): Promise<void> {
   });
 }
 
-/** Lets the story commit the next beat and paint its photos before the screenshot. */
+/** Lets the share frame commit and paint its photos before recording starts. */
 async function settleStoryFrame(): Promise<void> {
   await wait(32);
   await new Promise<void>((resolve) => {
@@ -49,7 +48,27 @@ async function settleStoryFrame(): Promise<void> {
       requestAnimationFrame(() => resolve());
     });
   });
-  await wait(480);
+  await wait(RECAP_SHARE_SETTLE_MS);
+}
+
+/** Sweeps story progress from 0 to 1 over `durationMs`, one step per animation frame. */
+function playShareProgress(durationMs: number, onProgress: (progress: number) => void) {
+  return new Promise<void>((resolve) => {
+    let startedAt = -1;
+    const tick = (now: number) => {
+      if (startedAt < 0) {
+        startedAt = now;
+      }
+      const progress = Math.min(1, (now - startedAt) / durationMs);
+      onProgress(progress);
+      if (progress < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        resolve();
+      }
+    };
+    requestAnimationFrame(tick);
+  });
 }
 
 function isShareDismissed(error: unknown): boolean {
@@ -201,29 +220,22 @@ export function useEventRecapScreen(eventId: string) {
     if (slide && frameCount > 0) {
       isSharingRef.current = true;
       setIsSharing(true);
-      const shots: string[] = [];
       let videoUri = '';
       try {
         const urls = recapStoryFrameUrls(slide);
         if (urls.length > 0) {
           await Promise.all(urls.map((url) => ExpoImage.prefetch(url)));
         }
-        if (!captureTargetRef.current) {
+        setShareProgress(0);
+        await settleStoryFrame();
+        const viewTag = captureTargetRef.current ? findNodeHandle(captureTargetRef.current) : null;
+        if (viewTag == null) {
           throw new Error('recap_story_video_unavailable');
         }
-        for (let index = 0; index < frameCount; index += 1) {
-          setShareProgress(recapStoryFrameProgress(index, frameCount));
-          await settleStoryFrame();
-          shots.push(
-            await captureRef(captureTargetRef, {
-              format: 'jpg',
-              quality: 0.92,
-              result: 'tmpfile',
-            }),
-          );
-        }
+        videoUri = await recordRecapStoryVideo(viewTag, () =>
+          playShareProgress(recapShareVideoDurationMs(slide), setShareProgress),
+        );
         setShareProgress(null);
-        videoUri = await createRecapStoryVideo(shots, recapStoryFrameHoldMs(slide));
         if (!(await Sharing.isAvailableAsync())) {
           showShortUserMessage(t('recap.shareVideoError'));
           return;
@@ -242,9 +254,6 @@ export function useEventRecapScreen(eventId: string) {
         }
       } finally {
         setShareProgress(null);
-        await Promise.all(
-          shots.map((uri) => deleteAsync(uri, { idempotent: true }).catch(() => undefined)),
-        );
         isSharingRef.current = false;
         setIsSharing(false);
         resumeProgress();
@@ -365,6 +374,7 @@ export function useEventRecapScreen(eventId: string) {
     pauseProgress,
     resumeProgress,
     isSharing,
+    sharePlayback: shareProgress != null,
     onSharePress,
     onOpenVisibilitySheet,
     onCloseVisibilitySheet,

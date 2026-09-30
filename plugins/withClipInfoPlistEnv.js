@@ -45,6 +45,11 @@ function applyClipInfoPlistEnv(info) {
   if (mixpanelServerUrl) {
     info.RecapMixpanelServerURL = mixpanelServerUrl.replace(/\/+$/, '');
   }
+
+  const clipHost =
+    process.env.EXPO_PUBLIC_APP_CLIP_INVOCATION_HOST?.trim() || 'clip.recap.sinenvolturas.com';
+  info.RecapClipInvocationHost = clipHost;
+  info.NSSupportsLiveActivities = true;
   return info;
 }
 

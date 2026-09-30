@@ -1,9 +1,9 @@
 import { EventStoriesProgressRow } from '../stories/EventStoriesProgressRow';
-import { images } from '@/src/assets/images';
+import { EventRecapBrandLogo } from './EventRecapBrandLogo';
 import type { RecapGroupKey } from '@/src/features/event-detail/data/eventRecap';
 import { useTranslation } from '@/src/i18n';
 import { CloseButton, colors } from '@/src/ui';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 type Props = {
@@ -14,6 +14,8 @@ type Props = {
   progress: number;
   group: RecapGroupKey;
   light?: boolean;
+  /** Video capture is in progress: hide the story bars and the on-screen wordmark. */
+  preparingShare?: boolean;
   onClose: () => void;
 };
 
@@ -25,26 +27,25 @@ export function EventRecapTopChrome({
   progress,
   group,
   light,
+  preparingShare = false,
   onClose,
 }: Props) {
   const { t } = useTranslation();
   const ink = light ? colors.neutral.onLime : colors.neutral.primary;
-  const isRanking = group === 'ranking';
-  const logo = isRanking
-    ? images.eventDetail.recapStories.ranking.logo
-    : images.eventDetail.recapBanner.logo;
 
   return (
     <Animated.View
       style={[styles.root, chromeStyle, { paddingTop: topInset + 8 }]}
       pointerEvents="box-none"
     >
-      <EventStoriesProgressRow
-        slideIds={slideIds}
-        currentIndex={currentIndex}
-        progress={progress}
-        light={light}
-      />
+      {preparingShare ? null : (
+        <EventStoriesProgressRow
+          slideIds={slideIds}
+          currentIndex={currentIndex}
+          progress={progress}
+          light={light}
+        />
+      )}
       <View style={styles.headerRow} pointerEvents="box-none">
         <CloseButton
           onPress={onClose}
@@ -54,12 +55,7 @@ export function EventRecapTopChrome({
           iconStyle={[styles.closeIcon, { tintColor: ink }]}
         />
         <View style={styles.logoWrap} pointerEvents="none">
-          <Image
-            source={logo}
-            style={[styles.logo, light && !isRanking ? styles.logoLight : null]}
-            resizeMode="contain"
-            accessibilityElementsHidden
-          />
+          {preparingShare ? null : <EventRecapBrandLogo group={group} light={light} />}
         </View>
         <View style={styles.headerSpacer} pointerEvents="none" />
       </View>
@@ -98,13 +94,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  logo: {
-    width: 150,
-    height: 28,
-  },
-  logoLight: {
-    tintColor: colors.neutral.onLime,
   },
   headerSpacer: {
     width: 44,

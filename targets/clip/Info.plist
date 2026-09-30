@@ -24,6 +24,10 @@
     <string></string>
     <key>RecapMixpanelServerURL</key>
     <string>https://api.mixpanel.com</string>
+    <key>RecapClipInvocationHost</key>
+    <string>clip.recap.sinenvolturas.com</string>
+    <key>NSSupportsLiveActivities</key>
+    <true/>
     <key>NSCameraUsageDescription</key>
     <string>Recap usa la cámara para que tomes fotos durante el evento.</string>
     <key>NSAppClip</key>

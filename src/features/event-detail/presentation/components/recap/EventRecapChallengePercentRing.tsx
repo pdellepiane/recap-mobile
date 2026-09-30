@@ -1,3 +1,4 @@
+import { useRecapCountUp } from '../../hooks/useRecapCountUp';
 import { useTranslation } from '@/src/i18n';
 import { colors } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
@@ -6,7 +7,11 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 type Props = {
   percent: number;
+  /** Wait before the arc and number count up. Share playback passes the recorder lead-in. */
+  startDelayMs?: number;
 };
+
+const RING_COUNT_MS = 1200;
 
 const RING_SIZE = 208;
 const STROKE = 16;
@@ -30,17 +35,18 @@ function arcPath(percent: number): string {
   return `M ${start.x} ${start.y} A ${RADIUS} ${RADIUS} 0 ${large} 1 ${end.x} ${end.y}`;
 }
 
-/** Donut percent for the closed-with-answer recap quiz. */
-export function EventRecapChallengePercentRing({ percent }: Props) {
+/** Donut percent for the closed-with-answer recap quiz. The arc and number count up together. */
+export function EventRecapChallengePercentRing({ percent, startDelayMs = 0 }: Props) {
   const { t } = useTranslation();
-  const clamped = Math.min(100, Math.max(0, Math.round(percent)));
+  const target = Math.min(100, Math.max(0, Math.round(percent)));
+  const clamped = useRecapCountUp(target, startDelayMs, RING_COUNT_MS);
   const path = arcPath(clamped);
 
   return (
     <View
       style={styles.ringWrap}
       accessibilityRole="text"
-      accessibilityLabel={`${t('recap.percentOnly')} ${clamped}% ${t('recap.percentGotIt')}`}
+      accessibilityLabel={`${t('recap.percentOnly')} ${target}% ${t('recap.percentGotIt')}`}
     >
       <Svg width={RING_SIZE} height={RING_SIZE} style={StyleSheet.absoluteFill}>
         <Circle

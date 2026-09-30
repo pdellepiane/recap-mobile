@@ -1,8 +1,10 @@
+import { EventRecapBrandLogoOverlay } from './EventRecapBrandLogo';
 import { EventRecapChallengeSlide } from './EventRecapChallengeSlide';
 import { EventRecapGalleryStory } from './EventRecapGalleryStory';
 import { EventRecapRankingSlide } from './EventRecapRankingSlide';
 import { EventRecapTopPhotosSlide } from './EventRecapTopPhotosSlide';
 import {
+  RECAP_SHARE_SETTLE_MS,
   recapIndexFromProgress,
   type RecapSlide,
 } from '@/src/features/event-detail/data/eventRecap';
@@ -15,11 +17,27 @@ type Props = {
   slide: RecapSlide;
   progress: number;
   captureTargetRef: RefObject<View | null>;
+  includeBrandLogo?: boolean;
+  /** Share export is screenshotting beats; entrance motion waits for the first shot. */
+  capturing?: boolean;
+  /** True after share progress starts, just before the recorder rolls. */
+  sharePlayback?: boolean;
+  topInset?: number;
   onPauseProgress: () => void;
   onResumeProgress: () => void;
 };
 
-function RecapSlideBody({ slide, progress }: { slide: RecapSlide; progress: number }) {
+function RecapSlideBody({
+  slide,
+  progress,
+  capturing,
+  sharePlayback,
+}: {
+  slide: RecapSlide;
+  progress: number;
+  capturing: boolean;
+  sharePlayback: boolean;
+}) {
   if (slide.kind === 'gallery') {
     return <EventRecapGalleryStory photos={slide.photos} progress={progress} />;
   }
@@ -29,10 +47,16 @@ function RecapSlideBody({ slide, progress }: { slide: RecapSlide; progress: numb
     return photo ? <EventRecapTopPhotosSlide photo={photo} isMostLiked={photoIndex === 0} /> : null;
   }
   if (slide.kind === 'challenges') {
-    const challengeIndex = recapIndexFromProgress(progress, slide.challenges.length);
-    const challenge = slide.challenges[challengeIndex];
-    return challenge ? (
-      <EventRecapChallengeSlide challenge={challenge} index={challengeIndex} />
+    const frameIndex = recapIndexFromProgress(progress, slide.frames.length);
+    const frame = slide.frames[frameIndex];
+    return frame ? (
+      <EventRecapChallengeSlide
+        key={capturing ? `${frame.key}-share` : frame.key}
+        frame={frame}
+        index={frameIndex}
+        capturing={capturing}
+        startDelayMs={shareStartDelayMs(capturing, sharePlayback)}
+      />
     ) : null;
   }
   const ranking = slide.rankings;
@@ -44,6 +68,10 @@ export function EventRecapMediaLayer({
   slide,
   progress,
   captureTargetRef,
+  includeBrandLogo = false,
+  capturing = false,
+  sharePlayback = false,
+  topInset = 0,
   onPauseProgress,
   onResumeProgress,
 }: Props) {
@@ -58,10 +86,30 @@ export function EventRecapMediaLayer({
         accessibilityRole="button"
         accessibilityLabel={t('recap.holdToPause')}
       >
-        <RecapSlideBody slide={slide} progress={progress} />
+        <RecapSlideBody
+          slide={slide}
+          progress={progress}
+          capturing={capturing}
+          sharePlayback={sharePlayback}
+        />
       </Pressable>
+      {includeBrandLogo ? (
+        <EventRecapBrandLogoOverlay
+          group={slide.group}
+          light={slide.kind === 'ranking'}
+          topInset={topInset}
+        />
+      ) : null}
     </View>
   );
+}
+
+/** Hold challenge motion until the recorder is about to start, then let it play into the video. */
+function shareStartDelayMs(capturing: boolean, sharePlayback: boolean): number {
+  if (!capturing) {
+    return 0;
+  }
+  return sharePlayback ? RECAP_SHARE_SETTLE_MS : 30_000;
 }
 
 const styles = StyleSheet.create({

@@ -108,6 +108,7 @@ export type FetchEventMediaResult = {
   items: AlbumPhoto[];
   hasMore: boolean;
   currentPage: number;
+  total: number;
 };
 
 export class EventRepository {
@@ -216,19 +217,22 @@ export class EventRepository {
 
       const res = await this.api.get<EventMediaListResponse>(path, bearer(opts));
       if (!res.status || !res.data || !Array.isArray(res.data.items)) {
-        return { items: [], hasMore: false, currentPage: params.page ?? 1 };
+        return { items: [], hasMore: false, currentPage: params.page ?? 1, total: 0 };
       }
 
+      const items = mapEventMediaApiToAlbumPhotos(res.data.items);
+      const total = typeof res.data.total === 'number' ? res.data.total : items.length;
       return {
-        items: mapEventMediaApiToAlbumPhotos(res.data.items),
+        items,
         hasMore: Boolean(res.data.has_more),
         currentPage: res.data.current_page ?? params.page ?? 1,
+        total,
       };
     } catch (e) {
       if (isAbortError(e)) {
         throw e;
       }
-      return { items: [], hasMore: false, currentPage: params.page ?? 1 };
+      return { items: [], hasMore: false, currentPage: params.page ?? 1, total: 0 };
     }
   }
 

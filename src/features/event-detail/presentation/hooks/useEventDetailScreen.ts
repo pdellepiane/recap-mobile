@@ -15,6 +15,7 @@ import { useEventDetailChallenges } from './useEventDetailChallenges';
 import { useEventDetailRanking } from './useEventDetailRanking';
 import { useEventDetailShare } from './useEventDetailShare';
 import { useEventDetailTabsAccess } from './useEventDetailTabsAccess';
+import { useEventLiveActivity } from './useEventLiveActivity';
 import { openWarmedEventRecap, warmEventRecap } from './warmEventRecap';
 import analytics from '@/src/core/analytics';
 import { EventType } from '@/src/core/api';
@@ -324,6 +325,8 @@ export function useEventDetailScreen({
     () => isEventDetailCameraFabVisible(event?.date, isOrganizer, new Date()),
     [event?.date, isOrganizer],
   );
+
+  useEventLiveActivity({ event });
 
   // --- Handlers
   const onBackPress = useCallback(() => {

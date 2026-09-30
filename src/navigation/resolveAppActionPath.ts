@@ -56,9 +56,29 @@ export function defaultActionPathForNotificationType(type: string, eventId: stri
   }
 }
 
-function resolveEventSubPath(eventId: string, subPath: string): string | null {
+function splitPathAndQuery(path: string): { pathname: string; searchParams: URLSearchParams } {
+  const queryIndex = path.indexOf('?');
+  if (queryIndex < 0) {
+    return { pathname: path, searchParams: new URLSearchParams() };
+  }
+  return {
+    pathname: path.slice(0, queryIndex),
+    searchParams: new URLSearchParams(path.slice(queryIndex + 1)),
+  };
+}
+
+function resolveEventSubPath(
+  eventId: string,
+  subPath: string,
+  searchParams: URLSearchParams,
+): string | null {
   if (!subPath) {
     return routePaths.eventDetail(eventId);
+  }
+
+  if (subPath === 'camera') {
+    const title = searchParams.get('title')?.trim() || undefined;
+    return routePaths.eventDetailCamera(eventId, title);
   }
 
   if (subPath === 'ranking') {
@@ -99,6 +119,7 @@ function resolveEventSubPath(eventId: string, subPath: string): string | null {
  *
  * Current backend push actions:
  * - `event/:eventId` — event_started, event_starting_soon, event_datetime_changed
+ * - `event/:eventId/camera` — Live Activity camera CTA
  * - `event/:eventId/album` — media_uploaded, media_liked, event_recap_active
  * - `event/:eventId/challenges` — challenge_added, challenge_answered, challenge_reminder
  * - `event/:eventId/guests` — new_guest_registered
@@ -111,6 +132,7 @@ function resolveEventSubPath(eventId: string, subPath: string): string | null {
  * - `/events/:eventId/media/:mediaId`
  * - `/events/:eventId/challenges/:challengeId`
  * - `/join?code=:code` or `/join/:code`
+ * - `/e/:eventId` | `/e/:eventId/camera` — App Clip invocation / Live Activity
  */
 export function resolveAppActionPath(actionPath: string): string | null {
   const path = normalizeAppActionPath(actionPath);
@@ -123,12 +145,21 @@ export function resolveAppActionPath(actionPath: string): string | null {
     return joinPath;
   }
 
-  const eventsMatch = path.match(/^\/events?\/(\d+)(?:\/(.*))?$/);
-  if (!eventsMatch) {
+  const { pathname, searchParams } = splitPathAndQuery(path);
+
+  const eventsMatch = pathname.match(/^\/events?\/(\d+)(?:\/(.*))?$/);
+  if (eventsMatch) {
+    const eventId = eventsMatch[1];
+    const subPath = eventsMatch[2]?.replace(/\/$/, '') ?? '';
+    return resolveEventSubPath(eventId, subPath, searchParams);
+  }
+
+  const clipEventMatch = pathname.match(/^\/e\/(\d+)(?:\/(.*))?$/);
+  if (!clipEventMatch) {
     return null;
   }
 
-  const eventId = eventsMatch[1];
-  const subPath = eventsMatch[2]?.replace(/\/$/, '') ?? '';
-  return resolveEventSubPath(eventId, subPath);
+  const eventId = clipEventMatch[1];
+  const subPath = clipEventMatch[2]?.replace(/\/$/, '') ?? '';
+  return resolveEventSubPath(eventId, subPath, searchParams);
 }

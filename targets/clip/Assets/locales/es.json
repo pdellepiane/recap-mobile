@@ -77,5 +77,14 @@
     "featureLikes": "Mira las fotos de los invitados y dales like",
     "featureChallenges": "Participa en los retos de preguntas y fotos",
     "featureSave": "Descarga RECAP y guarda cada recuerdo"
+  },
+  "liveActivity": {
+    "appName": "Recap",
+    "uploadPhoto": "Subir foto",
+    "body": "Sube tus fotos y revive los mejores momentos ✨",
+    "guests": "{{count}} invitados",
+    "guestsOne": "{{count}} invitado",
+    "photos": "{{count}} fotos",
+    "photosOne": "{{count}} foto"
   }
 }

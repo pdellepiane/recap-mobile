@@ -6,6 +6,41 @@ enum ClipURLParser {
   private static let directQueryKeys = ["code", "invitation_code", "deep_link_sub1", "af_sub1"]
   private static let nestedQueryKeys = ["deep_link_value", "action", "af_dp", "link"]
 
+  struct Invocation {
+    var invitationCode: String?
+    var eventId: String?
+    var openCamera: Bool
+  }
+
+  /// App Clip / OneLink invocation, including Live Activity camera HTTPS URLs
+  /// (`/e/{id}/camera?code=`).
+  static func invocation(from url: URL) -> Invocation {
+    var result = Invocation(
+      invitationCode: invitationCode(from: url),
+      eventId: nil,
+      openCamera: false
+    )
+    let parts = url.path.split(separator: "/").map(String.init)
+    if let eIndex = parts.firstIndex(where: { $0.lowercased() == "e" }), eIndex + 1 < parts.count {
+      let eventId = parts[eIndex + 1]
+      if !eventId.isEmpty, eventId.lowercased() != "camera" {
+        result.eventId = eventId
+      }
+      if eIndex + 2 < parts.count, parts[eIndex + 2].lowercased() == "camera" {
+        result.openCamera = true
+      }
+    }
+    if parts.contains(where: { $0.lowercased() == "camera" }) {
+      result.openCamera = true
+    }
+    if let cameraFlag = queryValue(in: url, names: ["camera"]),
+       ["1", "true", "yes"].contains(cameraFlag.lowercased())
+    {
+      result.openCamera = true
+    }
+    return result
+  }
+
   /// Reads a 6-character invite code from OneLink / App Clip URLs.
   ///
   /// Supports `?code=`, `?invitation_code=`, AppsFlyer `deep_link_value` / `af_dp`,

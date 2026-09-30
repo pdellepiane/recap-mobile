@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "recap",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "ios": {
       "bundleIdentifier": "com.sinenvolturas.recap",
@@ -18,7 +18,8 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "LSApplicationQueriesSchemes": ["comgooglemaps", "waze", "maps"],
-        "NSCameraUsageDescription": "Recap usa la cámara para que tomes fotos durante el evento."
+        "NSCameraUsageDescription": "Recap usa la cámara para que tomes fotos durante el evento.",
+        "NSSupportsLiveActivities": true
       }
     },
     "android": {
@@ -61,6 +62,7 @@
           }
         }
       ],
+      "react-native-bottom-tabs",
       "expo-secure-store",
       [
         "expo-image-picker",

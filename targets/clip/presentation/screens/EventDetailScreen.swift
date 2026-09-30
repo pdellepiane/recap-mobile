@@ -116,6 +116,9 @@ struct EventDetailScreen: View {
       guard let event = session.event else { return }
       if let updated = await viewModel.load(event: event) {
         session.event = updated
+        ClipLiveActivity.sync(event: updated, photoCount: viewModel.photos.count)
+      } else {
+        ClipLiveActivity.sync(event: event, photoCount: viewModel.photos.count)
       }
     }
     .onAppear {

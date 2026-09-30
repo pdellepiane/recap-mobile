@@ -81,6 +81,7 @@ export function EventRecapChromeLayer({
             progress={progress}
             group={group}
             light={light}
+            preparingShare={isSharing}
             onClose={onClose}
           />
         }

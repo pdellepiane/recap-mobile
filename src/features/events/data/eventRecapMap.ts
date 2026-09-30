@@ -15,8 +15,11 @@ import type {
 } from '@/src/core/api/types';
 import {
   DEFAULT_RECAP_SETTINGS,
+  compareClosedQuizDifficulty,
+  recapChallengeFrames,
   type EventRecapBundle,
   type RecapChallenge,
+  type RecapChallengeClosedWithAnswer,
   type RecapChallengeOption,
   type RecapPhoto,
   type RecapSettings,
@@ -100,7 +103,9 @@ function rankingStory(raw: unknown): RecapSlide[] {
   return [{ id: 'ranking', group: 'ranking', kind: 'ranking', rankings }];
 }
 
-function mapChallengeOptions(raw: EventRecapChallengeOptionApi[] | undefined): RecapChallengeOption[] {
+function mapChallengeOptions(
+  raw: EventRecapChallengeOptionApi[] | undefined,
+): RecapChallengeOption[] {
   if (!Array.isArray(raw)) {
     return [];
   }
@@ -202,6 +207,92 @@ const DEV_CLOSED_WITH_ANSWER: EventRecapChallengeClosedWithAnswerApi[] = [
     total_correct: 18,
     total_wrong: 82,
   },
+  {
+    id: 102,
+    title: 'Trivia de la pareja',
+    question: '¿En qué año se conocieron?',
+    options: [
+      { id: 4, option: '2015', total_answers: 22 },
+      { id: 5, option: '2017', total_answers: 35 },
+      { id: 6, option: '2018', total_answers: 28 },
+      { id: 7, option: '2019', total_answers: 15 },
+    ],
+    correct_option: { id: 5, option: '2017' },
+    total_correct: 35,
+    total_wrong: 65,
+  },
+  {
+    id: 103,
+    title: 'Trivia de la pareja',
+    question: '¿Quién dijo "te quiero" primero?',
+    options: [
+      { id: 8, option: 'La novia', total_answers: 57 },
+      { id: 9, option: 'El novio', total_answers: 43 },
+    ],
+    correct_option: { id: 9, option: 'El novio' },
+    total_correct: 43,
+    total_wrong: 57,
+  },
+  {
+    id: 104,
+    title: 'Trivia de la pareja',
+    question: '¿Cuál es la comida favorita de la novia?',
+    options: [
+      { id: 10, option: 'Ceviche', total_answers: 30 },
+      { id: 11, option: 'Sushi', total_answers: 26 },
+      { id: 12, option: 'Lomo saltado', total_answers: 24 },
+      { id: 13, option: 'Pizza', total_answers: 20 },
+    ],
+    correct_option: { id: 11, option: 'Sushi' },
+    total_correct: 26,
+    total_wrong: 74,
+  },
+  {
+    id: 105,
+    title: 'Trivia de la pareja',
+    question: '¿Dónde fue su primera cita?',
+    options: [
+      { id: 14, option: 'En el cine', total_answers: 12 },
+      { id: 15, option: 'En la playa', total_answers: 64 },
+      { id: 16, option: 'En un café', total_answers: 24 },
+    ],
+    correct_option: { id: 15, option: 'En la playa' },
+    total_correct: 64,
+    total_wrong: 36,
+  },
+];
+
+const DEV_CLOSED_NO_ANSWER: EventRecapChallengeClosedNoAnswerApi[] = [
+  {
+    id: 201,
+    title: 'La fiesta',
+    question: '¿Qué canción no puede faltar?',
+    options: [
+      { id: 21, option: 'Vivir mi vida', total_answers: 46 },
+      { id: 22, option: 'Despacito', total_answers: 28 },
+      { id: 23, option: 'Provenza', total_answers: 26 },
+    ],
+  },
+  {
+    id: 202,
+    title: 'La fiesta',
+    question: '¿A qué hora se acaba la fiesta?',
+    options: [
+      { id: 24, option: '1 a.m.', total_answers: 11 },
+      { id: 25, option: '3 a.m.', total_answers: 38 },
+      { id: 26, option: '5 a.m.', total_answers: 34 },
+      { id: 27, option: 'Hasta el amanecer', total_answers: 17 },
+    ],
+  },
+  {
+    id: 203,
+    title: 'La fiesta',
+    question: '¿Quién baila más?',
+    options: [
+      { id: 28, option: 'La novia', total_answers: 62 },
+      { id: 29, option: 'El novio', total_answers: 38 },
+    ],
+  },
 ];
 
 const DEV_OPEN_CHALLENGES: EventRecapChallengeOpenApi[] = [
@@ -231,15 +322,7 @@ const DEV_OPEN_CHALLENGES: EventRecapChallengeOpenApi[] = [
   },
 ];
 
-function quizCorrectRate(challenge: RecapChallenge): number {
-  if (challenge.variant !== 'closedWithAnswer') {
-    return 1;
-  }
-  const total = challenge.totalCorrect + challenge.totalWrong;
-  return total > 0 ? challenge.totalCorrect / total : 1;
-}
-
-/** Hardest quiz first, then other challenge buckets — one story for the group. */
+/** Hardest closed quiz first, then polls with no correct answer and the other buckets. */
 function challengesStory(raw: EventRecapChallengesApi | null | undefined): RecapSlide[] {
   const source = raw && typeof raw === 'object' ? raw : null;
   if (!source && !__DEV__) {
@@ -249,17 +332,30 @@ function challengesStory(raw: EventRecapChallengesApi | null | undefined): Recap
   const closedWithAnswer = challengesFromList(
     __DEV__ ? DEV_CLOSED_WITH_ANSWER : [],
     mapClosedWithAnswer,
-  ).sort((a, b) => quizCorrectRate(a) - quizCorrectRate(b));
+  )
+    .filter(
+      (challenge): challenge is RecapChallengeClosedWithAnswer =>
+        challenge.variant === 'closedWithAnswer',
+    )
+    .sort(compareClosedQuizDifficulty);
   const challenges = [
     ...closedWithAnswer,
-    ...challengesFromList(buckets.closed_no_answer, mapClosedNoAnswer),
+    ...challengesFromList(__DEV__ ? DEV_CLOSED_NO_ANSWER : [], mapClosedNoAnswer),
     ...challengesFromList(buckets.photo, mapPhotoChallenge),
     ...challengesFromList(__DEV__ ? DEV_OPEN_CHALLENGES : [], mapOpenChallenge),
   ];
   if (challenges.length === 0) {
     return [];
   }
-  return [{ id: 'challenges', group: 'challenges', kind: 'challenges', challenges }];
+  return [
+    {
+      id: 'challenges',
+      group: 'challenges',
+      kind: 'challenges',
+      challenges,
+      frames: recapChallengeFrames(challenges),
+    },
+  ];
 }
 
 /** Maps GET /api/events/:id/recap `data` into recap stories (groups with photos). */

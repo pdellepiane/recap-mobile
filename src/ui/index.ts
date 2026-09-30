@@ -7,7 +7,7 @@ export { colors } from './colors';
 export { CountdownTimer } from './CountdownTimer';
 export { FabTooltip } from './FabTooltip';
 export type { FabTooltipProps } from './FabTooltip';
-export { floatingTabBarContentPadding, FLOATING_TAB_BAR_PILL_HEIGHT } from './floatingTabBar';
+export { floatingTabBarContentPadding, FLOATING_TAB_BAR_PILL_HEIGHT, JOIN_EVENT_FAB_SIZE } from './floatingTabBar';
 export { FloatingCameraFab } from './FloatingCameraFab';
 export { FloatingReactions, useFloatingReactions } from './FloatingReactions';
 export type { FloatingReactionPayload, SpawnFloatingReaction } from './FloatingReactions';

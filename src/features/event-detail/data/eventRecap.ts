@@ -16,6 +16,10 @@ export type RecapPhoto = {
 export const RECAP_GALLERY_PHOTO_MS = 3400;
 export const RECAP_GALLERY_CROSSFADE_START = 0.74;
 export const RECAP_CARD_MS = 5500;
+/** Paint wait after the share frame remounts, before recording starts. */
+export const RECAP_SHARE_SETTLE_MS = 180;
+export const RECAP_SHARE_PHOTO_BEAT_MS = 2200;
+export const RECAP_SHARE_CARD_BEAT_MS = 3200;
 
 export type RecapGalleryBeat = {
   evenIndex: number;
@@ -92,11 +96,21 @@ export type RecapChallenge =
   | RecapChallengePhoto
   | RecapChallengeOpen;
 
+/** `hardest` teaser card, `summary` per-option bars, or the challenge's own `card`. */
+export type RecapChallengeFrameLayout = 'hardest' | 'summary' | 'card';
+
+export type RecapChallengeFrame = {
+  key: string;
+  layout: RecapChallengeFrameLayout;
+  challenge: RecapChallenge;
+};
+
 export type RecapChallengesSlide = {
   id: string;
   group: 'challenges';
   kind: 'challenges';
   challenges: RecapChallenge[];
+  frames: RecapChallengeFrame[];
 };
 
 export type RecapRankingSlide = {
@@ -124,6 +138,101 @@ export const DEFAULT_RECAP_SETTINGS: RecapSettings = {
   ranking: true,
 };
 
+function closedQuizCorrectRate(challenge: RecapChallengeClosedWithAnswer): number {
+  const total = challenge.totalCorrect + challenge.totalWrong;
+  return total > 0 ? challenge.totalCorrect / total : 1;
+}
+
+/** More wrong answers first. Same wrong count: the lower correct rate is harder. */
+export function compareClosedQuizDifficulty(
+  a: RecapChallengeClosedWithAnswer,
+  b: RecapChallengeClosedWithAnswer,
+): number {
+  if (a.totalWrong !== b.totalWrong) {
+    return b.totalWrong - a.totalWrong;
+  }
+  return closedQuizCorrectRate(a) - closedQuizCorrectRate(b);
+}
+
+function hardestClosedQuiz(
+  challenges: RecapChallenge[],
+): RecapChallengeClosedWithAnswer | null {
+  let hardest: RecapChallengeClosedWithAnswer | null = null;
+  for (const challenge of challenges) {
+    if (challenge.variant !== 'closedWithAnswer') {
+      continue;
+    }
+    if (!hardest || compareClosedQuizDifficulty(challenge, hardest) < 0) {
+      hardest = challenge;
+    }
+  }
+  return hardest;
+}
+
+/**
+ * The closed quiz with the most incorrect answers is “El reto más difícil”, then its summary.
+ * Other closed quizzes, and polls with no correct answer, get a summary only.
+ */
+export function recapChallengeFrames(challenges: RecapChallenge[]): RecapChallengeFrame[] {
+  const hardestId = hardestClosedQuiz(challenges)?.id;
+
+  return challenges.flatMap((challenge): RecapChallengeFrame[] => {
+    if (challenge.variant === 'closedWithAnswer') {
+      const summary: RecapChallengeFrame = {
+        key: `${challenge.id}-summary`,
+        layout: 'summary',
+        challenge,
+      };
+      if (challenge.id !== hardestId) {
+        return [summary];
+      }
+      return [{ key: `${challenge.id}-hardest`, layout: 'hardest', challenge }, summary];
+    }
+    if (challenge.variant === 'closedNoAnswer') {
+      return [{ key: `${challenge.id}-summary`, layout: 'summary', challenge }];
+    }
+    return [{ key: `${challenge.id}-card`, layout: 'card', challenge }];
+  });
+}
+
+export type RecapChallengeOptionShare = {
+  id: string;
+  label: string;
+  percent: number;
+  isCorrect: boolean;
+};
+
+/** Option share of all answers, rounded so the column sums to 100. */
+export function recapChallengeOptionShares(
+  challenge: RecapChallengeClosedWithAnswer | RecapChallengeClosedNoAnswer,
+): RecapChallengeOptionShare[] {
+  const correctId =
+    challenge.variant === 'closedWithAnswer' && challenge.correctOptionId
+      ? challenge.correctOptionId
+      : null;
+  const total = challenge.options.reduce((sum, option) => sum + option.totalAnswers, 0);
+  const raw = challenge.options.map((option) =>
+    total > 0 ? (option.totalAnswers / total) * 100 : 0,
+  );
+  const rounded = raw.map(Math.floor);
+  let remainder = total > 0 ? 100 - rounded.reduce((sum, value) => sum + value, 0) : 0;
+  raw
+    .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+    .sort((a, b) => b.fraction - a.fraction)
+    .forEach(({ index }) => {
+      if (remainder > 0) {
+        rounded[index] += 1;
+        remainder -= 1;
+      }
+    });
+  return challenge.options.map((option, index) => ({
+    id: option.id,
+    label: option.label,
+    percent: rounded[index],
+    isCorrect: correctId != null && option.id === correctId,
+  }));
+}
+
 export function toggleRecapGroup(settings: RecapSettings, group: RecapGroupKey): RecapSettings {
   return { ...settings, [group]: !settings[group] };
 }
@@ -149,7 +258,7 @@ export function recapStoryDurationMs(slide: RecapSlide): number {
     return Math.max(RECAP_GALLERY_PHOTO_MS, slide.photos.length * RECAP_GALLERY_PHOTO_MS);
   }
   if (slide.kind === 'challenges') {
-    return Math.max(RECAP_CARD_MS, slide.challenges.length * RECAP_CARD_MS);
+    return Math.max(RECAP_CARD_MS, slide.frames.length * RECAP_CARD_MS);
   }
   return RECAP_CARD_MS;
 }
@@ -175,25 +284,18 @@ export function recapStoryFrameCount(slide: RecapSlide): number {
     return slide.photos.length;
   }
   if (slide.kind === 'challenges') {
-    return slide.challenges.length;
+    return slide.frames.length;
   }
   return slide.rankings.length > 0 ? 1 : 0;
 }
 
-/** Progress where this beat is fully on screen, before the gallery crossfade. */
-export function recapStoryFrameProgress(index: number, count: number): number {
-  if (count <= 1) {
-    return 0;
-  }
-  return (index + 0.35) / count;
-}
-
-/** How long that beat stays up in the story, in milliseconds. */
-export function recapStoryFrameHoldMs(slide: RecapSlide): number {
-  if (slide.kind === 'gallery' || slide.kind === 'topPhotos') {
-    return RECAP_GALLERY_PHOTO_MS;
-  }
-  return RECAP_CARD_MS;
+/** Shared video plays the story faster than on screen so the export stays short. */
+export function recapShareVideoDurationMs(slide: RecapSlide): number {
+  const beatMs =
+    slide.kind === 'gallery' || slide.kind === 'topPhotos'
+      ? RECAP_SHARE_PHOTO_BEAT_MS
+      : RECAP_SHARE_CARD_BEAT_MS;
+  return Math.max(1, recapStoryFrameCount(slide)) * beatMs;
 }
 
 /** Remote photos to warm before capturing the on-screen frames. */

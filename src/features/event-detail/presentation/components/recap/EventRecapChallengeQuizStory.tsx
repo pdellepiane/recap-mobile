@@ -1,8 +1,10 @@
 import { EventRecapChallengePercentRing } from './EventRecapChallengePercentRing';
+import { EventRecapFloatDecor } from './EventRecapFloatDecor';
 import { images } from '@/src/assets/images';
 import { useTranslation } from '@/src/i18n';
 import { colors } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
+import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,68 +13,99 @@ type Props = {
   correctLabel: string | null;
   percent: number | null;
   index: number;
+  /** Shared video drops the on-screen chrome gap so the percent ring stays in frame. */
+  capturing?: boolean;
+  startDelayMs?: number;
 };
 
 /** Dark “El reto más difícil” quiz recap — question card, correct pill, percent ring. */
-export function EventRecapChallengeQuizStory({ question, correctLabel, percent }: Props) {
+export function EventRecapChallengeQuizStory({
+  question,
+  correctLabel,
+  percent,
+  capturing = false,
+  startDelayMs = 0,
+}: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const [viewportH, setViewportH] = useState(0);
+  const [contentH, setContentH] = useState(0);
+  const paddingTop = capturing ? insets.top + 48 : insets.top + 92;
+  const paddingBottom = capturing ? 16 : insets.bottom + 108;
+  const availableH = Math.max(0, viewportH - paddingTop - paddingBottom);
+  const scale = capturing && availableH > 0 && contentH > availableH ? availableH / contentH : 1;
 
   return (
     <View
-      style={[styles.root, { paddingTop: insets.top + 92, paddingBottom: insets.bottom + 108 }]}
+      style={[styles.root, { paddingTop, paddingBottom }]}
+      onLayout={(event) => setViewportH(event.nativeEvent.layout.height)}
     >
-      <Image
+      <EventRecapFloatDecor
         source={images.eventDetail.recapStories.challenges.quizSparkle}
         style={styles.sparkle}
-        resizeMode="contain"
-        accessibilityElementsHidden
+        motion="driftXY"
+        amplitude={7}
+        durationMs={3300}
       />
-      <Image
+      <EventRecapFloatDecor
         source={images.eventDetail.recapStories.challenges.quizUnion}
         style={styles.union}
-        resizeMode="contain"
-        accessibilityElementsHidden
+        motion="driftX"
+        amplitude={-8}
+        durationMs={3500}
+        delayMs={220}
       />
 
-      <View style={styles.header}>
-        <Text style={styles.title}>{t('recap.hardestTitle')}</Text>
-        <Text style={styles.subtitle}>{t('recap.hardestSubtitle')}</Text>
-      </View>
+      <View style={styles.stage}>
+        <View
+          onLayout={(event) => setContentH(event.nativeEvent.layout.height)}
+          style={[
+            capturing ? styles.storyShare : styles.story,
+            scale < 1 ? { transform: [{ scale }], transformOrigin: 'top center' as const } : null,
+          ]}
+        >
+          <View style={styles.header}>
+            <Text style={styles.title}>{t('recap.hardestTitle')}</Text>
+            <Text style={styles.subtitle}>{t('recap.hardestSubtitle')}</Text>
+          </View>
 
-      <View style={styles.body}>
-        <Image
-          source={images.eventDetail.recapStories.challenges.quizSmiley}
-          style={styles.smiley}
-          resizeMode="contain"
-          accessibilityElementsHidden
-        />
-        <View style={styles.card}>
-          <Image
-            source={images.eventDetail.recapStories.challenges.quizBg}
-            style={styles.cardBg}
-            resizeMode="cover"
-            accessibilityElementsHidden
-          />
-          {question ? (
-            <Text style={styles.question} numberOfLines={4}>
-              {question}
-            </Text>
-          ) : null}
-          {correctLabel ? (
-            <View style={styles.answerPill}>
+          <View style={capturing ? styles.bodyShare : styles.body}>
+            <Image
+              source={images.eventDetail.recapStories.challenges.quizSmiley}
+              style={styles.smiley}
+              resizeMode="contain"
+              accessibilityElementsHidden
+            />
+            <View style={styles.card}>
               <Image
-                source={images.common.checkGreen}
-                style={styles.check}
-                resizeMode="contain"
+                source={images.eventDetail.recapStories.challenges.quizBg}
+                style={styles.cardBg}
+                resizeMode="cover"
                 accessibilityElementsHidden
               />
-              <Text style={styles.answerLabel} numberOfLines={2}>
-                {correctLabel}
-              </Text>
+              {question ? (
+                <Text style={styles.question} numberOfLines={4}>
+                  {question}
+                </Text>
+              ) : null}
+              {correctLabel ? (
+                <View style={styles.answerPill}>
+                  <Image
+                    source={images.common.checkGreen}
+                    style={styles.check}
+                    resizeMode="contain"
+                    accessibilityElementsHidden
+                  />
+                  <Text style={styles.answerLabel} numberOfLines={2}>
+                    {correctLabel}
+                  </Text>
+                </View>
+              ) : null}
+              {percent != null ? (
+                <EventRecapChallengePercentRing percent={percent} startDelayMs={startDelayMs} />
+              ) : null}
             </View>
-          ) : null}
-          {percent != null ? <EventRecapChallengePercentRing percent={percent} /> : null}
+          </View>
         </View>
       </View>
     </View>
@@ -89,7 +122,7 @@ const styles = StyleSheet.create({
   },
   sparkle: {
     position: 'absolute',
-    left: -20,
+    left: -30,
     bottom: '16%',
     width: 118,
     height: 118,
@@ -97,11 +130,21 @@ const styles = StyleSheet.create({
   },
   union: {
     position: 'absolute',
-    right: -15,
+    right: -25,
     bottom: '10%',
     width: 108,
     height: 108,
     zIndex: 2,
+  },
+  stage: {
+    flex: 1,
+  },
+  story: {
+    flex: 1,
+  },
+  storyShare: {
+    flexGrow: 0,
+    flexShrink: 0,
   },
   header: {
     marginBottom: 25,
@@ -112,6 +155,11 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     justifyContent: 'flex-start',
+    paddingTop: 8,
+  },
+  bodyShare: {
+    flexGrow: 0,
+    flexShrink: 0,
     paddingTop: 8,
   },
   title: {

@@ -31,8 +31,10 @@ export function redirectSystemPath({ path, initial }: RedirectSystemPathOptions)
     const isKnownMissing =
       actionPath.startsWith('/events/') ||
       actionPath.startsWith('/event/') ||
+      actionPath.startsWith('/e/') ||
       actionPath.startsWith('events/') ||
       actionPath.startsWith('event/') ||
+      actionPath.startsWith('e/') ||
       actionPath.startsWith('/join') ||
       actionPath.startsWith('join');
     return isKnownMissing ? routePaths.notFound : path;

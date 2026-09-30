@@ -77,5 +77,14 @@
     "featureLikes": "See guest photos and like them",
     "featureChallenges": "Join photo and quiz challenges",
     "featureSave": "Download RECAP and save every memory"
+  },
+  "liveActivity": {
+    "appName": "Recap",
+    "uploadPhoto": "Upload photo",
+    "body": "Upload your photos and relive the best moments ✨",
+    "guests": "{{count}} guests",
+    "guestsOne": "{{count}} guest",
+    "photos": "{{count}} photos",
+    "photosOne": "{{count}} photo"
   }
 }

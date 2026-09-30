@@ -15,17 +15,28 @@ final class ClipSessionViewModel: ObservableObject {
 
   private let repository: any ClipEventRepository
   private var handledInvitationCode: String?
+  private var pendingOpenCamera = false
 
   init(repository: any ClipEventRepository = ClipEventRepositoryImpl()) {
     self.repository = repository
   }
 
   func handleInvocationURL(_ url: URL) {
+    pendingOpenCamera = ClipURLParser.invocation(from: url).openCamera || pendingOpenCamera
+
+    var resolved = url
     #if DEBUG
-    let url = URL(string: "https://apprecap.onelink.me/P3tf/invite?code=GHYTFZ")!
+    if ClipURLParser.invitationCode(from: url) == nil,
+       let debugURL = URL(string: "https://apprecap.onelink.me/P3tf/invite?code=GHYTFZ")
+    {
+      resolved = debugURL
+    }
     #endif
 
-    if let code = ClipURLParser.invitationCode(from: url) {
+    let invocation = ClipURLParser.invocation(from: resolved)
+    pendingOpenCamera = invocation.openCamera || pendingOpenCamera
+
+    if let code = invocation.invitationCode {
       Task { await loadEvent(code: code) }
       return
     }
@@ -48,7 +59,14 @@ final class ClipSessionViewModel: ObservableObject {
 
   private func loadEvent(code: String) async {
     let upperCode = code.uppercased()
-    if handledInvitationCode == upperCode, event != nil { return }
+    if handledInvitationCode == upperCode, let loaded = event {
+      if guestSession != nil {
+        route = shouldOpenCamera(for: loaded) ? .camera(loaded.id) : route
+        ClipLiveActivity.sync(event: loaded)
+      }
+      pendingOpenCamera = false
+      return
+    }
     handledInvitationCode = upperCode
     invitationCode = upperCode
     isLoading = true
@@ -67,7 +85,9 @@ final class ClipSessionViewModel: ObservableObject {
           token: guestSession.token,
           tokenType: guestSession.tokenType
         )
-        route = .detail(loaded.id)
+        route = shouldOpenCamera(for: loaded) ? .camera(loaded.id) : .detail(loaded.id)
+        pendingOpenCamera = false
+        ClipLiveActivity.sync(event: loaded)
       } else {
         route = .event(loaded.id)
       }
@@ -89,6 +109,8 @@ final class ClipSessionViewModel: ObservableObject {
     refreshUploadedPhotoFlag()
     syncAnalyticsActor()
     route = .camera(event.id)
+    pendingOpenCamera = false
+    ClipLiveActivity.sync(event: event)
   }
 
   func goToEvent() {
@@ -110,6 +132,7 @@ final class ClipSessionViewModel: ObservableObject {
     guestSession = nil
     hasUploadedPhoto = false
     syncAnalyticsActor()
+    ClipLiveActivity.end(eventId: eventId)
     route = .event(event?.id ?? route.eventId)
   }
 
@@ -148,6 +171,10 @@ final class ClipSessionViewModel: ObservableObject {
 
   func goToDownload() {
     route = .download(event?.id ?? route.eventId)
+  }
+
+  private func shouldOpenCamera(for event: ClipEvent) -> Bool {
+    pendingOpenCamera && ClipEventDisplay.isLive(event.datetime)
   }
 
   private func syncAnalyticsActor() {

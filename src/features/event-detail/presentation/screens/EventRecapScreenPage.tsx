@@ -42,6 +42,7 @@ export function EventRecapScreenPage({ eventId }: Props) {
     pauseProgress,
     resumeProgress,
     isSharing,
+    sharePlayback,
     onSharePress,
     onOpenVisibilitySheet,
     onCloseVisibilitySheet,
@@ -87,6 +88,7 @@ export function EventRecapScreenPage({ eventId }: Props) {
         onResumeProgress={resumeProgress}
         onClose={goBack}
         isSharing={isSharing}
+        sharePlayback={sharePlayback}
         onShare={onSharePress}
         onOpenVisibilitySheet={onOpenVisibilitySheet}
       />

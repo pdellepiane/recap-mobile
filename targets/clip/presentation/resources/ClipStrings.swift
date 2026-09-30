@@ -85,4 +85,20 @@ enum ClipStrings {
   static var downloadFeatureLikes: String { ClipL10n.t("download.featureLikes") }
   static var downloadFeatureChallenges: String { ClipL10n.t("download.featureChallenges") }
   static var downloadFeatureSave: String { ClipL10n.t("download.featureSave") }
+
+  static var liveActivityAppName: String { ClipL10n.t("liveActivity.appName") }
+  static var liveActivityBody: String { ClipL10n.t("liveActivity.body") }
+  static var liveActivityUploadPhoto: String { ClipL10n.t("liveActivity.uploadPhoto") }
+  static func liveActivityGuests(_ count: Int) -> String {
+    ClipL10n.t("liveActivity.guests", ["count": count])
+  }
+  static func liveActivityGuestsOne(_ count: Int) -> String {
+    ClipL10n.t("liveActivity.guestsOne", ["count": count])
+  }
+  static func liveActivityPhotos(_ count: Int) -> String {
+    ClipL10n.t("liveActivity.photos", ["count": count])
+  }
+  static func liveActivityPhotosOne(_ count: Int) -> String {
+    ClipL10n.t("liveActivity.photosOne", ["count": count])
+  }
 }

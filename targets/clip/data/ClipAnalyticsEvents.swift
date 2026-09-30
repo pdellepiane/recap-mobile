@@ -30,4 +30,6 @@ enum ClipAnalyticsEvents {
   static let formSubmit = "form_submit"
   static let tapDownloadApp = "tap_download_app"
   static let errorOccurred = "error_occurred"
+  static let liveActivityStarted = "live_activity_started"
+  static let liveActivityUpdated = "live_activity_updated"
 }

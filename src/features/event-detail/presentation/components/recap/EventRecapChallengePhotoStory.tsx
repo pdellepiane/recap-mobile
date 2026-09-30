@@ -1,3 +1,4 @@
+import { EventRecapFloatDecor } from './EventRecapFloatDecor';
 import { images } from '@/src/assets/images';
 import type { RecapChallengePhoto } from '@/src/features/event-detail/data/eventRecap';
 import { useTranslation } from '@/src/i18n';
@@ -9,40 +10,52 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Props = {
   challenge: RecapChallengePhoto;
+  /** Shared video drops the chrome gap and shrinks the still so it stays in frame. */
+  capturing?: boolean;
 };
 
 const PHOTO_TILT = '-8deg';
 
 /** Purple photo-challenge recap — RETO chip, title, tilted winning photo. */
-export function EventRecapChallengePhotoStory({ challenge }: Props) {
+export function EventRecapChallengePhotoStory({ challenge, capturing = false }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { width: screenW } = useWindowDimensions();
+  const { width: screenW, height: screenH } = useWindowDimensions();
   const mediaCacheEpoch = useRemoteImageCacheEpoch();
   const headline = challenge.question.trim() || challenge.title.trim();
   const rawUri = challenge.topPhotoUrls[0]?.trim() ?? '';
   const sourceUri = rawUri ? appendRemoteImageEpoch(rawUri, mediaCacheEpoch) : undefined;
-  const photoW = Math.round(screenW * 0.78);
-  const photoH = Math.round(photoW * 1.12);
+  const paddingTop = capturing ? insets.top + 48 : insets.top + 88;
+  const paddingBottom = capturing ? 16 : insets.bottom + 108;
+  let photoW = Math.round(screenW * 0.78);
+  let photoH = Math.round(photoW * 1.12);
+  if (capturing) {
+    const headerBlock = 200;
+    const stageH = Math.max(180, screenH - paddingTop - paddingBottom - headerBlock);
+    const maxH = Math.round(stageH / 1.08);
+    photoW = Math.min(photoW, Math.round(maxH / 1.12));
+    photoH = Math.round(photoW * 1.12);
+  }
 
   return (
-    <View
-      style={[styles.root, { paddingTop: insets.top + 88, paddingBottom: insets.bottom + 108 }]}
-    >
-      <Image
+    <View style={[styles.root, { paddingTop, paddingBottom }]}>
+      <EventRecapFloatDecor
         source={images.eventDetail.recapStories.challenges.photoBloom}
         style={styles.bloom}
-        resizeMode="contain"
-        accessibilityElementsHidden
+        motion="driftXY"
+        amplitude={6}
+        durationMs={3400}
       />
-      <Image
+      <EventRecapFloatDecor
         source={images.eventDetail.recapStories.challenges.photoSparkle}
         style={styles.sparkle}
-        resizeMode="contain"
-        accessibilityElementsHidden
+        motion="driftX"
+        amplitude={-7}
+        durationMs={3200}
+        delayMs={200}
       />
 
-      <View style={styles.headerCard}>
+      <View style={[styles.headerCard, capturing ? styles.headerCardShare : null]}>
         <Image
           source={images.eventDetail.recapStories.challenges.photoBg}
           style={styles.headerBg}
@@ -66,14 +79,16 @@ export function EventRecapChallengePhotoStory({ challenge }: Props) {
       </View>
 
       <View style={styles.stage}>
-        <Image
+        <EventRecapFloatDecor
           source={images.eventDetail.recapStories.challenges.photoDots}
           style={styles.dots}
-          resizeMode="contain"
-          accessibilityElementsHidden
+          motion="driftY"
+          amplitude={5}
+          durationMs={3800}
+          delayMs={140}
         />
 
-        <View style={[styles.photoTilt, { width: photoW, height: photoH }]}>
+        <View style={[styles.photoTilt, { width: photoW, height: photoH }]} collapsable={false}>
           <View style={styles.photoFrame}>
             {sourceUri ? (
               <ExpoImage
@@ -102,7 +117,7 @@ const styles = StyleSheet.create({
   },
   bloom: {
     position: 'absolute',
-    left: -10,
+    left: -20,
     bottom: '20%',
     width: 132,
     height: 132,
@@ -110,7 +125,7 @@ const styles = StyleSheet.create({
   },
   sparkle: {
     position: 'absolute',
-    right: -18,
+    right: -25,
     bottom: '22%',
     width: 118,
     height: 118,
@@ -125,6 +140,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brand[700],
     alignItems: 'center',
     minHeight: 145,
+  },
+  headerCardShare: {
+    marginTop: 8,
   },
   headerBg: {
     position: 'absolute',
@@ -166,8 +184,9 @@ const styles = StyleSheet.create({
   },
   dots: {
     position: 'absolute',
-    left: -80,
+    left: -38,
     top: '18%',
+    width: 160,
     height: 86,
     zIndex: 2,
   },
