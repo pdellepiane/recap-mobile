@@ -1,20 +1,20 @@
 import { HomeQrScannerCamera } from './HomeQrScannerCamera';
 import { HomeQrScannerControlsRow } from './HomeQrScannerControlsRow';
-import { EventDetailCameraHeader } from '@/src/features/event-detail/presentation/components/camera/EventDetailCameraHeader';
-import { colors } from '@/src/ui';
+import { images } from '@/src/assets/images';
+import { CloseButton, colors } from '@/src/ui';
+import { fontFamilies } from '@/src/ui/typography';
+import { Ionicons } from '@expo/vector-icons';
 import { useIsFocused } from '@react-navigation/native';
 import type { FlashMode } from 'expo-camera';
 import { useCallback, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const CAMERA_RADIUS = 28;
+const CAMERA_RADIUS = 32;
 
 type Props = {
   facing: 'front' | 'back';
   flash: FlashMode;
-  headerTitle: string;
-  fallbackTitle: string;
   closeLabel: string;
   flashOnLabel: string;
   flashOffLabel: string;
@@ -22,19 +22,19 @@ type Props = {
   previewErrorTitle: string;
   previewErrorBody: string;
   previewRetryLabel: string;
+  enterCodeLabel: string;
   cameraOverlay?: ReactNode;
   onCameraReady: () => void;
   onClose: () => void;
   onToggleFlash: () => void;
   onToggleFacing: () => void;
+  onEnterCode: () => void;
   onBarcodeScanned: (result: { data: string }) => void;
 };
 
 export function HomeQrScannerCaptureSection({
   facing,
   flash,
-  headerTitle,
-  fallbackTitle,
   closeLabel,
   flashOnLabel,
   flashOffLabel,
@@ -42,11 +42,13 @@ export function HomeQrScannerCaptureSection({
   previewErrorTitle,
   previewErrorBody,
   previewRetryLabel,
+  enterCodeLabel,
   cameraOverlay,
   onCameraReady,
   onClose,
   onToggleFlash,
   onToggleFacing,
+  onEnterCode,
   onBarcodeScanned,
 }: Props) {
   const isFocused = useIsFocused();
@@ -76,14 +78,11 @@ export function HomeQrScannerCaptureSection({
           onPreviewRecovered={onPreviewRecovered}
         />
 
-        <EventDetailCameraHeader
-          showCamera
-          eventTitle={headerTitle}
-          onClose={onClose}
-          onDiscardPreview={onClose}
-          closeLabel={closeLabel}
-          discardLabel={closeLabel}
-          fallbackTitle={fallbackTitle}
+        <CloseButton
+          onPress={onClose}
+          accessibilityLabel={closeLabel}
+          hitSlop={10}
+          style={styles.closeBtn}
         />
 
         {cameraOverlay && !cameraPreviewFailed ? (
@@ -102,6 +101,19 @@ export function HomeQrScannerCaptureSection({
           onToggleFacing={onToggleFacing}
         />
       </View>
+
+      <Pressable
+        onPress={onEnterCode}
+        accessibilityRole="button"
+        accessibilityLabel={enterCodeLabel}
+        style={({ pressed }) => [styles.codePill, pressed && styles.pressed]}
+      >
+        <View style={styles.codeIcon}>
+          <Image source={images.home.invitationCodeMark} style={styles.codeMark} resizeMode="contain" />
+        </View>
+        <Text style={styles.codeLabel}>{enterCodeLabel}</Text>
+        <Ionicons name="chevron-forward" size={24} color={colors.neutral.primary} />
+      </Pressable>
     </SafeAreaView>
   );
 }
@@ -113,6 +125,7 @@ const styles = StyleSheet.create({
   },
   cameraCard: {
     flex: 1,
+    marginTop: 4,
     borderRadius: CAMERA_RADIUS,
     overflow: 'hidden',
     backgroundColor: colors.background.secondary,
@@ -120,5 +133,46 @@ const styles = StyleSheet.create({
   cameraOverlaySlot: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 2,
+  },
+  closeBtn: {
+    position: 'absolute',
+    top: 24,
+    left: 24,
+    backgroundColor: colors.transparent.white,
+  },
+  codePill: {
+    marginTop: 40,
+    marginBottom: 4,
+    marginHorizontal: 28,
+    minHeight: 72,
+    borderRadius: 16,
+    backgroundColor: colors.background.tertiary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    gap: 12,
+  },
+  codeIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.background.elevated,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  codeMark: {
+    width: 18,
+    height: 18,
+  },
+  codeLabel: {
+    flex: 1,
+    color: colors.neutral.primary,
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '400',
+    fontFamily: fontFamilies.signikaRegular,
+  },
+  pressed: {
+    opacity: 0.88,
   },
 });

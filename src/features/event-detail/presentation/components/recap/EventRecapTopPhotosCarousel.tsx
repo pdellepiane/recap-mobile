@@ -3,8 +3,7 @@ import type {
   RecapTopPhotoLeading,
 } from '../../hooks/useRecapTopPhotosCarousel';
 import type { RecapPhoto } from '@/src/features/event-detail/data/eventRecap';
-import { appendRemoteImageEpoch, colors, useRemoteImageCacheEpoch } from '@/src/ui';
-import { Image as ExpoImage } from 'expo-image';
+import { appendRemoteImageEpoch, AppImage, useRemoteImageCacheEpoch } from '@/src/ui';
 import { Animated as RNAnimated, StyleSheet, View } from 'react-native';
 
 type Props = {
@@ -29,7 +28,7 @@ function TopPhotoFrame({ photo }: { photo: RecapPhoto }) {
     <View style={styles.photoFrame}>
       <View style={styles.photoTilt}>
         {sourceUri ? (
-          <ExpoImage
+          <AppImage
             source={{ uri: sourceUri }}
             style={StyleSheet.absoluteFill}
             contentFit="cover"
@@ -78,7 +77,6 @@ export function EventRecapTopPhotosCarousel({
 
 const styles = StyleSheet.create({
   photoWindow: {
-    overflow: 'hidden',
     zIndex: 1,
   },
   photoCell: {
@@ -90,10 +88,8 @@ const styles = StyleSheet.create({
   photoFrame: {
     ...StyleSheet.absoluteFillObject,
     overflow: 'hidden',
-    backgroundColor: colors.brand[800],
   },
   photoTilt: {
     ...StyleSheet.absoluteFillObject,
-    transform: [{ rotate: PHOTO_TILT }, { scale: 1.12 }],
   },
 });

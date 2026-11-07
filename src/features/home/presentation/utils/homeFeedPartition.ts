@@ -4,8 +4,9 @@ import { isAfterEventStartPlus24hWindow } from '@/src/features/home/presentation
 /**
  * Partitions home feed lists:
  * - **Mis eventos**: hosted rows that are not yet past ({@link isAfterEventStartPlus24hWindow}).
- * - **Planes**: guest rows still within the post-start +24h window (same “not past” rule).
- * - **Mis eventos pasados**: every hosted or guest event whose start was more than 24h ago (deduped by id; host payload wins on overlap).
+ * - **Planes**: guest rows still within the live window (same “not past” rule).
+ * - **Mis eventos pasados**: hosted or guest events past end of the day after the event day
+ *   (deduped by id; host payload wins on overlap).
  *
  * Unparseable `Event.date` stays in Mis eventos / Planes (not moved to past).
  */

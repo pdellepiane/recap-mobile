@@ -33,6 +33,14 @@ export default function EventIdLayout() {
           }}
         />
         <Stack.Screen name="challenge-quiz" />
+        <Stack.Screen name="challenge-quiz-results" />
+        <Stack.Screen
+          name="challenge-quiz-answers"
+          options={{
+            presentation: 'modal',
+            animation: 'slide_from_bottom',
+          }}
+        />
         <Stack.Screen
           name="challenge-quiz-create"
           options={{
@@ -48,6 +56,8 @@ export default function EventIdLayout() {
           }}
         />
         <Stack.Screen name="challenge-photo" />
+        <Stack.Screen name="challenge-photo-results" />
+        <Stack.Screen name="challenge-photo-result" />
         <Stack.Screen
           name="challenge-photo-camera"
           options={{
@@ -59,6 +69,20 @@ export default function EventIdLayout() {
         <Stack.Screen name="challenge-photo-completed" />
         <Stack.Screen
           name="participants"
+          options={{
+            presentation: 'modal',
+            animation: 'slide_from_bottom',
+          }}
+        />
+        <Stack.Screen
+          name="hosts"
+          options={{
+            presentation: 'modal',
+            animation: 'slide_from_bottom',
+          }}
+        />
+        <Stack.Screen
+          name="edit"
           options={{
             presentation: 'modal',
             animation: 'slide_from_bottom',

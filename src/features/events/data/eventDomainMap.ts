@@ -3,8 +3,9 @@
  */
 import { buildEventInviteShareUrl } from './buildEventInviteShareUrl';
 import { normalizeEventApiDateTime } from './eventDateTime';
+import { resolveApiAssetUrl } from '@/src/core/api/resolveApiAssetUrl';
 import type { EventDetailData, HomeEventGuestItem, HomeEventItem } from '@/src/core/api/types';
-import type { Event } from '@/src/domain/entities';
+import type { Event, EventHost } from '@/src/domain/entities';
 import {
   isValidInvitationCode,
   normalizeInvitationCode,
@@ -18,6 +19,59 @@ function shareUrlFromIdentity(id: string, slug?: string | null): string {
     return `${SHARE_EVENT_BASE}/${s}`;
   }
   return `${SHARE_EVENT_BASE}/${id}`;
+}
+
+function hostAvatarUrl(raw: string | null | undefined): string | undefined {
+  const value = raw?.trim() ?? '';
+  if (!value) {
+    return undefined;
+  }
+  const url = resolveApiAssetUrl(value);
+  return url.length > 0 ? url : undefined;
+}
+
+function hostStatusFromApi(host: {
+  status?: string | null;
+  confirmed?: boolean | number;
+  has_responded?: number;
+}): 'pending' | 'confirmed' {
+  const raw = host.status?.trim().toLowerCase() ?? '';
+  if (raw === 'pending' || raw === 'invited' || raw === 'unconfirmed') {
+    return 'pending';
+  }
+  if (host.has_responded === 0 || host.confirmed === 0 || host.confirmed === false) {
+    return 'pending';
+  }
+  return 'confirmed';
+}
+
+function mapHostFromApi(host: {
+  id?: number | string;
+  user_id?: number;
+  name?: string;
+  email?: string;
+  avatar?: string | null;
+  status?: string | null;
+  confirmed?: boolean | number;
+  has_responded?: number;
+}): EventHost {
+  const avatarUrl = hostAvatarUrl(host.avatar);
+  const email = host.email?.trim() ?? '';
+  const name = host.name?.trim() || email;
+  const status = hostStatusFromApi(host);
+  const removeId =
+    host.id != null && String(host.id).trim().length > 0 ? String(host.id).trim() : undefined;
+  const userId =
+    host.user_id != null && Number.isFinite(host.user_id) ? String(host.user_id) : undefined;
+  return {
+    // Organizer gates match on user id; fall back to hosts row id when user_id is absent.
+    id: userId ?? removeId ?? '',
+    ...(removeId ? { removeId } : {}),
+    name,
+    ...(email ? { email } : {}),
+    ...(avatarUrl ? { avatarUrl } : {}),
+    ...(status === 'pending' ? { status } : {}),
+  };
 }
 
 function locationFromParts(
@@ -56,12 +110,8 @@ export function mapHomeEventApiItemToDomain(remote: HomeEventItem): Event {
   const guests = Array.isArray(remote.guests) ? remote.guests : [];
   const cover = typeof remote.cover === 'string' ? remote.cover.trim() : '';
   const hosts = (Array.isArray(remote.hosts) ? remote.hosts : [])
-    .map((host) => ({
-      id: String(host.user_id ?? host.id),
-      name: host.name?.trim() ?? '',
-      ...(host.email?.trim() ? { email: host.email.trim() } : {}),
-    }))
-    .filter((host) => host.name.length > 0);
+    .map(mapHostFromApi)
+    .filter((host) => host.id.length > 0 && host.name.length > 0);
   const hasHostUserIds =
     Array.isArray(remote.hosts) && remote.hosts.some((host) => host.user_id != null);
 
@@ -78,6 +128,7 @@ export function mapHomeEventApiItemToDomain(remote: HomeEventItem): Event {
     id,
     title: remote.name,
     date: normalizeEventApiDateTime(remote.datetime),
+    ...(remote.with_time != null ? { withTime: Boolean(remote.with_time) } : {}),
     location,
     ...(city.length > 0 ? { city } : {}),
     ...(venue.length > 0 ? { venue } : {}),
@@ -113,11 +164,7 @@ export function mapEventDetailDataToDomain(data: EventDetailData): Event {
   const hosts =
     Array.isArray(data.hosts) && data.hosts.length > 0
       ? data.hosts
-          .map((host) => ({
-            id: String(host?.user_id ?? host?.id ?? ''),
-            name: host?.name?.trim() ?? '',
-            ...(host?.email?.trim() ? { email: host.email.trim() } : {}),
-          }))
+          .map((host) => mapHostFromApi(host ?? {}))
           .filter((host) => host.id.length > 0 && host.name.length > 0)
       : [];
   const hasHostUserIds =
@@ -138,6 +185,7 @@ export function mapEventDetailDataToDomain(data: EventDetailData): Event {
     id,
     title: data.name,
     date: normalizeEventApiDateTime(data.datetime),
+    ...(data.with_time != null ? { withTime: Boolean(data.with_time) } : {}),
     location,
     ...(city.length > 0 ? { city } : {}),
     ...(venue.length > 0 ? { venue } : {}),
@@ -147,12 +195,18 @@ export function mapEventDetailDataToDomain(data: EventDetailData): Event {
     ...(data.user_id != null ? { ownerUserId: String(data.user_id) } : {}),
     organizerUserIdsResolved: hasHostUserIds || data.user_id != null,
     ...(cover ? { coverImageUrl: cover } : {}),
-    ...(hosts.length > 0 ? { hosts } : {}),
+    // Always set when the API sent `hosts` (including []) so merges do not keep stale co-hosts.
+    ...(Array.isArray(data.hosts) ? { hosts } : {}),
     ...(eventGuests.length > 0 ? { guests: eventGuests } : {}),
     ...(typeof data.guests?.going_count === 'number' ? { goingCount: data.guests.going_count } : {}),
     ...(showGuestList !== undefined ? { showGuestList } : {}),
     ...(isPublic !== undefined ? { isPublic } : {}),
     ...(hasInvitationCode ? { invitationCode } : {}),
-    ...(data.plan?.has_facial_recognition ? { hasFacialRecognition: true } : {}),
+    ...(data.plan
+      ? {
+          hasFacialRecognition: data.plan.has_facial_recognition === true,
+          hasRecap: data.plan.has_recap === true,
+        }
+      : {}),
   };
 }

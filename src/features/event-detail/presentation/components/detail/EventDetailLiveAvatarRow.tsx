@@ -4,8 +4,7 @@ import {
 } from '../../../data/eventReactions';
 import { EventDetailReactionButton } from './EventDetailReactionButton';
 import { useTranslation } from '@/src/i18n';
-import { Button, colors, useRemoteImageCacheEpoch, withRemoteImageCacheEpoch } from '@/src/ui';
-import { Image as ExpoImage } from 'expo-image';
+import { AppImage, Button, colors, useRemoteImageCacheEpoch, withRemoteImageCacheEpoch } from '@/src/ui';
 import { memo, useCallback, useMemo, useRef } from 'react';
 import type { ImageSourcePropType } from 'react-native';
 import { StyleSheet, View } from 'react-native';
@@ -71,7 +70,7 @@ export const EventDetailLiveAvatarRow = memo(function EventDetailLiveAvatarRow({
 
   const avatarBtn = (
     <Button onPress={onProfileAvatarPress} accessibilityLabel={t('eventDetail.viewStories')}>
-      <ExpoImage
+      <AppImage
         source={cachedProfileImage}
         style={styles.avatar}
         contentFit="cover"

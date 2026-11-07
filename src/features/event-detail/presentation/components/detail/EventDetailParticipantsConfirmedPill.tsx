@@ -39,7 +39,11 @@ export const EventDetailParticipantsConfirmedPill = memo(
       : t('eventDetail.participantsConfirmedEmpty');
 
     return (
-      <Button onPress={onPress ?? (() => {})} accessibilityLabel={a11yLabel}>
+      <Button
+        onPress={onPress ?? (() => {})}
+        accessibilityLabel={a11yLabel}
+        style={styles.slot}
+      >
         <LinearGradient
           colors={[GRADIENT_LEFT, GRADIENT_RIGHT]}
           start={{ x: 0, y: 0.5 }}
@@ -83,6 +87,11 @@ export const EventDetailParticipantsConfirmedPill = memo(
 );
 
 const styles = StyleSheet.create({
+  /** Half of pill visual height so the chip sits on the hero bottom edge. */
+  slot: {
+    marginTop: -28,
+    alignSelf: 'center',
+  },
   gradientRing: {
     alignSelf: 'center',
     borderRadius: OUTER_RADIUS,

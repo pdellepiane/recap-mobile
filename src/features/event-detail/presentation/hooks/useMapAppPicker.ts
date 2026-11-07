@@ -8,7 +8,6 @@ import {
 import analytics from '@/src/core/analytics';
 import * as Linking from 'expo-linking';
 import { useCallback, useState } from 'react';
-import { Platform } from 'react-native';
 
 export function useMapAppPicker(mapQuery: string | null | undefined) {
   const [visible, setVisible] = useState(false);
@@ -30,11 +29,6 @@ export function useMapAppPicker(mapQuery: string | null | undefined) {
       what: 'map_opened',
       why: 'user_location_view',
     });
-
-    if (Platform.OS === 'web') {
-      await Linking.openURL(googleMapsSearchUrl(query));
-      return;
-    }
 
     setIsDetecting(true);
     try {

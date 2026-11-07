@@ -1,7 +1,7 @@
 import { useTranslation } from '@/src/i18n';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback } from 'react';
-import { Alert, Platform } from 'react-native';
+import { Alert } from 'react-native';
 
 /**
  * Opens the native camera to capture a photo.
@@ -30,11 +30,7 @@ export function useLaunchDeviceCamera() {
       return result.assets[0]?.uri ?? null;
     } catch (e) {
       const msg = e instanceof Error ? e.message : t('camera.openFailedGeneric');
-      if (Platform.OS === 'web') {
-        Alert.alert(t('camera.unavailableWebTitle'), t('camera.unavailableWebMessage'));
-      } else {
-        Alert.alert(t('camera.openFailedTitle'), `${msg}${t('camera.openFailedBodySuffix')}`);
-      }
+      Alert.alert(t('camera.openFailedTitle'), `${msg}${t('camera.openFailedBodySuffix')}`);
       return null;
     }
   }, [t]);

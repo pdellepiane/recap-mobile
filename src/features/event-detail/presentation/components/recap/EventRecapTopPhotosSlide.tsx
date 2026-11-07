@@ -100,13 +100,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brand[600],
   },
   title: {
-    paddingHorizontal: 28,
+    paddingHorizontal: 20,
     color: colors.neutral.primary,
-    fontFamily: fontFamilies.bold,
-    fontSize: 40,
-    fontWeight: '700',
-    lineHeight: 44,
-    letterSpacing: -0.6,
+    fontFamily: fontFamilies.extraBold,
+    fontSize: 48.11,
+    fontWeight: '800',
+    textAlign: 'center',
   },
   stage: {
     flex: 1,

@@ -14,6 +14,10 @@ export type HomeEventHostItem = {
   user_id?: number;
   name: string;
   email: string;
+  avatar?: string | null;
+  status?: string | null;
+  confirmed?: boolean | number;
+  has_responded?: number;
 };
 
 /** Single event row from GET /api/home/host-events or /api/home/guest-events. */

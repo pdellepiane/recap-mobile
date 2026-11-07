@@ -1,6 +1,5 @@
-import { colors } from '@/src/ui';
+import { AppImage, colors } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
-import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
 type Props = {
@@ -12,7 +11,7 @@ export function EventAlbumPhotoAuthor({ authorName, avatarUri }: Props) {
   return (
     <View style={styles.author}>
       {avatarUri ? (
-        <Image
+        <AppImage
           source={{ uri: avatarUri }}
           style={styles.authorAvatar}
           contentFit="cover"

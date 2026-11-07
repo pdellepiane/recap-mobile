@@ -3,18 +3,15 @@
  *
  * 1. {@link isBeforeEventCalendarDay} — calendar days before the event day (no clock).
  * 2. {@link isSameEventCalendarDayBeforeStartInstant} — **on** the event’s calendar day, but **before** the start time.
- * 3. {@link isDuringEventStartPlus24hWindow} — from **start instant** through **start + 24h** (álbum, ventana “en vivo”).
- * 4. {@link isAfterEventStartPlus24hWindow} — strictly after **start + 24h** (e.g. “pasado”, fin ventana).
+ * 3. {@link isDuringEventStartPlus24hWindow} — from **start instant** through **23:59:59.999 of the next local calendar day**.
+ * 4. {@link isAfterEventStartPlus24hWindow} — strictly after that end (e.g. “pasado”, fin ventana).
  *
  * Also: {@link isBeforeEventStartInstant} ⇔ (1) ∨ (2) ⇔ `now < start`.
  */
-import { parseEventApiDateMs } from '@/src/features/events/data/eventDateTime';
-
-/** Ventana desde el instante de inicio hasta 24h después. */
-export const EVENT_ALBUM_UPLOAD_WINDOW_AFTER_START_MS = 24 * 60 * 60 * 1000;
+import { parseEventCalendarStartMs } from '@/src/features/events/data/eventDateTime';
 
 function parseEventStartMs(isoDate: string | null | undefined): number | null {
-  return parseEventApiDateMs(isoDate);
+  return parseEventCalendarStartMs(isoDate);
 }
 
 function startOfLocalCalendarDayMs(utcMs: number): number {
@@ -30,6 +27,25 @@ function eventLocalDayStartMs(isoDate: string): number | null {
 
 function todayLocalDayStartMs(now: Date): number {
   return startOfLocalCalendarDayMs(now.getTime());
+}
+
+/**
+ * End of the live / album window: **23:59:59.999** local time on the calendar day
+ * after the event’s local calendar day (e.g. Saturday event → Sunday 23:59:59.999).
+ */
+export function eventLiveWindowEndMs(isoDate: string | null | undefined): number | null {
+  const raw = isoDate?.trim() ?? '';
+  if (!raw) {
+    return null;
+  }
+  const eventDayStart = eventLocalDayStartMs(raw);
+  if (eventDayStart === null) {
+    return null;
+  }
+  const end = new Date(eventDayStart);
+  end.setDate(end.getDate() + 1);
+  end.setHours(23, 59, 59, 999);
+  return end.getTime();
 }
 
 // ---------------------------------------------------------------------------
@@ -85,31 +101,32 @@ export function isSameEventCalendarDayBeforeStartInstant(
 }
 
 // ---------------------------------------------------------------------------
-// (3) During [start, start + 24h]
+// (3) During [start, end of next calendar day]
 // ---------------------------------------------------------------------------
 /**
- * True when `now` is during the event start plus 24h window (e.g. “en vivo”).
+ * True when `now` is in the live window: from start through 23:59:59.999 of the next local day.
  */
 export function isDuringEventStartPlus24hWindow(isoDate: string, now: Date = new Date()): boolean {
   const startMs = parseEventStartMs(isoDate);
-  if (startMs === null) {
+  const endMs = eventLiveWindowEndMs(isoDate);
+  if (startMs === null || endMs === null) {
     return false;
   }
   const t = now.getTime();
-  return t >= startMs && t <= startMs + EVENT_ALBUM_UPLOAD_WINDOW_AFTER_START_MS;
+  return t >= startMs && t <= endMs;
 }
 
 // ---------------------------------------------------------------------------
-// (4) After start + 24h (strict)
+// (4) After live window end (strict)
 // ---------------------------------------------------------------------------
 
 /**
- * True when `now` is strictly after the 24h window (e.g. “Mis eventos pasados” cutoff).
+ * True when `now` is strictly after the live window (e.g. “Mis eventos pasados” cutoff).
  */
 export function isAfterEventStartPlus24hWindow(isoDate: string, now: Date = new Date()): boolean {
-  const startMs = parseEventStartMs(isoDate);
-  if (startMs === null) {
+  const endMs = eventLiveWindowEndMs(isoDate);
+  if (endMs === null) {
     return false;
   }
-  return now.getTime() > startMs + EVENT_ALBUM_UPLOAD_WINDOW_AFTER_START_MS;
+  return now.getTime() > endMs;
 }

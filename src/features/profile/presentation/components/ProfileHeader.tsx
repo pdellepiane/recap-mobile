@@ -1,8 +1,7 @@
 import { images } from '@/src/assets/images';
 import { useTranslation } from '@/src/i18n';
-import { colors } from '@/src/ui';
+import { AppImage, colors } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
-import { Image } from 'expo-image';
 import {
   ActivityIndicator,
   Pressable,
@@ -34,7 +33,7 @@ export function ProfileHeader({
     <View style={styles.root}>
       <View style={styles.avatarWrap}>
         {avatarUrl ? (
-          <Image source={{ uri: avatarUrl }} style={styles.avatarImage} contentFit="cover" />
+          <AppImage source={{ uri: avatarUrl }} style={styles.avatarImage} contentFit="cover" />
         ) : (
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{initials}</Text>

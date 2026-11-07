@@ -1,15 +1,27 @@
 import { hostsLineForDetailView } from '../../data/eventDetailDerived';
-import { buildEventStoriesBundle, type EventStoriesBundle } from '../../data/eventStories';
+import {
+  buildEventStoriesBundle,
+  mergeEventStorySlides,
+  type EventStoriesBundle,
+  type EventStorySlide,
+} from '../../data/eventStories';
 import { EVENT_STORIES_BOTTOM_CHROME_HEIGHT } from '../components/stories/EventStoriesChrome';
 import { useEventDetailRoute } from '../context/EventDetailRouteContext';
+import { peekWarmingEventStories, warmEventStories } from './warmEventStories';
 import { useEventStoriesViewer } from './useEventStoriesViewer';
 import { useSwipeDownToClose } from './useSwipeDownToClose';
 import { eventRepository } from '@/src/core/di/container';
 import { useAbortController } from '@/src/core/hooks/useAbortController';
 import { isAbortError } from '@/src/core/http/isAbortError';
-import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
+import {
+  getCachedEventStorySlides,
+  subscribeEventStorySlides,
+} from '@/src/features/events/data/eventStoriesCache';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
-import { useCallback, useEffect, useState } from 'react';
+import { appendRemoteImageEpoch, useRemoteImageCacheEpoch } from '@/src/ui';
+import { Image as ExpoImage } from 'expo-image';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { InteractionManager } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Vote = 'like' | 'dislike';
@@ -21,39 +33,67 @@ export function useEventStoriesScreen(eventId: string) {
   const insets = useSafeAreaInsets();
   const { goBack } = useCoordinator();
   const { event } = useEventDetailRoute();
-  const { session } = useAuth();
+  const mediaCacheEpoch = useRemoteImageCacheEpoch();
   const { beginRequest, endRequest, abortAll } = useAbortController();
-  const [isLoading, setIsLoading] = useState(true);
-  const [bundle, setBundle] = useState<EventStoriesBundle | null>(null);
-  const slideCount = bundle?.slides.length ?? 0;
+  const cachedSlides = getCachedEventStorySlides(eventId);
+  const [isLoading, setIsLoading] = useState(cachedSlides === undefined);
+  const [slides, setSlides] = useState<EventStorySlide[]>(cachedSlides ?? []);
   const [votes, setVotes] = useState<Partial<Record<number, Vote>>>({});
+  const authorName = hostsLineForDetailView(event);
+  const bundle = useMemo<EventStoriesBundle | null>(
+    () =>
+      buildEventStoriesBundle(slides, {
+        name: authorName,
+        avatarUrl: event?.coverImageUrl,
+      }),
+    [authorName, event?.coverImageUrl, slides],
+  );
+  const slideCount = bundle?.slides.length ?? 0;
+  const isReady = slideCount > 0;
 
   useEffect(() => {
     if (!eventId) {
       setIsLoading(false);
-      setBundle(null);
+      setSlides([]);
       return undefined;
     }
+    const cached = getCachedEventStorySlides(eventId);
+    setSlides(cached ?? []);
+    setIsLoading(!cached?.length);
+    const unsubscribe = subscribeEventStorySlides(eventId, (next) => {
+      setSlides((current) => mergeEventStorySlides(current, next));
+      if (next.length > 0) {
+        setIsLoading(false);
+      }
+    });
     const controller = beginRequest();
     void (async () => {
-      setIsLoading(true);
+      const pending = peekWarmingEventStories(eventId);
       try {
-        const slides = await eventRepository.fetchEventStorySlides(eventId, {
-          signal: controller.signal,
-        });
+        const next = pending
+          ? await pending
+          : cached
+            ? await eventRepository.fetchEventStorySlides(eventId, { signal: controller.signal })
+            : await warmEventStories(eventId, mediaCacheEpoch);
         if (controller.signal.aborted) {
           return;
         }
-        const authorName = hostsLineForDetailView(event);
-        setBundle(
-          buildEventStoriesBundle(slides, {
-            name: authorName,
-            avatarUrl: event?.coverImageUrl,
-          }),
-        );
+        const latest = getCachedEventStorySlides(eventId);
+        setSlides((current) => {
+          if (latest) {
+            return mergeEventStorySlides(current, latest);
+          }
+          if (next && next.length > 0) {
+            return mergeEventStorySlides(current, next);
+          }
+          return current.length === 0 ? [] : current;
+        });
       } catch (e) {
-        if (!isAbortError(e) && !controller.signal.aborted) {
-          setBundle(null);
+        if (!isAbortError(e) && !controller.signal.aborted && !cached) {
+          const latest = getCachedEventStorySlides(eventId);
+          if (!latest?.length) {
+            setSlides([]);
+          }
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -63,9 +103,10 @@ export function useEventStoriesScreen(eventId: string) {
       }
     })();
     return () => {
+      unsubscribe();
       abortAll();
     };
-  }, [abortAll, beginRequest, endRequest, event, eventId, session]);
+  }, [abortAll, beginRequest, endRequest, eventId, mediaCacheEpoch]);
 
   const onFinish = useCallback(() => {
     goBack();
@@ -73,8 +114,35 @@ export function useEventStoriesScreen(eventId: string) {
 
   const { currentIndex, progress, goPrev, goNext, pauseProgress, resumeProgress } =
     useEventStoriesViewer(slideCount, onFinish);
-  const { panGesture, dimmerStyle, frostStyle, mediaShellStyle, chromeStyle, blocksTapRef } =
-    useSwipeDownToClose(onFinish, currentIndex);
+  const nextPhotoUrl = slides[currentIndex + 1]?.imageUrl.trim() ?? '';
+
+  useEffect(() => {
+    if (!nextPhotoUrl) {
+      return undefined;
+    }
+    let cancelled = false;
+    const task = InteractionManager.runAfterInteractions(() => {
+      if (cancelled) {
+        return;
+      }
+      void ExpoImage.prefetch(appendRemoteImageEpoch(nextPhotoUrl, mediaCacheEpoch)).catch(
+        () => undefined,
+      );
+    });
+    return () => {
+      cancelled = true;
+      task.cancel();
+    };
+  }, [mediaCacheEpoch, nextPhotoUrl]);
+  const {
+    panGesture,
+    dimmerStyle,
+    frostStyle,
+    mediaShellStyle,
+    contentPinStyle,
+    chromeStyle,
+    blocksTapRef,
+  } = useSwipeDownToClose(onFinish, currentIndex);
   const onGoPrev = useCallback(() => {
     if (blocksTapRef.current) {
       return;
@@ -104,6 +172,7 @@ export function useEventStoriesScreen(eventId: string) {
     insets,
     goBack,
     isLoading,
+    isReady,
     bundle,
     slideCount,
     currentIndex,
@@ -114,6 +183,7 @@ export function useEventStoriesScreen(eventId: string) {
     dimmerStyle,
     frostStyle,
     mediaShellStyle,
+    contentPinStyle,
     chromeStyle,
     vote,
     slide,

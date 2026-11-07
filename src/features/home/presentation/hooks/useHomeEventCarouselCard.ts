@@ -33,7 +33,7 @@ export function useHomeEventCarouselCard(
   const { t } = useTranslation();
 
   return useMemo(() => {
-    const { day, month } = eventDateBadgeParts(event.date);
+    const { day, month } = eventDateBadgeParts(event.date, event.withTime);
     const guestLabel = formatCarouselGuestCountLabel(event.guests?.length ?? 0, t);
     const type = getEventType(event.date);
 

@@ -1,7 +1,8 @@
+import { isEventOwner } from './eventOrganizer';
 import type { EventDetailParticipantRow } from './participantRow';
 import { EventType } from '@/src/core/api';
 import type { Event, EventGuest } from '@/src/domain/entities';
-import { parseEventApiDateMs } from '@/src/features/events/data/eventDateTime';
+import { parseEventApiDateMs, parseEventCalendarStartMs } from '@/src/features/events/data/eventDateTime';
 import {
   isBeforeEventStartInstant,
   isDuringEventStartPlus24hWindow,
@@ -41,7 +42,7 @@ export function countdownEndsAtForEvent(event: Event | null): Date {
   if (!event?.date) {
     return new Date();
   }
-  const ms = parseEventApiDateMs(event.date);
+  const ms = parseEventCalendarStartMs(event.date, event.withTime);
   if (ms === null) {
     return new Date();
   }
@@ -64,15 +65,11 @@ export function isEventDetailBeforeStartCountdownVisible(
   return isBeforeEventStartInstant(d, now);
 }
 
-/** Organizer: always. Guest: only while the event is live. */
+/** Camera FAB: only while the event is live (start → end of next calendar day). */
 export function isEventDetailCameraFabVisible(
   eventDateIso: string | null | undefined,
-  isOrganizer: boolean,
   now: Date,
 ): boolean {
-  if (isOrganizer) {
-    return true;
-  }
   const d = eventDateIso?.trim() ?? '';
   if (!d || parseEventApiDateMs(d) === null) {
     return false;
@@ -93,6 +90,23 @@ export function isOrganizerAnSomeDayBeforeStart(
     return false;
   }
   return getEventType(trimmed, now) === EventType.EventToStart;
+}
+
+/** Owner (anfitrión) can edit cover / schedule / place / hosts only before the event starts. */
+export function canEditEventBeforeStart(
+  event: Event | null | undefined,
+  userId: string | undefined,
+  now: Date = new Date(),
+): boolean {
+  if (!isEventOwner(event, userId)) {
+    return false;
+  }
+  const type = getEventType(event?.date, now);
+  return (
+    type === EventType.EventWithoutDate ||
+    type === EventType.EventToStart ||
+    type === EventType.EventToStartToday
+  );
 }
 
 export function isNonOrganizerDuringStartPlus24hWindow(
@@ -154,6 +168,45 @@ export function hostsLineForDetailView(event: Event | null): string {
     .map((host) => host.name?.trim() ?? '')
     .filter((name) => name.length > 0)
     .join(', ');
+}
+
+export type EventHostFace = {
+  id: string;
+  name: string;
+  avatarUrl?: string;
+};
+
+/**
+ * Overview facepile: other hosts first, current user last (front). Session
+ * avatar wins when the signed-in user is a host.
+ */
+export function eventHostFaces(
+  event: Event | null,
+  currentUser?: { id: string; avatarUrl?: string } | null,
+): EventHostFace[] {
+  const userId = currentUser?.id?.trim() ?? '';
+  const others: EventHostFace[] = [];
+  let me: EventHostFace | null = null;
+  for (const host of event?.hosts ?? []) {
+    const name = host.name?.trim() ?? '';
+    const id = host.id?.trim() ?? '';
+    if (!name || !id) {
+      continue;
+    }
+    const isMe = userId.length > 0 && id === userId;
+    const avatarUrl = isMe ? currentUser?.avatarUrl?.trim() || host.avatarUrl : host.avatarUrl;
+    const face: EventHostFace = {
+      id,
+      name,
+      ...(avatarUrl ? { avatarUrl } : {}),
+    };
+    if (isMe) {
+      me = face;
+    } else {
+      others.push(face);
+    }
+  }
+  return me ? [...others, me] : others;
 }
 
 export function organizerParticipantRows(event: Event | null): EventDetailParticipantRow[] {

@@ -18,7 +18,6 @@ type Props = {
 
 const MAX_OPTIONS = 5;
 
-/** Dark quiz answer summary — PREGUNTA card and one animated share bar per option. */
 export function EventRecapChallengeSummaryStory({ challenge, startDelayMs = 0 }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();

@@ -1,6 +1,15 @@
-import { apiBaseUrl } from '@/src/core/config/appEnvironment';
+import {
+  apiBaseUrl,
+  revenueCatAndroidKey,
+  revenueCatIosKey,
+  revenueCatOffering,
+  revenueCatPackage,
+  revenueCatTestKey,
+  revenueCatUseTestStore,
+} from '@/src/core/config/appEnvironment';
 import { FetchHttpClient } from '@/src/core/http/FetchHttpClient';
 import { getAuthAccessToken } from '@/src/core/http/authSession';
+import { RevenueCatPurchases, type Purchases } from '@/src/core/purchases';
 import { AuthRepository } from '@/src/features/auth/data/repositories/AuthRepository';
 import { ClipRepository } from '@/src/features/clip/data/repositories/ClipRepository';
 import { getPersistedAccessToken } from '@/src/features/auth/data/sessionStorage';
@@ -32,3 +41,10 @@ export const authRepository = new AuthRepository(authHttp);
 export const clipRepository = new ClipRepository(authHttp);
 export const eventRepository = new EventRepository(eventsApi);
 export const notificationRepository = new NotificationRepository(authHttp);
+export const purchases: Purchases = new RevenueCatPurchases({
+  iosApiKey: revenueCatIosKey,
+  androidApiKey: revenueCatAndroidKey,
+  testApiKey: revenueCatUseTestStore ? revenueCatTestKey : undefined,
+  offeringIdentifier: revenueCatOffering,
+  packageIdentifier: revenueCatPackage,
+});

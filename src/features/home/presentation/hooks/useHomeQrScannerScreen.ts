@@ -14,7 +14,7 @@ type Params = {
 const JOIN_SCAN_COOLDOWN_MS = 3000;
 
 export function useHomeQrScannerScreen({ t }: Params) {
-  const { goBack, goToEventDetail, goToPushRedirect } = useCoordinator();
+  const { goBack, goToEventDetail, goToPushRedirect, goToJoinEventCode } = useCoordinator();
   const [permission, requestPermission] = useCameraPermissions();
   const scanLockRef = useRef(false);
   const unlockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -99,5 +99,6 @@ export function useHomeQrScannerScreen({ t }: Params) {
     toggleFacing,
     onBarcodeScanned,
     goBack,
+    onEnterCode: goToJoinEventCode,
   };
 }

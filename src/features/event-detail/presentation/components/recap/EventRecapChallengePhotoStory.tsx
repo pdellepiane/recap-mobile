@@ -2,9 +2,8 @@ import { EventRecapFloatDecor } from './EventRecapFloatDecor';
 import { images } from '@/src/assets/images';
 import type { RecapChallengePhoto } from '@/src/features/event-detail/data/eventRecap';
 import { useTranslation } from '@/src/i18n';
-import { appendRemoteImageEpoch, colors, useRemoteImageCacheEpoch } from '@/src/ui';
+import { appendRemoteImageEpoch, AppImage, colors, useRemoteImageCacheEpoch } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
-import { Image as ExpoImage } from 'expo-image';
 import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -91,7 +90,7 @@ export function EventRecapChallengePhotoStory({ challenge, capturing = false }: 
         <View style={[styles.photoTilt, { width: photoW, height: photoH }]} collapsable={false}>
           <View style={styles.photoFrame}>
             {sourceUri ? (
-              <ExpoImage
+              <AppImage
                 source={{ uri: sourceUri }}
                 style={StyleSheet.absoluteFill}
                 contentFit="cover"
@@ -198,7 +197,6 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 22,
     overflow: 'hidden',
-    backgroundColor: colors.brand[800],
     alignItems: 'center',
     justifyContent: 'center',
   },

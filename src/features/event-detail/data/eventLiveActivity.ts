@@ -4,8 +4,7 @@ import {
   buildClipEventInvocationUrl,
 } from '@/src/core/config/appClip';
 import type { Event } from '@/src/domain/entities';
-import { parseEventApiDateMs } from '@/src/features/events/data/eventDateTime';
-import { EVENT_ALBUM_UPLOAD_WINDOW_AFTER_START_MS } from '@/src/features/home/presentation/components/utils/eventCalendar';
+import { eventLiveWindowEndMs } from '@/src/features/home/presentation/components/utils/eventCalendar';
 import { getEventType } from '@/src/features/home/presentation/utils/eventDisplay';
 import type { TFunction } from 'i18next';
 import type { RecapLiveActivityPayload } from 'recap-live-activity';
@@ -23,11 +22,7 @@ export function isEventEligibleForLiveActivity(
 }
 
 export function liveActivityStaleDateMs(eventDateIso: string | null | undefined): number {
-  const startMs = parseEventApiDateMs(eventDateIso);
-  if (startMs === null) {
-    return Date.now() + EVENT_ALBUM_UPLOAD_WINDOW_AFTER_START_MS;
-  }
-  return startMs + EVENT_ALBUM_UPLOAD_WINDOW_AFTER_START_MS;
+  return eventLiveWindowEndMs(eventDateIso) ?? Date.now();
 }
 
 export function liveActivityGuestCount(event: Event | null | undefined): number {

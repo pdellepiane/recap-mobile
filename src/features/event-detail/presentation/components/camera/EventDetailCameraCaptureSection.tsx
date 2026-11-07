@@ -6,11 +6,10 @@ import { EventDetailCameraPreviewFallback } from './EventDetailCameraPreviewFall
 import { EventDetailCameraUploadOverlay } from './EventDetailCameraUploadOverlay';
 import { EventDetailCameraZoomControls } from './EventDetailCameraZoomControls';
 import type { CameraZoomChip } from './cameraZoomChips';
-import { colors } from '@/src/ui';
+import { AppImage, colors } from '@/src/ui';
 import { CameraPreviewErrorBoundary } from '@/src/ui/CameraPreviewErrorBoundary';
 import { useIsFocused } from '@react-navigation/native';
 import { CameraView, type FlashMode } from 'expo-camera';
-import { Image } from 'expo-image';
 import { forwardRef, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -212,7 +211,7 @@ export const EventDetailCameraCaptureSection = forwardRef<CameraCaptureHandle, P
           {cameraPreview}
 
           {showPreview && selectedPhotoUri ? (
-            <Image
+            <AppImage
               source={{ uri: selectedPhotoUri }}
               style={styles.cameraFrame}
               contentFit="contain"

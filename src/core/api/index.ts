@@ -1,4 +1,4 @@
-export { authUserPaths, clipPaths, eventPaths, homePaths, userPaths } from './paths';
+export { authUserPaths, clipPaths, eventPaths, homePaths, integrationPaths, userPaths } from './paths';
 export { resolveApiAssetUrl } from './resolveApiAssetUrl';
 export { EventType } from './types';
 export type {
@@ -24,6 +24,10 @@ export type {
   EventChallengesPendingData,
   EventChallengesPendingResponse,
   EventChallengeUpdateResponse,
+  EventCreatePostBody,
+  EventCreatePostResponse,
+  EventUpdatePatchBody,
+  EventUpdatePatchResponse,
   EventDetailApiResponse,
   EventDetailData,
   EventDetailGuestsPayload,

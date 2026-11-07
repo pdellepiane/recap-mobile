@@ -1,13 +1,27 @@
 import { colors } from './colors';
 import { fontFamilies } from './typography';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type KeyboardTypeOptions,
+  type LayoutChangeEvent,
+} from 'react-native';
 
 type InputFieldProps = {
   value: string;
   onChangeText: (text: string) => void;
   placeholder?: string;
   placeholderTextColor?: string;
-  keyboardType?: 'default' | 'email-address' | 'number-pad' | 'phone-pad' | 'numeric';
+  cursorColor?: string;
+  selectionColor?: string;
+  keyboardType?: KeyboardTypeOptions;
+  returnKeyType?: 'done' | 'go' | 'next' | 'search' | 'send';
+  onSubmitEditing?: () => void;
+  onFocus?: () => void;
+  onBlur?: () => void;
+  onLayout?: (event: LayoutChangeEvent) => void;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   autoCorrect?: boolean;
   secureTextEntry?: boolean;
@@ -21,7 +35,14 @@ export function InputField({
   onChangeText,
   placeholder,
   placeholderTextColor = '#6b6b6b',
+  cursorColor,
+  selectionColor,
   keyboardType = 'default',
+  returnKeyType,
+  onSubmitEditing,
+  onFocus,
+  onBlur,
+  onLayout,
   autoCapitalize = 'none',
   autoCorrect = false,
   secureTextEntry = false,
@@ -30,13 +51,20 @@ export function InputField({
   style,
 }: InputFieldProps) {
   return (
-    <View>
+    <View onLayout={onLayout}>
       <TextInput
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={placeholderTextColor}
+        cursorColor={cursorColor}
+        selectionColor={selectionColor}
         keyboardType={keyboardType}
+        returnKeyType={returnKeyType}
+        onSubmitEditing={onSubmitEditing}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        blurOnSubmit
         autoCapitalize={autoCapitalize}
         autoCorrect={autoCorrect}
         secureTextEntry={secureTextEntry}

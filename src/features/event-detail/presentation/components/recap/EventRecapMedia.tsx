@@ -1,5 +1,5 @@
 import { useRecapPhotoPalette } from '../../hooks/useRecapPhotoPalette';
-import { appendRemoteImageEpoch, useRemoteImageCacheEpoch } from '@/src/ui';
+import { appendRemoteImageEpoch, ImageSkeleton, useRemoteImageCacheEpoch } from '@/src/ui';
 import { Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { memo, useEffect, useMemo, useState } from 'react';
@@ -8,6 +8,11 @@ import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 type Props = {
   imageUrl?: string;
   recyclingKey?: string;
+  /**
+   * Fit the whole photo to the screen on its own aspect ratio.
+   * Skips the tighter portrait inset used by recap group stories.
+   */
+  fitToScreen?: boolean;
 };
 
 type PhotoFit = 'landscape' | 'story' | 'retrato';
@@ -46,7 +51,11 @@ function photoFrame(
   imageHeight: number,
   screenWidth: number,
   screenHeight: number,
+  fitToScreen: boolean,
 ): { width: number; height: number } {
+  if (fitToScreen) {
+    return fitContain(imageWidth, imageHeight, screenWidth, screenHeight);
+  }
   const aspect = imageWidth / imageHeight;
   const fit = photoFit(imageWidth, imageHeight);
   if (fit === 'landscape') {
@@ -60,7 +69,11 @@ function photoFrame(
 }
 
 /** Blurred backdrop plus the full photo — never cropped. */
-export const EventRecapMedia = memo(function EventRecapMedia({ imageUrl, recyclingKey }: Props) {
+export const EventRecapMedia = memo(function EventRecapMedia({
+  imageUrl,
+  recyclingKey,
+  fitToScreen = false,
+}: Props) {
   const { width: screenW, height: screenH } = useWindowDimensions();
   const mediaCacheEpoch = useRemoteImageCacheEpoch();
   const sourceUri = imageUrl ? appendRemoteImageEpoch(imageUrl, mediaCacheEpoch) : undefined;
@@ -76,16 +89,17 @@ export const EventRecapMedia = memo(function EventRecapMedia({ imageUrl, recycli
     if (!natural) {
       return { width: screenW, height: screenH };
     }
-    return photoFrame(natural.width, natural.height, screenW, screenH);
-  }, [natural, screenH, screenW]);
+    return photoFrame(natural.width, natural.height, screenW, screenH, fitToScreen);
+  }, [fitToScreen, natural, screenH, screenW]);
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, fitToScreen ? styles.rootClear : null]}>
       {source ? (
         <ExpoImage
           source={source}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
+          transition={fitToScreen ? 220 : undefined}
           blurRadius={Platform.OS === 'android' ? 22 : 48}
           recyclingKey={recyclingKey ? `${recyclingKey}-blur` : undefined}
           cachePolicy="memory-disk"
@@ -99,13 +113,18 @@ export const EventRecapMedia = memo(function EventRecapMedia({ imageUrl, recycli
         pointerEvents="none"
       />
       <View style={styles.photoSlot} pointerEvents="none">
+        {source && !natural && !fitToScreen ? <ImageSkeleton /> : null}
         <ExpoImage
           source={source}
-          style={[styles.photo, frame, { opacity: natural ? 1 : 0 }]}
+          style={fitToScreen ? styles.photoFill : [styles.photo, frame, { opacity: natural ? 1 : 0 }]}
           contentFit="contain"
+          transition={fitToScreen ? 220 : undefined}
           recyclingKey={recyclingKey}
           cachePolicy="memory-disk"
           onLoad={(event) => {
+            if (fitToScreen) {
+              return;
+            }
             const width = event.source?.width;
             const height = event.source?.height;
             if (!width || !height) {
@@ -127,6 +146,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#000',
   },
+  rootClear: {
+    backgroundColor: 'transparent',
+  },
   scrim: {
     ...StyleSheet.absoluteFillObject,
   },
@@ -136,6 +158,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   photo: {
+    backgroundColor: 'transparent',
+  },
+  photoFill: {
+    width: '100%',
+    height: '100%',
     backgroundColor: 'transparent',
   },
 });

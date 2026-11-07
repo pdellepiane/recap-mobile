@@ -18,6 +18,7 @@ export function HomeQrScannerScreenPage() {
     toggleFacing,
     onBarcodeScanned,
     goBack,
+    onEnterCode,
   } = useHomeQrScannerScreen({ t });
 
   if (!permission.granted) {
@@ -37,8 +38,6 @@ export function HomeQrScannerScreenPage() {
       <HomeQrScannerCaptureSection
         facing={facing}
         flash={flash}
-        headerTitle={t('home.qrScannerTitle')}
-        fallbackTitle={t('home.qrScannerTitle')}
         cameraOverlay={
           <HomeQrScannerOverlay
             title={t('home.qrScannerScanTitle')}
@@ -53,10 +52,12 @@ export function HomeQrScannerScreenPage() {
         flashOnLabel={t('common.flashOn')}
         flashOffLabel={t('common.flashOff')}
         switchCameraLabel={t('common.switchCamera')}
+        enterCodeLabel={t('home.joinEventCodeScreenTitle')}
         onCameraReady={onCameraReady}
         onClose={goBack}
         onToggleFlash={toggleFlash}
         onToggleFacing={toggleFacing}
+        onEnterCode={onEnterCode}
       />
     </View>
   );

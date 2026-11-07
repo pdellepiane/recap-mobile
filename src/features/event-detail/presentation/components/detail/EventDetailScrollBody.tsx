@@ -31,6 +31,7 @@ export type Props = {
   onTabPress: (tab: EventDetailTab) => void;
   countdownEndsAt: Date;
   eventDateIso: string;
+  withTime?: boolean;
   addressCity?: string;
   addressVenue?: string;
   mapQuery?: string | null;
@@ -53,6 +54,7 @@ export type Props = {
   visibleTabs?: readonly EventDetailTab[];
   /** Host names line from API / derived organizer copy. */
   hostsLine: string;
+  hostFaces?: { id: string; name: string; avatarUrl?: string }[];
   /** Organizer (event in “My events”): distinct copy and empty states in Challenges. */
   isOrganizer: boolean;
   participantNamesLine?: string;
@@ -65,8 +67,15 @@ export type Props = {
   onRefresh?: () => void;
   onAlbumPhotoLike?: (photoId: string) => void;
   onAlbumPhotoPress?: (photoId: string) => void;
+  onAlbumPhotosExport?: () => void;
   onAlbumLoadMore?: () => void;
   showChallengesPendingDot?: boolean;
+  canEditEvent?: boolean;
+  hasEventSchedule?: boolean;
+  onEditEventDetails?: () => void;
+  onEditEventHosts?: () => void;
+  onAddEventSchedule?: () => void;
+  onEditEventCover?: () => void;
 };
 
 /**
@@ -85,6 +94,7 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
   onTabPress,
   countdownEndsAt,
   eventDateIso,
+  withTime,
   addressCity,
   addressVenue,
   mapQuery,
@@ -105,6 +115,7 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
   isLoadingMoreAlbum = false,
   visibleTabs,
   hostsLine,
+  hostFaces,
   isOrganizer,
   participantNamesLine,
   confirmedGuestsCount,
@@ -116,8 +127,15 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
   onRefresh,
   onAlbumPhotoLike,
   onAlbumPhotoPress,
+  onAlbumPhotosExport,
   onAlbumLoadMore,
   showChallengesPendingDot = false,
+  canEditEvent = false,
+  hasEventSchedule = false,
+  onEditEventDetails,
+  onEditEventHosts,
+  onAddEventSchedule,
+  onEditEventCover,
 }: Props) {
   const {
     onReactionPress,
@@ -166,6 +184,8 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
         confirmedGuestsCount={isOrganizer ? confirmedGuestsCount : undefined}
         totalInvitedGuestsCount={isOrganizer ? totalInvitedGuestsCount : undefined}
         onOpenGuestsModal={isOrganizer ? onOpenParticipantsModal : undefined}
+        canEditEvent={canEditEvent}
+        onEditCover={onEditEventCover}
       />
 
       <EventDetailTabsPanel
@@ -175,10 +195,12 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
         showChallengesPendingDot={showChallengesPendingDot}
         countdownEndsAt={countdownEndsAt}
         eventDateIso={eventDateIso}
+        withTime={withTime}
         addressCity={addressCity}
         addressVenue={addressVenue}
         mapQuery={mapQuery}
         hostsLine={hostsLine}
+        hostFaces={hostFaces}
         guestsAttendingCount={guestsAttendingCount}
         guestsPendingCount={guestsPendingCount}
         goingGuests={goingGuests}
@@ -197,7 +219,13 @@ export const EventDetailScrollBody = memo(function EventDetailScrollBody({
         isOrganizer={isOrganizer}
         onAlbumPhotoLike={onAlbumPhotoLike}
         onAlbumPhotoPress={onAlbumPhotoPress}
+        onAlbumPhotosExport={onAlbumPhotosExport}
         onRecapPress={onRecapPress}
+        canEditEvent={canEditEvent}
+        hasEventSchedule={hasEventSchedule}
+        onEditEventDetails={onEditEventDetails}
+        onEditEventHosts={onEditEventHosts}
+        onAddEventSchedule={onAddEventSchedule}
       />
 
       <View style={bottomSpacerStyle} />

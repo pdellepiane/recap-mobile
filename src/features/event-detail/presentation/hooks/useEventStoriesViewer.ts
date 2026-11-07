@@ -24,8 +24,11 @@ export function useEventStoriesViewer(
   const [currentIndex, setCurrentIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const indexRef = useRef(0);
+  const slideCountRef = useRef(slideCount);
+  slideCountRef.current = slideCount;
   const durationRef = useRef(durationMsForIndex);
   durationRef.current = durationMsForIndex;
+  const hasSlides = slideCount > 0;
   const timingRef = useRef<SegmentTiming>({
     segmentStartMs: 0,
     segmentOffsetMs: 0,
@@ -56,8 +59,8 @@ export function useEventStoriesViewer(
   }, []);
 
   useEffect(() => {
-    if (slideCount <= 0) {
-      return;
+    if (!hasSlides) {
+      return undefined;
     }
 
     let cancelled = false;
@@ -82,7 +85,7 @@ export function useEventStoriesViewer(
 
       if (p >= 1) {
         const idx = indexRef.current;
-        if (idx >= slideCount - 1) {
+        if (idx >= slideCountRef.current - 1) {
           onFinish();
         } else {
           setProgress(0);
@@ -102,7 +105,7 @@ export function useEventStoriesViewer(
       cancelled = true;
       cancelAnimationFrame(timing.raf);
     };
-  }, [currentIndex, slideCount, onFinish]);
+  }, [currentIndex, hasSlides, onFinish]);
 
   const resetSegment = useCallback(() => {
     const timing = timingRef.current;
@@ -127,14 +130,14 @@ export function useEventStoriesViewer(
   }, [resetSegment, restartCurrent]);
 
   const goNext = useCallback(() => {
-    if (indexRef.current >= slideCount - 1) {
+    if (indexRef.current >= slideCountRef.current - 1) {
       onFinish();
       return;
     }
     resetSegment();
     indexRef.current += 1;
     setCurrentIndex(indexRef.current);
-  }, [slideCount, onFinish, resetSegment]);
+  }, [onFinish, resetSegment]);
 
   return { currentIndex, progress, goPrev, goNext, pauseProgress, resumeProgress };
 }

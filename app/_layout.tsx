@@ -117,25 +117,25 @@ export default function RootLayout() {
                   <Stack screenOptions={{ headerShown: false }}>
                     <Stack.Screen name="index" />
                     <Stack.Screen name="onboarding" />
-                    <Stack.Screen name="login" />
-                    <Stack.Screen name="verify-code" />
-                    <Stack.Screen name="profile" />
-                    <Stack.Screen name="profile/edit" />
-                    <Stack.Screen name="notification" options={{ headerShown: false }} />
+                    <Stack.Screen name="login/index" />
+                    <Stack.Screen name="verify-code/index" />
                     <Stack.Screen name="home" options={{ headerShown: false }} />
-                    <Stack.Screen
-                      name="in-app-web"
-                      options={{ headerShown: false, presentation: 'modal' }}
-                    />
-                    <Stack.Screen
-                      name="join-event-code"
-                      options={{ headerShown: false, presentation: 'modal' }}
-                    />
-                    <Stack.Screen
-                      name="qr-scanner"
-                      options={{ headerShown: false, presentation: 'modal' }}
-                    />
+                    <Stack.Screen name="create-event" options={{ headerShown: false }} />
+                    <Stack.Screen name="sin-envolturas-events" options={{ headerShown: false }} />
+                    <Stack.Screen name="join-event-code" options={{ headerShown: false }} />
+                    <Stack.Screen name="event-qr-scanner" options={{ headerShown: false }} />
                     <Stack.Screen name="event/[id]" options={{ headerShown: false }} />
+                    <Stack.Screen
+                      name="create-event-recap-demo"
+                      options={{
+                        headerShown: false,
+                        presentation: 'transparentModal',
+                        gestureEnabled: false,
+                        contentStyle: { backgroundColor: 'transparent' },
+                        animation: 'fade',
+                        animationDuration: 180,
+                      }}
+                    />
                     <Stack.Screen
                       name="recap/[id]"
                       options={{

@@ -12,11 +12,17 @@
     "qa": {
       "distribution": "store",
       "autoIncrement": true,
-      "environment": "preview"
+      "environment": "preview",
+      "android": {
+        "buildType": "app-bundle"
+      }
     },
     "production": {
       "autoIncrement": true,
-      "environment": "production"
+      "environment": "production",
+      "android": {
+        "buildType": "app-bundle"
+      }
     }
   },
   "submit": {

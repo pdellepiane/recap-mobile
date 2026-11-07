@@ -26,10 +26,6 @@ export async function getStoredClipGuestSessions(): Promise<StoredClipGuestSessi
     return [];
   }
   const sessions = await nativeModule.getStoredGuestSessions();
-  console.log('[Recap] clip merge sessions from App Group', {
-    count: sessions.length,
-    eventIds: sessions.map((session) => session.eventId),
-  });
   return sessions;
 }
 

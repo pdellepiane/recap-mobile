@@ -1,5 +1,6 @@
 import { formatEventDetailOverviewDateLines } from '../../../data/eventDetailOverviewDate';
 import { images } from '@/src/assets/images';
+import { parseEventApiDateMs } from '@/src/features/events/data/eventDateTime';
 import { useTranslation } from '@/src/i18n';
 import { colors } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
@@ -8,19 +9,26 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 
 type Props = {
   eventDateIso?: string | null;
+  withTime?: boolean;
+  unconfirmedLabel?: string;
 };
 
 export const EventDetailOverviewDateCard = memo(function EventDetailOverviewDateCard({
   eventDateIso,
+  withTime,
+  unconfirmedLabel,
 }: Props) {
   const { i18n } = useTranslation();
   const { dateLine, timeLine, a11y } = useMemo(() => {
-    const lines = formatEventDetailOverviewDateLines(eventDateIso, i18n.language);
+    const lines = formatEventDetailOverviewDateLines(eventDateIso, i18n.language, withTime);
+    const hasDate = parseEventApiDateMs(eventDateIso) != null;
+    const title = !hasDate && unconfirmedLabel ? unconfirmedLabel : lines.dateLine;
     return {
-      ...lines,
-      a11y: lines.timeLine ? `${lines.dateLine}, ${lines.timeLine}` : lines.dateLine,
+      dateLine: title,
+      timeLine: hasDate ? lines.timeLine : null,
+      a11y: hasDate && lines.timeLine ? `${title}, ${lines.timeLine}` : title,
     };
-  }, [eventDateIso, i18n.language]);
+  }, [eventDateIso, i18n.language, unconfirmedLabel, withTime]);
 
   return (
     <View style={styles.infoCard} accessibilityLabel={a11y}>

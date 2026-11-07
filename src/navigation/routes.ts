@@ -9,14 +9,22 @@ export const routePaths = {
     code?.trim()
       ? `/join-event-code?code=${encodeURIComponent(code.trim().toUpperCase())}`
       : '/join-event-code',
-  qrScanner: '/qr-scanner',
+  eventQrScanner: '/event-qr-scanner',
+  createEvent: '/create-event',
+  sinEnvolturasEvents: '/sin-envolturas-events',
+  createEventPlace: '/create-event/place',
+  createEventCover: '/create-event/cover',
+  createEventGuests: '/create-event/guests',
+  createEventRecapDemo: '/create-event-recap-demo',
+  editEventSchedule: '/create-event/edit',
+  editEventPlaceFromSchedule: '/create-event/place?from=edit',
   notFound: '/not-found',
   profile: '/home/profile',
   profileEdit: '/home/profile/edit',
   /** In-app WebView modal; `url` must be a full `https` URL (encoded). */
-  homeWeb: (url: string) => `/in-app-web?url=${encodeURIComponent(url)}`,
   eventDetail: (eventId: string, tab?: EventDetailTab) =>
     tab ? `/event/${eventId}?tab=${encodeURIComponent(tab)}` : `/event/${eventId}`,
+  eventDetailEdit: (eventId: string) => `/event/${eventId}/edit`,
   eventDetailOpenChallenge: (eventId: string, challengeId: string) =>
     `/event/${eventId}?tab=${encodeURIComponent(EventDetailTab.Challenges)}&openChallengeId=${encodeURIComponent(challengeId)}`,
   eventDetailCamera: (eventId: string, title?: string) =>
@@ -34,6 +42,7 @@ export const routePaths = {
     `/event/${eventId}?tab=${encodeURIComponent(tab)}&completedChallengeId=${encodeURIComponent(completedChallengeId)}&points=${encodeURIComponent(String(points))}`,
   eventMap: (eventId: string) => `/event/${eventId}/map`,
   eventDetailParticipants: (eventId: string) => `/event/${eventId}/participants`,
+  eventDetailHosts: (eventId: string) => `/event/${eventId}/hosts`,
   eventStories: (eventId: string) => `/event/${eventId}/stories`,
   eventRecap: (eventId: string) => `/recap/${eventId}`,
   eventDetailOpenAlbumPhoto: (eventId: string, mediaId: string) =>
@@ -42,6 +51,15 @@ export const routePaths = {
     `/event/${eventId}/album-photo?mediaId=${encodeURIComponent(mediaId)}`,
   eventChallengeQuiz: (eventId: string, challengeId: string, challengeNumber: number) =>
     `/event/${eventId}/challenge-quiz?challengeId=${encodeURIComponent(challengeId)}&challengeNumber=${encodeURIComponent(String(challengeNumber))}`,
+  eventChallengeQuizResults: (eventId: string, challengeId: string, challengeNumber: number) =>
+    `/event/${eventId}/challenge-quiz-results?challengeId=${encodeURIComponent(challengeId)}&challengeNumber=${encodeURIComponent(String(challengeNumber))}`,
+  eventChallengeQuizAnswers: (
+    eventId: string,
+    challengeId: string,
+    optionId: string,
+    challengeNumber: number,
+  ) =>
+    `/event/${eventId}/challenge-quiz-answers?challengeId=${encodeURIComponent(challengeId)}&optionId=${encodeURIComponent(optionId)}&challengeNumber=${encodeURIComponent(String(challengeNumber))}`,
   eventChallengeQuizCompleted: (
     eventId: string,
     challengeId: string,
@@ -74,6 +92,15 @@ export const routePaths = {
   },
   eventChallengePhoto: (eventId: string, challengeId: string, challengeNumber: number) =>
     `/event/${eventId}/challenge-photo?challengeId=${encodeURIComponent(challengeId)}&challengeNumber=${encodeURIComponent(String(challengeNumber))}`,
+  eventChallengePhotoResults: (eventId: string, challengeId: string, challengeNumber: number) =>
+    `/event/${eventId}/challenge-photo-results?challengeId=${encodeURIComponent(challengeId)}&challengeNumber=${encodeURIComponent(String(challengeNumber))}`,
+  eventChallengePhotoResult: (
+    eventId: string,
+    challengeId: string,
+    mediaId: string,
+    challengeNumber: number,
+  ) =>
+    `/event/${eventId}/challenge-photo-result?challengeId=${encodeURIComponent(challengeId)}&mediaId=${encodeURIComponent(mediaId)}&challengeNumber=${encodeURIComponent(String(challengeNumber))}`,
   eventChallengePhotoCamera: (eventId: string, challengeId: string, challengeNumber: number) =>
     `/event/${eventId}/challenge-photo-camera?challengeId=${encodeURIComponent(challengeId)}&challengeNumber=${encodeURIComponent(String(challengeNumber))}`,
   eventChallengePhotoCompleted: (

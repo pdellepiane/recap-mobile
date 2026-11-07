@@ -9,6 +9,7 @@ import {
   useEventDetailAlbumFaceSearchActiveSetter,
   useEventDetailAlbumFaceSearchOverlaySetter,
 } from '../components/detail/EventDetailAlbumFaceSearchContext';
+import { useEventDetailRoute } from '../context/EventDetailRouteContext';
 import { useEventDetailAlbumFaceSearch } from './useEventDetailAlbumFaceSearch';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
 import { useTranslation } from '@/src/i18n';
@@ -32,6 +33,8 @@ export function useEventDetailAlbumTab({
 }: Params) {
   const { t } = useTranslation();
   const { session } = useAuth();
+  const { event } = useEventDetailRoute();
+  const faceSearchEnabled = event?.hasFacialRecognition === true;
   const avatarUrl = session?.user.avatarUrl;
   const { width: winW } = useWindowDimensions();
   const setFaceSearchActive = useEventDetailAlbumFaceSearchActiveSetter();
@@ -55,6 +58,10 @@ export function useEventDetailAlbumTab({
   }, [isFaceSearchActive, setFaceSearchActive]);
 
   useEffect(() => {
+    if (!faceSearchEnabled) {
+      setOverlay?.(null);
+      return undefined;
+    }
     setOverlay?.({
       isFabVisible: true,
       onFabPress: onFaceSearchFabPress,
@@ -63,7 +70,14 @@ export function useEventDetailAlbumTab({
       onGoToProfile,
     });
     return () => setOverlay?.(null);
-  }, [isUploadSheetOpen, onFaceSearchFabPress, onGoToProfile, onUploadSheetClose, setOverlay]);
+  }, [
+    faceSearchEnabled,
+    isUploadSheetOpen,
+    onFaceSearchFabPress,
+    onGoToProfile,
+    onUploadSheetClose,
+    setOverlay,
+  ]);
 
   const gridPhotos = useMemo(
     () => (isFaceSearchActive ? (displayPhotos ?? []) : photos),

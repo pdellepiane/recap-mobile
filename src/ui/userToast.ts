@@ -1,11 +1,15 @@
 import { InteractionManager } from 'react-native';
 
-export type UserToastVariant = 'default' | 'success';
+export type UserToastVariant = 'default' | 'success' | 'banner';
+
+/** `local` = modal/sheet {@link UserToastHost}; `root` = app-level host under native modals. */
+export type UserToastSurface = 'root' | 'local';
 
 export type UserToastPayload = {
   id: number;
   message: string;
   variant: UserToastVariant;
+  surface: UserToastSurface;
 };
 
 const DEFAULT_DURATION_MS = 3000;
@@ -31,7 +35,11 @@ export function subscribeUserToast(listener: Listener): () => void {
 
 export function showUserToast(
   message: string,
-  options?: { variant?: UserToastVariant; durationMs?: number },
+  options?: {
+    variant?: UserToastVariant;
+    durationMs?: number;
+    surface?: UserToastSurface;
+  },
 ): void {
   const trimmed = message.trim();
   if (!trimmed) {
@@ -45,8 +53,9 @@ export function showUserToast(
 
   const variant = options?.variant ?? 'default';
   const durationMs = options?.durationMs ?? DEFAULT_DURATION_MS;
+  const surface = options?.surface ?? 'root';
 
-  toastSnapshot = { id: Date.now(), message: trimmed, variant };
+  toastSnapshot = { id: Date.now(), message: trimmed, variant, surface };
   emitChange();
 
   hideTimer = setTimeout(() => {
@@ -56,8 +65,11 @@ export function showUserToast(
   }, durationMs);
 }
 
-export function showSuccessToast(message: string): void {
-  showUserToast(message, { variant: 'success' });
+export function showSuccessToast(
+  message: string,
+  options?: { durationMs?: number; surface?: UserToastSurface },
+): void {
+  showUserToast(message, { variant: 'success', ...options });
 }
 
 /** Show toast after navigation transitions settle (safe to call right after `goBack()`). */

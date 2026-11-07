@@ -1,6 +1,5 @@
 import { EventStoriesProgressRow } from './EventStoriesProgressRow';
-import { appendRemoteImageEpoch, colors, useRemoteImageCacheEpoch } from '@/src/ui';
-import { Image as ExpoImage } from 'expo-image';
+import { appendRemoteImageEpoch, AppImage, colors, useRemoteImageCacheEpoch } from '@/src/ui';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -34,7 +33,7 @@ export function EventStoriesTopChrome({
       <EventStoriesProgressRow slideIds={slideIds} currentIndex={currentIndex} progress={progress} />
 
       <View style={styles.headerRow}>
-        <ExpoImage
+        <AppImage
           source={{ uri: cachedAuthorAvatarUrl }}
           style={styles.headerAvatar}
           cachePolicy="memory-disk"

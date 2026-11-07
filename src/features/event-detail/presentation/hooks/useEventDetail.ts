@@ -3,6 +3,7 @@ import { useAbortController } from '@/src/core/hooks/useAbortController';
 import { isAbortError } from '@/src/core/http/isAbortError';
 import type { Event } from '@/src/domain/entities';
 import { mergeEventPreferRemote } from '@/src/features/events/data/eventDetailMerge';
+import { peekPrefetchedEventDetail } from '@/src/features/events/data/homeEventCache';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
@@ -83,16 +84,32 @@ export const useEventDetail = (eventId: string) => {
   );
 
   useEffect(() => {
+    const prefetched = peekPrefetchedEventDetail(eventId);
+    if (prefetched) {
+      setEvent(prefetched);
+      setIsLoading(false);
+      setHasRemoteDetailLoaded(true);
+      // Keep create/import paint instant, then refresh so owner/edit gates match GET.
+      void reload({ silent: true });
+      return () => {
+        loadGenerationRef.current += 1;
+        abortAll();
+      };
+    }
     setHasRemoteDetailLoaded(false);
     void reload();
     return () => {
       loadGenerationRef.current += 1;
       abortAll();
     };
-  }, [abortAll, reload]);
+  }, [abortAll, eventId, reload]);
 
   const setEventShowGuestList = useCallback((showGuestList: boolean) => {
     setEvent((prev) => (prev ? { ...prev, showGuestList } : prev));
+  }, []);
+
+  const applyEvent = useCallback((next: Event) => {
+    setEvent((prev) => (prev ? mergeEventPreferRemote(prev, next) : next));
   }, []);
 
   return {
@@ -101,5 +118,6 @@ export const useEventDetail = (eventId: string) => {
     hasRemoteDetailLoaded,
     reload,
     setEventShowGuestList,
+    applyEvent,
   };
 };

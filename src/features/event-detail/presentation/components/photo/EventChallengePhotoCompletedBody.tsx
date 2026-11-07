@@ -1,6 +1,6 @@
 import { images } from '@/src/assets/images';
 import { useTranslation } from '@/src/i18n';
-import { Button, colors } from '@/src/ui';
+import { AppImage, Button, colors } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
@@ -53,10 +53,10 @@ export function EventChallengePhotoCompletedBody({
             {summaryLine}
           </Text>
           {thumbUri ? (
-            <Image
+            <AppImage
               source={{ uri: thumbUri }}
               style={styles.thumb}
-              resizeMode="cover"
+              contentFit="cover"
               accessibilityIgnoresInvertColors
             />
           ) : (

@@ -18,6 +18,7 @@ export const images = {
     live: require('@/assets/images/common/live-icon.png'),
     remove: require('@/assets/images/common/remove-icon.png'),
     info: require('@/assets/images/common/info-icon.png'),
+    upload: require('@/assets/images/common/upload-icon.png'),
     questionIcon: require('@/assets/images/common/question-icon.png'),
     caretRight: require('@/assets/images/common/caret-right-icon.png'),
     camera: {
@@ -35,6 +36,7 @@ export const images = {
     notificationsInactive: require('@/assets/images/tabs/noti-inactive-icon.png'),
     profileActive: require('@/assets/images/tabs/profile-active-icon.png'),
     profileInactive: require('@/assets/images/tabs/profile-inactive-icon.png'),
+    joinPlus: require('@/assets/images/tabs/join-plus.png'),
   },
   homeBanner: {
     state1: {
@@ -59,8 +61,14 @@ export const images = {
   },
   home: {
     background: require('@/assets/images/home/background.png'),
-    joinEvent: require('@/assets/images/home/join-event-icon.png'),
     noEvents: require('@/assets/images/home/no-events-icon.png'),
+    invitationCodeMark: require('@/assets/images/home/invitation-code-mark.png'),
+    joinEvent: require('@/assets/images/home/join-event-icon.png'),
+    createEvent: require('@/assets/images/home/create-event-icon.png'),
+    createEventDemo: {
+      gallery: require('@/assets/images/home/create-event/gallery-photo-demo.png'),
+      topPhoto: require('@/assets/images/home/create-event/top-photo-demo.png'),
+    },
   },
   notifications: {
     empty: require('@/assets/images/notifications/empty-notifications-icon.png'),
@@ -139,6 +147,11 @@ export const images = {
     },
     album: {
       searchFace: require('@/assets/images/event-detail/album/search-face-icon.png'),
+    },
+    finished: {
+      question: require('@/assets/images/event-detail/finished/challenge-question-icon.png'),
+      photo: require('@/assets/images/event-detail/finished/challenge-photo-icon.png'),
+      union: require('@/assets/images/event-detail/finished/union-bg.png'),
     },
   },
   onboarding: {

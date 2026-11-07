@@ -1,5 +1,4 @@
-import { appendRemoteImageEpoch, colors, useRemoteImageCacheEpoch } from '@/src/ui';
-import { Image as ExpoImage } from 'expo-image';
+import { appendRemoteImageEpoch, AppImage, colors, useRemoteImageCacheEpoch } from '@/src/ui';
 import { Platform, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -22,7 +21,7 @@ export function EventRecapDimmer({ swipeStyle, frostStyle, imageUrl }: Props) {
     <View style={styles.wrap} pointerEvents="none">
       {uri ? (
         <Animated.View style={[styles.frost, frostStyle]} pointerEvents="none">
-          <ExpoImage
+          <AppImage
             source={{ uri }}
             style={StyleSheet.absoluteFill}
             contentFit="cover"

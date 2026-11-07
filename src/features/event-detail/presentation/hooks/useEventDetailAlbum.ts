@@ -1,12 +1,14 @@
 import { EventDetailTab } from '../../../../navigation/eventDetailTabs';
 import type { AlbumPhoto } from '../../data/eventAlbum';
 import { cacheEventAlbumPhotos, setCachedEventAlbumPhoto } from '../../data/eventAlbumPhotoCache';
+import { reapplyFinishedPhotoLikes } from '../../data/finishedChallengeResults';
 import { takePendingEventAlbumPhoto } from '../../data/pendingEventAlbumPhoto';
 import { eventRepository } from '@/src/core/di/container';
+import { isAbortError } from '@/src/core/http/isAbortError';
 import type { Event } from '@/src/domain/entities';
 import type { FetchEventMediaResult } from '@/src/features/events/data/repositories/EventRepository';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
-import { showShortUserMessage } from '@/src/ui';
+import { showShortUserMessage, showSuccessToast } from '@/src/ui';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   useInfiniteQuery,
@@ -17,6 +19,7 @@ import {
 import type { TFunction } from 'i18next';
 import type { Dispatch, SetStateAction } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert } from 'react-native';
 
 type Params = {
   eventId: string;
@@ -26,6 +29,7 @@ type Params = {
   t: TFunction;
   setActiveTab: Dispatch<SetStateAction<EventDetailTab>>;
   openAlbumPhotoId?: string;
+  isOrganizer?: boolean;
 };
 
 function mergeAlbumPhotos(current: AlbumPhoto[], incoming: AlbumPhoto[]): AlbumPhoto[] {
@@ -94,6 +98,7 @@ export function useEventDetailAlbum({
   t,
   setActiveTab,
   openAlbumPhotoId,
+  isOrganizer = false,
 }: Params) {
   const { goToEventAlbumPhotoModal } = useCoordinator();
   const queryClient = useQueryClient();
@@ -149,6 +154,7 @@ export function useEventDetailAlbum({
 
   useEffect(() => {
     cacheEventAlbumPhotos(eventId, remoteAlbumPhotos);
+    reapplyFinishedPhotoLikes(eventId);
   }, [eventId, remoteAlbumPhotos]);
 
   useEffect(() => {
@@ -220,6 +226,38 @@ export function useEventDetailAlbum({
     [eventId, goToEventAlbumPhotoModal],
   );
 
+  const exportingRef = useRef(false);
+  const onAlbumPhotosExport = useCallback(() => {
+    if (!eventId || !isOrganizer || exportingRef.current) {
+      return;
+    }
+    Alert.alert(t('eventDetail.albumExportConfirmTitle'), t('eventDetail.albumExportConfirmMessage'), [
+      { text: t('eventDetail.albumExportConfirmCancel'), style: 'cancel' },
+      {
+        text: t('eventDetail.albumExportConfirmSend'),
+        onPress: () => {
+          exportingRef.current = true;
+          void (async () => {
+            try {
+              const ok = await eventRepository.exportEventPhotos(eventId);
+              if (!ok) {
+                showShortUserMessage(t('eventDetail.albumExportError'));
+                return;
+              }
+              showSuccessToast(t('eventDetail.albumExportSuccess'));
+            } catch (e) {
+              if (!isAbortError(e)) {
+                showShortUserMessage(t('eventDetail.albumExportError'));
+              }
+            } finally {
+              exportingRef.current = false;
+            }
+          })();
+        },
+      },
+    ]);
+  }, [eventId, isOrganizer, t]);
+
   useEffect(() => {
     openedAlbumPhotoIdRef.current = null;
   }, [eventId, openAlbumPhotoId]);
@@ -247,9 +285,11 @@ export function useEventDetailAlbum({
     loadMoreAlbum,
     onAlbumPhotoLike,
     onAlbumPhotoPress,
+    onAlbumPhotosExport,
     handlers: {
       onAlbumPhotoLike,
       onAlbumPhotoPress,
+      onAlbumPhotosExport,
       onAlbumLoadMore: loadMoreAlbum,
     },
   };

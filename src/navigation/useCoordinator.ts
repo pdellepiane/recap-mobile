@@ -1,8 +1,32 @@
 import { resolveAppActionPath } from './resolveAppActionPath';
 import { routePaths } from './routes';
+import { resetCreateEventDraft } from '@/src/features/create-event/data/createEventDraft';
 import { EventDetailTab } from '@/src/navigation/eventDetailTabs';
-import { usePathname, useRouter, type Href } from 'expo-router';
+import { CommonActions } from '@react-navigation/native';
+import { useNavigation, usePathname, useRouter, type Href } from 'expo-router';
 import { useMemo, useRef } from 'react';
+
+type NavigationLike = {
+  dispatch: (action: ReturnType<typeof CommonActions.reset>) => void;
+  getParent?: () => NavigationLike | undefined;
+  getState?: () => { routeNames?: string[] } | undefined;
+};
+
+/** Walks parents until a stack that already lists every `routeName`. */
+function navigationWithRouteNames(
+  navigation: NavigationLike,
+  routeNames: readonly string[],
+): NavigationLike | null {
+  let current: NavigationLike | undefined = navigation;
+  while (current) {
+    const names = current.getState?.()?.routeNames ?? [];
+    if (routeNames.every((name) => names.includes(name))) {
+      return current;
+    }
+    current = current.getParent?.();
+  }
+  return null;
+}
 
 function hrefPathname(href: string): string {
   const withoutQuery = href.split('?')[0] ?? href;
@@ -15,12 +39,41 @@ function hrefPathname(href: string): string {
  */
 export const useCoordinator = () => {
   const router = useRouter();
+  const navigation = useNavigation();
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
   pathnameRef.current = pathname;
 
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    const openEventDetailOverHome = (eventId: string) => {
+      const rootStack = navigationWithRouteNames(navigation as NavigationLike, [
+        'home',
+        'event/[id]',
+      ]);
+      if (rootStack) {
+        rootStack.dispatch(
+          CommonActions.reset({
+            index: 1,
+            routes: [
+              { name: 'home' },
+              {
+                name: 'event/[id]',
+                params: { id: eventId },
+                // Nested `index` reads `id` from its own params, not the layout's.
+                state: { routes: [{ name: 'index', params: { id: eventId } }] },
+              },
+            ],
+          }),
+        );
+        return;
+      }
+      router.dismissTo(routePaths.home as Href);
+      queueMicrotask(() => {
+        router.push(routePaths.eventDetail(eventId) as Href);
+      });
+    };
+
+    return {
       goToOnboarding: () => {
         router.replace(routePaths.onboarding as Href);
       },
@@ -35,13 +88,66 @@ export const useCoordinator = () => {
       goToHome: () => {
         router.replace(routePaths.home as Href);
       },
-      /** Presents the home QR scanner modal. */
-      goToHomeQrScanner: () => {
-        router.push(routePaths.qrScanner as Href);
+      /** Presents the event QR scanner modal. */
+      goToEventQrScanner: () => {
+        router.push(routePaths.eventQrScanner as Href);
       },
-      /** Presents the invitation-code entry modal. */
+      /** Opens the invitation-code screen as a full page. */
       goToJoinEventCode: () => {
         router.push(routePaths.joinEventCode() as Href);
+      },
+      goToCreateEvent: () => {
+        resetCreateEventDraft();
+        router.push(routePaths.createEvent as Href);
+      },
+      /** Upcoming Sin Envolturas events the user can import. */
+      goToSinEnvolturasEvents: () => {
+        router.push(routePaths.sinEnvolturasEvents as Href);
+      },
+      /** Leaves the import screen when Sin Envolturas has nothing to import. */
+      replaceWithCreateEvent: () => {
+        resetCreateEventDraft();
+        router.replace(routePaths.createEvent as Href);
+      },
+      goToCreateEventPlace: () => {
+        router.push(routePaths.createEventPlace as Href);
+      },
+      goToCreateEventCover: () => {
+        router.push(routePaths.createEventCover as Href);
+      },
+      goToCreateEventGuests: () => {
+        router.push(routePaths.createEventGuests as Href);
+      },
+      /** Sample recap stories shown from the create-event guests step. */
+      goToCreateEventRecapDemo: () => {
+        router.push(routePaths.createEventRecapDemo as Href);
+      },
+      goToEditEventSchedule: (mode: 'time' | 'details', eventId?: string) => {
+        if (eventId) {
+          router.push(`${routePaths.eventDetailEdit(eventId)}?mode=${mode}` as Href);
+          return;
+        }
+        router.push(`${routePaths.editEventSchedule}?mode=${mode}` as Href);
+      },
+      goToCreateEventPlaceFromSchedule: () => {
+        router.push(routePaths.editEventPlaceFromSchedule as Href);
+      },
+      /** Leaves the create-event stack and returns to the home tabs. */
+      finishCreateEvent: () => {
+        resetCreateEventDraft();
+        router.dismissTo(routePaths.home as Href);
+      },
+      /** Clears create-event, leaves Home underneath, then opens the new event. */
+      finishCreateEventAndOpenDetail: (eventId: string) => {
+        resetCreateEventDraft();
+        openEventDetailOverHome(eventId);
+      },
+      /**
+       * Replaces the import list with the event. Home stays mounted underneath,
+       * so Back returns home without remounting the feed or warming recaps.
+       */
+      closeSinEnvolturasEventsAndOpenDetail: (eventId: string) => {
+        router.replace(routePaths.eventDetail(eventId) as Href);
       },
       /** Replaces QR scanner modal with invitation-code entry. */
       goToJoinEventCodeFromQrScanner: () => {
@@ -57,10 +163,6 @@ export const useCoordinator = () => {
       },
       goToProfileEdit: () => {
         router.push(routePaths.profileEdit as Href);
-      },
-      /** Presents an in-app browser as a root modal for a trusted HTTPS URL. */
-      goToHomeWeb: (url: string) => {
-        router.push(routePaths.homeWeb(url) as Href);
       },
       goToEventDetail: (eventId: string, tab?: EventDetailTab) => {
         router.push(routePaths.eventDetail(eventId, tab) as Href);
@@ -93,6 +195,10 @@ export const useCoordinator = () => {
       goToEventDetailParticipants: (eventId: string) => {
         router.push(routePaths.eventDetailParticipants(eventId) as Href);
       },
+      /** Manage event co-hosts (modal presentation). */
+      goToEventDetailHosts: (eventId: string) => {
+        router.push(routePaths.eventDetailHosts(eventId) as Href);
+      },
       /** WhatsApp-style stories viewer (when story data is available). */
       goToEventStories: (eventId: string) => {
         router.push(routePaths.eventStories(eventId) as Href);
@@ -112,6 +218,32 @@ export const useCoordinator = () => {
       /** Opens a trivia-style challenge (question + options). */
       goToEventChallengeQuiz: (eventId: string, challengeId: string, challengeNumber: number) => {
         router.push(routePaths.eventChallengeQuiz(eventId, challengeId, challengeNumber) as Href);
+      },
+      /** Finished-event quiz results (option shares). */
+      goToEventChallengeQuizResults: (
+        eventId: string,
+        challengeId: string,
+        challengeNumber: number,
+      ) => {
+        router.push(
+          routePaths.eventChallengeQuizResults(eventId, challengeId, challengeNumber) as Href,
+        );
+      },
+      /** Guests who picked one finished-event quiz option. */
+      goToEventChallengeQuizAnswers: (
+        eventId: string,
+        challengeId: string,
+        optionId: string,
+        challengeNumber: number,
+      ) => {
+        router.push(
+          routePaths.eventChallengeQuizAnswers(
+            eventId,
+            challengeId,
+            optionId,
+            challengeNumber,
+          ) as Href,
+        );
       },
 
       /** Host flow to create a new quiz challenge (question + answers). */
@@ -155,6 +287,32 @@ export const useCoordinator = () => {
       /** Photo challenge: intro screen with instructions and button to open the camera. */
       goToEventChallengePhoto: (eventId: string, challengeId: string, challengeNumber: number) => {
         router.push(routePaths.eventChallengePhoto(eventId, challengeId, challengeNumber) as Href);
+      },
+      /** Finished-event photo challenge grid. */
+      goToEventChallengePhotoResults: (
+        eventId: string,
+        challengeId: string,
+        challengeNumber: number,
+      ) => {
+        router.push(
+          routePaths.eventChallengePhotoResults(eventId, challengeId, challengeNumber) as Href,
+        );
+      },
+      /** One photo from a finished-event photo challenge. */
+      goToEventChallengePhotoResult: (
+        eventId: string,
+        challengeId: string,
+        mediaId: string,
+        challengeNumber: number,
+      ) => {
+        router.push(
+          routePaths.eventChallengePhotoResult(
+            eventId,
+            challengeId,
+            mediaId,
+            challengeNumber,
+          ) as Href,
+        );
       },
       /** Full-screen camera for the photo challenge (preview + shutter). */
       goToEventChallengePhotoCamera: (
@@ -227,8 +385,6 @@ export const useCoordinator = () => {
       goToNotFound: () => {
         router.push(routePaths.notFound as Href);
       },
-    }),
-
-    [router],
-  );
+    };
+  }, [navigation, router]);
 };

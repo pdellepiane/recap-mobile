@@ -70,11 +70,16 @@ export const EventDetailScreenPage = ({
     isOrganizer,
     showChallengesPendingDot,
     hostsLine,
+    hostFaces,
     organizerGuestList,
     goingGuests,
     guestsAttendingCount,
     guestsPendingCount,
     participantNamesLine,
+    canEditEvent,
+    hasEventSchedule,
+    coverImageUrl,
+    showCameraFab,
   } = data;
 
   const {
@@ -97,16 +102,23 @@ export const EventDetailScreenPage = ({
     onCreatePhotoChallengeSelect,
     onAlbumPhotoLike,
     onAlbumPhotoPress,
+    onAlbumPhotosExport,
     onAlbumLoadMore,
     onLiveReaction,
+    onEditEventDetails,
+    onEditEventHosts,
+    onAddEventSchedule,
+    onEditEventCover,
   } = handlers;
 
   const createChallengeLabel = useMemo(() => t('eventDetail.createChallenge'), [t]);
+  const shareLabel = useMemo(() => t('eventDetail.shareSheetShareAction'), [t]);
   const scrollBottomPadding = activeTab === EventDetailTab.Album ? 0 : SCROLL_BOTTOM_PADDING;
   const cameraFabBottomOffset = isOrganizer ? scrollBottomPadding : 0;
   const showAlbumFaceSearch = Boolean(event?.hasFacialRecognition);
-  const faceSearchFabBottomOffset =
-    cameraFabBottomOffset + EVENT_DETAIL_FAB_SIZE + EVENT_DETAIL_FAB_STACK_GAP;
+  const faceSearchFabBottomOffset = showCameraFab
+    ? cameraFabBottomOffset + EVENT_DETAIL_FAB_SIZE + EVENT_DETAIL_FAB_STACK_GAP
+    : cameraFabBottomOffset;
 
   if (isLoading || isOrganizerRoleLoading) {
     return <ScreenLoading />;
@@ -146,6 +158,7 @@ export const EventDetailScreenPage = ({
             isOrganizer={isOrganizer}
             showChallengesPendingDot={showChallengesPendingDot}
             hostsLine={hostsLine}
+            hostFaces={hostFaces}
             goingGuests={goingGuests}
             guestsAttendingCount={guestsAttendingCount}
             guestsPendingCount={guestsPendingCount}
@@ -171,11 +184,22 @@ export const EventDetailScreenPage = ({
             onCreatePhotoChallengeSelect={onCreatePhotoChallengeSelect}
             onAlbumPhotoLike={onAlbumPhotoLike}
             onAlbumPhotoPress={onAlbumPhotoPress}
+            onAlbumPhotosExport={onAlbumPhotosExport}
             onAlbumLoadMore={onAlbumLoadMore}
             createChallengeLabel={createChallengeLabel}
+            shareLabel={shareLabel}
+            canEditEvent={canEditEvent}
+            hasEventSchedule={hasEventSchedule}
+            coverImageUrl={coverImageUrl}
+            onEditEventDetails={onEditEventDetails}
+            onEditEventHosts={onEditEventHosts}
+            onAddEventSchedule={onAddEventSchedule}
+            onEditEventCover={onEditEventCover}
           />
-          <FloatingCameraFab onPress={onFabCameraPress} bottomOffset={cameraFabBottomOffset} />
-          {activeTab === EventDetailTab.Album ? (
+          {showCameraFab ? (
+            <FloatingCameraFab onPress={onFabCameraPress} bottomOffset={cameraFabBottomOffset} />
+          ) : null}
+          {showAlbumFaceSearch && activeTab === EventDetailTab.Album ? (
             <EventDetailAlbumFaceSearchOverlays bottomOffset={faceSearchFabBottomOffset} />
           ) : null}
         </EventDetailAlbumFaceSearchProvider>

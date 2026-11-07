@@ -16,6 +16,8 @@ type Params = {
   onEditPress?: (challenge: EventChallenge) => void;
   onDeletePress?: (challenge: EventChallenge) => void;
   canSwipeToManage?: boolean;
+  /** Finished events: completed rows still open the results summary. */
+  pressWhenCompleted?: boolean;
 };
 
 export function useEventChallengeListCard({
@@ -26,6 +28,7 @@ export function useEventChallengeListCard({
   onEditPress,
   onDeletePress,
   canSwipeToManage = false,
+  pressWhenCompleted = false,
 }: Params) {
   const { t } = useTranslation();
   const swipeableRef = useRef<Swipeable>(null);
@@ -60,10 +63,11 @@ export function useEventChallengeListCard({
       swipeableRef.current?.close();
       return;
     }
-    if (!isCompleted) {
-      onChallengePress?.(challenge);
+    if (isCompleted && !pressWhenCompleted) {
+      return;
     }
-  }, [challenge, isCompleted, isSwipeOpen, onChallengePress]);
+    onChallengePress?.(challenge);
+  }, [challenge, isCompleted, isSwipeOpen, onChallengePress, pressWhenCompleted]);
 
   const handleEdit = useCallback(() => {
     swipeableRef.current?.close();

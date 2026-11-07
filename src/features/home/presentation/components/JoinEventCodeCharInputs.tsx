@@ -1,55 +1,53 @@
 import { colors } from '@/src/ui';
-import type { MutableRefObject } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { fontFamilies } from '@/src/ui/typography';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 type Props = {
   chars: string[];
-  inputRefs: MutableRefObject<(TextInput | null)[]>;
+  value: string;
   hasError: boolean;
-  isComplete: boolean;
-  focusedIndex: number;
-  onUpdateChar: (index: number, text: string) => void;
-  onHandleKeyPress: (index: number, key: string) => void;
-  onFocusInput: (index: number) => void;
+  activeIndex: number;
+  editable: boolean;
+  onChangeText: (value: string) => void;
 };
 
 export function JoinEventCodeCharInputs({
   chars,
-  inputRefs,
+  value,
   hasError,
-  isComplete,
-  focusedIndex,
-  onUpdateChar,
-  onHandleKeyPress,
-  onFocusInput,
+  activeIndex,
+  editable,
+  onChangeText,
 }: Props) {
   return (
     <View style={styles.row}>
       {chars.map((char, index) => {
-        const isFocused = focusedIndex === index;
+        const isActive = activeIndex === index;
         return (
-          <TextInput
+          <View
             key={index}
-            ref={(el) => {
-              inputRefs.current[index] = el;
-            }}
-            value={char}
-            onChangeText={(text) => onUpdateChar(index, text)}
-            onKeyPress={({ nativeEvent }) => onHandleKeyPress(index, nativeEvent.key)}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            maxLength={6}
-            style={[
-              styles.cell,
-              isFocused && styles.cellFocused,
-              hasError && styles.cellInvalid,
-              isComplete && !hasError && styles.cellValid,
-            ]}
-            selectTextOnFocus
-            onFocus={() => onFocusInput(index)}
-          />
+            style={[styles.cell, isActive && styles.cellActive, hasError && styles.cellInvalid]}
+          >
+            <Text style={[styles.char, hasError && styles.charInvalid]}>{char}</Text>
+          </View>
         );
       })}
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        editable={editable}
+        autoFocus
+        autoCapitalize="characters"
+        autoCorrect={false}
+        spellCheck={false}
+        keyboardType="default"
+        caretHidden
+        contextMenuHidden={false}
+        textContentType="none"
+        importantForAutofill="no"
+        autoComplete="off"
+        style={styles.input}
+      />
     </View>
   );
 }
@@ -57,30 +55,37 @@ export function JoinEventCodeCharInputs({
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: 10,
-    marginBottom: 28,
+    gap: 8,
+    paddingHorizontal: 20,
+  },
+  input: {
+    ...StyleSheet.absoluteFillObject,
+    color: 'transparent',
+    fontSize: 24,
   },
   cell: {
     flex: 1,
-    aspectRatio: 0.82,
+    height: 56,
     borderWidth: 1.5,
-    borderColor: colors.background.elevated,
-    borderRadius: 14,
-    backgroundColor: colors.background.secondary,
-    color: colors.neutral.primary,
-    fontSize: 22,
-    fontWeight: '600',
-    textAlign: 'center',
-    textTransform: 'uppercase',
+    borderColor: colors.neutral.disabled,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.transparent.white,
   },
-  cellFocused: {
+  cellActive: {
     borderColor: colors.accent[500],
   },
   cellInvalid: {
     borderColor: colors.states.error,
-    color: colors.states.error,
   },
-  cellValid: {
-    borderColor: colors.accent[500],
+  char: {
+    color: colors.neutral.primary,
+    fontSize: 24,
+    lineHeight: 28,
+    fontFamily: fontFamilies.signikaMedium,
+  },
+  charInvalid: {
+    color: colors.states.error,
   },
 });

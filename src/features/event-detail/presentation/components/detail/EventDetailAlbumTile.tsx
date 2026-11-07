@@ -1,7 +1,7 @@
 import type { AlbumPhoto } from '../../../data/eventAlbum';
 import { images } from '@/src/assets/images';
 import { useTranslation } from '@/src/i18n';
-import { appendRemoteImageEpoch, colors, useRemoteImageCacheEpoch } from '@/src/ui';
+import { appendRemoteImageEpoch, AppImage, colors, useRemoteImageCacheEpoch } from '@/src/ui';
 import { Image } from 'expo-image';
 import { memo, useCallback, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -72,7 +72,7 @@ export const EventDetailAlbumTile = memo(function EventDetailAlbumTile({
         accessibilityRole="button"
         accessibilityLabel={t('eventDetail.photoA11y', { author: photo.authorShort })}
       >
-        <Image
+        <AppImage
           source={{ uri: photoUri }}
           style={tileImageStyle}
           contentFit="cover"
@@ -84,7 +84,7 @@ export const EventDetailAlbumTile = memo(function EventDetailAlbumTile({
         <View style={styles.tileMetaRow} pointerEvents="box-none">
           <View style={styles.author} pointerEvents="none">
             {authorAvatarUri ? (
-              <Image
+              <AppImage
                 source={{ uri: authorAvatarUri }}
                 style={styles.authorAvatar}
                 contentFit="cover"

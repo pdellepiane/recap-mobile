@@ -38,6 +38,18 @@ export const ANALYTICS_EVENTS = {
   // Sheets
   open_share_sheet: 'open_share_sheet',
   open_join_event_sheet: 'open_join_event_sheet',
+  open_create_event_sheet: 'open_create_event_sheet',
+  create_event_submitted: 'create_event_submitted',
+  sin_envolturas_events_listed: 'sin_envolturas_events_listed',
+  sin_envolturas_event_imported: 'sin_envolturas_event_imported',
+  event_updated: 'event_updated',
+  event_host_invite_sent: 'event_host_invite_sent',
+  event_host_removed: 'event_host_removed',
+  create_event_purchase_unavailable: 'create_event_purchase_unavailable',
+  create_event_purchase_started: 'create_event_purchase_started',
+  create_event_purchase_succeeded: 'create_event_purchase_succeeded',
+  create_event_purchase_cancelled: 'create_event_purchase_cancelled',
+  create_event_purchase_failed: 'create_event_purchase_failed',
   open_create_challenge_sheet: 'open_create_challenge_sheet',
 
   // QR & Join

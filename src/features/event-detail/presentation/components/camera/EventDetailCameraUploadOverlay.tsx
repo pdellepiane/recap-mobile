@@ -1,5 +1,5 @@
-import { colors } from '@/src/ui';
-import { ActivityIndicator, Image, Platform, StyleSheet, Text, View } from 'react-native';
+import { AppImage, colors } from '@/src/ui';
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 
 type Props = {
   photoUri: string;
@@ -9,10 +9,10 @@ type Props = {
 export function EventDetailCameraUploadOverlay({ photoUri, uploadingLabel }: Props) {
   return (
     <>
-      <Image
+      <AppImage
         source={{ uri: photoUri }}
         style={StyleSheet.absoluteFill}
-        resizeMode="cover"
+        contentFit="cover"
         blurRadius={Platform.OS === 'android' ? 18 : 35}
         accessibilityIgnoresInvertColors
       />

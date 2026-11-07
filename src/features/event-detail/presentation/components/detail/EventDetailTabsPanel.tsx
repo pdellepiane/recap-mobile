@@ -23,10 +23,12 @@ type Props = {
   showChallengesPendingDot?: boolean;
   countdownEndsAt: Date;
   eventDateIso: string;
+  withTime?: boolean;
   addressCity?: string;
   addressVenue?: string;
   mapQuery?: string | null;
   hostsLine: string;
+  hostFaces?: { id: string; name: string; avatarUrl?: string }[];
   guestsAttendingCount?: number;
   guestsPendingCount?: number;
   goingGuests?: EventGuestListRow[];
@@ -45,7 +47,13 @@ type Props = {
   isOrganizer: boolean;
   onAlbumPhotoLike?: (photoId: string) => void;
   onAlbumPhotoPress?: (photoId: string) => void;
+  onAlbumPhotosExport?: () => void;
   onRecapPress?: () => void;
+  canEditEvent?: boolean;
+  hasEventSchedule?: boolean;
+  onEditEventDetails?: () => void;
+  onEditEventHosts?: () => void;
+  onAddEventSchedule?: () => void;
 };
 
 export const EventDetailTabsPanel = memo(function EventDetailTabsPanel({
@@ -55,10 +63,12 @@ export const EventDetailTabsPanel = memo(function EventDetailTabsPanel({
   showChallengesPendingDot = false,
   countdownEndsAt,
   eventDateIso,
+  withTime,
   addressCity,
   addressVenue,
   mapQuery,
   hostsLine,
+  hostFaces,
   guestsAttendingCount,
   guestsPendingCount,
   goingGuests,
@@ -77,7 +87,13 @@ export const EventDetailTabsPanel = memo(function EventDetailTabsPanel({
   isOrganizer,
   onAlbumPhotoLike,
   onAlbumPhotoPress,
+  onAlbumPhotosExport,
   onRecapPress,
+  canEditEvent = false,
+  hasEventSchedule = false,
+  onEditEventDetails,
+  onEditEventHosts,
+  onAddEventSchedule,
 }: Props) {
   const { t } = useTranslation();
   const isFinished = useMemo(
@@ -99,13 +115,20 @@ export const EventDetailTabsPanel = memo(function EventDetailTabsPanel({
         <EventDetailOverviewTab
           countdownEndsAt={countdownEndsAt}
           eventDateIso={eventDateIso}
+          withTime={withTime}
           addressCity={addressCity}
           addressVenue={addressVenue}
           mapQuery={mapQuery}
           hostsLine={hostsLine}
+          hostFaces={hostFaces}
           guestsAttendingCount={guestsAttendingCount}
           guestsPendingCount={guestsPendingCount}
           goingGuests={goingGuests}
+          canEditEvent={canEditEvent}
+          hasEventSchedule={hasEventSchedule}
+          onEditDetails={onEditEventDetails}
+          onEditHosts={onEditEventHosts}
+          onAddSchedule={onAddEventSchedule}
         />
       ) : activeTab === EventDetailTab.Challenges ? (
         <EventDetailChallengesTab
@@ -131,8 +154,10 @@ export const EventDetailTabsPanel = memo(function EventDetailTabsPanel({
           photos={albumPhotos}
           arePhotosLoaded={arePhotosLoaded}
           isLoadingMore={isLoadingMoreAlbum}
+          isOrganizer={isOrganizer}
           onAlbumPhotoLike={onAlbumPhotoLike}
           onAlbumPhotoPress={onAlbumPhotoPress}
+          onAlbumPhotosExport={onAlbumPhotosExport}
         />
       ) : (
         <View style={styles.tabPlaceholder}>

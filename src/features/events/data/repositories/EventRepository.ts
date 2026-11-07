@@ -12,22 +12,28 @@ import {
 } from '../eventMediaMap';
 import { buildEventMediaFormData } from '../eventMediaUpload';
 import { mapRankingApiItemsToRows } from '../eventRankingMap';
+import { patchCachedEventRecapSettings, setCachedEventRecap } from '../eventRecapCache';
 import {
-  patchCachedEventRecapSettings,
-  setCachedEventRecap,
-} from '../eventRecapCache';
+  replaceCachedEventStorySlides,
+  setCachedEventStorySlides,
+} from '../eventStoriesCache';
 import {
   mapEventRecapApiToBundle,
   recapSettingsFromApi,
   recapSettingsToApi,
 } from '../eventRecapMap';
-import { getCachedHomeEvent } from '../homeEventCache';
+import {
+  getCachedHomeEvent,
+  rememberPrefetchedEventDetail,
+  upsertCachedHomeEvent,
+} from '../homeEventCache';
 import { prepareEventMediaUploadFile } from '../prepareEventMediaUploadFile';
 import {
   questionSuggestionFromApiItem,
   type QuestionSuggestion,
 } from '../questionSuggestionFromApi';
-import { eventPaths, homePaths } from '@/src/core/api/paths';
+import { eventPaths, homePaths, integrationPaths } from '@/src/core/api/paths';
+import { resolveApiAssetUrl } from '@/src/core/api/resolveApiAssetUrl';
 import type {
   EventChallengeAnswerPostBody,
   EventChallengeAnswerPostResponse,
@@ -40,19 +46,30 @@ import type {
   EventChallengeUpdateResponse,
   EventChallengesListResponse,
   EventChallengesPendingResponse,
+  EventCreatePostBody,
   EventDetailApiResponse,
+  EventHostInvitePostBody,
+  EventHostInvitePostResponse,
+  EventHostInvitationsDeleteResponse,
+  EventHostDeleteResponse,
+  EventUpdatePatchBody,
   EventMediaApiItem,
   EventMediaDeleteResponse,
+  EventMediaItemResponse,
   EventMediaLikeResponse,
   EventMediaListResponse,
   EventMediaPostResponse,
   EventMediaSearchResponse,
   EventMediaUploadParams,
+  EventPhotosExportResponse,
   EventJoinPostBody,
   EventJoinPostResponse,
+  SinEnvolturasEventsListResponse,
+  SinEnvolturasImportResponse,
   EventRankingListResponse,
   EventReactionKind,
   EventReactionPostResponse,
+  EventChallengeResultsResponse,
   EventRecapGetResponse,
   EventRecapSettingsPatchResponse,
   EventSettingsPatchBody,
@@ -61,12 +78,17 @@ import type {
   HomeBannersListResponse,
   HomeEventsListResponse,
 } from '@/src/core/api/types';
+import { useMockLists } from '@/src/core/config/appEnvironment';
 import { isApiRequestError } from '@/src/core/http/ApiRequestError';
 import type { FetchOpts } from '@/src/core/http/FetchOpts';
 import type { HttpClient } from '@/src/core/http/HttpClient';
 import { isAbortError } from '@/src/core/http/isAbortError';
 import type { Event as DomainEvent } from '@/src/domain/entities';
 import type { AlbumPhoto } from '@/src/features/event-detail/data/eventAlbum';
+import {
+  mapInvitedEventHost,
+  type InvitedEventHost,
+} from '@/src/features/event-detail/data/eventHosts';
 import {
   cacheEventChallengesFromRemote,
   getEventChallenges,
@@ -77,6 +99,42 @@ import { buildEventMediaSelfieFormData } from '@/src/features/event-detail/data/
 import type { RankingRow } from '@/src/features/event-detail/data/eventRanking';
 import type { EventRecapBundle, RecapSettings } from '@/src/features/event-detail/data/eventRecap';
 import type { EventStorySlide } from '@/src/features/event-detail/data/eventStories';
+import { compactEventUpdateBody } from '@/src/features/event-detail/data/eventUpdate';
+import {
+  mapChallengeResults,
+  setCachedChallengeQuizResult,
+} from '@/src/features/event-detail/data/challengeResults';
+import { getEventChallengeQuiz } from '@/src/features/event-detail/data/eventChallengeQuiz';
+import {
+  getFinishedChallengeSnapshot,
+  mapFinishedChallengeSnapshot,
+  quizResultForChallenge,
+  setFinishedChallengeSnapshot,
+  type FinishedChallengeSnapshot,
+  type FinishedQuizResult,
+} from '@/src/features/event-detail/data/finishedChallengeResults';
+import {
+  getMockCreatedEvent,
+  getMockInvitedHost,
+  getMockRemovedHost,
+  getMockUpdatedEvent,
+  getMockEventChallenges,
+  getMockEventChallengesPending,
+  getMockEventDetail,
+  getMockEventIdForInvitationCode,
+  getMockEventMedia,
+  getMockEventRanking,
+  getMockEventRecap,
+  getMockEventStorySlides,
+  getMockGuestEvents,
+  getMockHomeBanners,
+  getMockHostEvents,
+} from '@/src/features/events/data/mocks/mockLists';
+import {
+  mapSinEnvolturasEvent,
+  sortSinEnvolturasEventsSoonest,
+  type SinEnvolturasHostEvent,
+} from '@/src/features/events/data/sinEnvolturasEvents';
 
 function parseHomeEventsBody(res: HomeEventsListResponse): DomainEvent[] {
   if (!res.status || !Array.isArray(res.data)) {
@@ -97,7 +155,23 @@ function parseHomeBannersBody(res: HomeBannersListResponse): HomeBannerItem[] {
  * Detail merges the home cache snapshot with GET /api/events/:id.
  */
 function bearer(opts?: FetchOpts): FetchOpts {
-  return { auth: 'bearer', ...opts };
+  return { ...opts, auth: opts?.auth ?? 'bearer' };
+}
+
+/** Ensures the signed-in creator is owner when create/import payloads omit `user_id`. */
+function stampCreatedEventOwner(
+  event: DomainEvent,
+  creatorUserId: string | undefined,
+): DomainEvent {
+  const ownerId = creatorUserId?.trim();
+  if (!ownerId || event.ownerUserId?.trim()) {
+    return event;
+  }
+  return {
+    ...event,
+    ownerUserId: ownerId,
+    organizerUserIdsResolved: true,
+  };
 }
 
 export type FetchEventMediaParams = {
@@ -151,6 +225,9 @@ export class EventRepository {
 
   /** GET /api/events/:id. */
   async fetchRemoteEventDetail(eventId: string, opts?: FetchOpts): Promise<DomainEvent | null> {
+    if (useMockLists) {
+      return getMockEventDetail(eventId);
+    }
     try {
       const res = await this.api.get<EventDetailApiResponse>(
         eventPaths.detail(eventId),
@@ -184,6 +261,10 @@ export class EventRepository {
 
   /** GET /api/events/:id/ranking. */
   async fetchEventRankingRemote(eventId: string, opts?: FetchOpts): Promise<RankingRow[] | null> {
+    if (useMockLists) {
+      const ranking = getMockEventRanking(eventId);
+      return ranking ? mapRankingApiItemsToRows(ranking) : null;
+    }
     try {
       const res = await this.api.get<EventRankingListResponse>(
         eventPaths.ranking(eventId),
@@ -207,6 +288,9 @@ export class EventRepository {
     params: FetchEventMediaParams = {},
     opts?: FetchOpts,
   ): Promise<FetchEventMediaResult> {
+    if (useMockLists) {
+      return getMockEventMedia(eventId, params.page);
+    }
     try {
       const search = new URLSearchParams();
       if (params.page != null && params.page > 0) {
@@ -233,6 +317,33 @@ export class EventRepository {
         throw e;
       }
       return { items: [], hasMore: false, currentPage: params.page ?? 1, total: 0 };
+    }
+  }
+
+  /** GET /api/events/:id/media/:mediaId — one photo, including `liked_by_me`. */
+  async fetchEventMediaItem(
+    eventId: string,
+    mediaId: string,
+    opts?: FetchOpts,
+  ): Promise<AlbumPhoto | null> {
+    if (useMockLists) {
+      const found = await this.fetchEventMediaById(eventId, mediaId, opts);
+      return found;
+    }
+    try {
+      const res = await this.api.get<EventMediaItemResponse>(
+        eventPaths.mediaItem(eventId, mediaId),
+        bearer(opts),
+      );
+      if (!res.status || !res.data) {
+        return null;
+      }
+      return mapEventMediaApiToAlbumPhotos([res.data])[0] ?? null;
+    } catch (e) {
+      if (isAbortError(e)) {
+        throw e;
+      }
+      return null;
     }
   }
 
@@ -271,6 +382,9 @@ export class EventRepository {
     selfieUri: string,
     opts?: FetchOpts,
   ): Promise<AlbumPhoto[]> {
+    if (useMockLists) {
+      return getMockEventMedia(eventId, 1).items.slice(0, 6);
+    }
     try {
       const formData = buildEventMediaSelfieFormData(selfieUri);
       const res = await this.api.postFormData<EventMediaSearchResponse>(
@@ -292,24 +406,36 @@ export class EventRepository {
 
   /** GET /api/events/:id/media — story slides (photos, oldest first; fetches all pages). */
   async fetchEventStorySlides(eventId: string, opts?: FetchOpts): Promise<EventStorySlide[]> {
+    if (useMockLists) {
+      const slides = getMockEventStorySlides(eventId);
+      replaceCachedEventStorySlides(eventId, slides);
+      return slides;
+    }
     try {
       const allItems: EventMediaApiItem[] = [];
       let page = 1;
       let hasMore = true;
+      let completed = true;
 
       while (hasMore) {
         const search = new URLSearchParams({ page: String(page) });
         const path = `${eventPaths.media(eventId)}?${search.toString()}`;
         const res = await this.api.get<EventMediaListResponse>(path, bearer(opts));
         if (!res.status || !res.data || !Array.isArray(res.data.items)) {
+          completed = false;
           break;
         }
         allItems.push(...res.data.items);
         hasMore = Boolean(res.data.has_more);
         page += 1;
+        setCachedEventStorySlides(eventId, mapEventMediaApiToStorySlides(allItems));
       }
 
-      return mapEventMediaApiToStorySlides(allItems);
+      const slides = mapEventMediaApiToStorySlides(allItems);
+      if (completed) {
+        replaceCachedEventStorySlides(eventId, slides);
+      }
+      return slides;
     } catch (e) {
       if (isAbortError(e)) {
         throw e;
@@ -320,14 +446,118 @@ export class EventRepository {
 
   /** GET /api/events/:id/recap — grouped highlight stories. */
   async fetchEventRecap(eventId: string, opts?: FetchOpts): Promise<EventRecapBundle | null> {
+    if (useMockLists) {
+      const data = getMockEventRecap(eventId);
+      if (!data) {
+        return null;
+      }
+      const bundle = mapEventRecapApiToBundle(data);
+      setCachedEventRecap(eventId, bundle);
+      return bundle;
+    }
     try {
-      const res = await this.api.get<EventRecapGetResponse>(eventPaths.recap(eventId), bearer(opts));
+      const res = await this.api.get<EventRecapGetResponse>(
+        eventPaths.recap(eventId),
+        bearer(opts),
+      );
       if (!res.status || !res.data) {
         return null;
       }
       const bundle = mapEventRecapApiToBundle(res.data);
       setCachedEventRecap(eventId, bundle);
       return bundle;
+    } catch (e) {
+      if (isAbortError(e)) {
+        throw e;
+      }
+      return null;
+    }
+  }
+
+  /** GET /api/events/:id/recap — challenge result buckets for a finished event. */
+  async fetchFinishedChallengeSnapshot(
+    eventId: string,
+    opts?: FetchOpts,
+  ): Promise<FinishedChallengeSnapshot | null> {
+    if (useMockLists) {
+      const data = getMockEventRecap(eventId);
+      if (!data) {
+        return null;
+      }
+      const snapshot = mapFinishedChallengeSnapshot(data);
+      setFinishedChallengeSnapshot(eventId, snapshot);
+      return getFinishedChallengeSnapshot(eventId);
+    }
+    try {
+      const res = await this.api.get<EventRecapGetResponse>(
+        eventPaths.recap(eventId),
+        bearer(opts),
+      );
+      if (!res.status || !res.data) {
+        return null;
+      }
+      const snapshot = mapFinishedChallengeSnapshot(res.data);
+      setFinishedChallengeSnapshot(eventId, snapshot);
+      return getFinishedChallengeSnapshot(eventId);
+    } catch (e) {
+      if (isAbortError(e)) {
+        throw e;
+      }
+      return null;
+    }
+  }
+
+  /**
+   * GET /api/events/:id/challenges/:challengeId/results.
+   * Walks the answers pages (20 per page) so hosts see every respondent, not only the first page.
+   * Guests receive `answers: null`; option votes and percentages still come back.
+   */
+  async fetchChallengeResults(
+    eventId: string,
+    challengeId: string,
+    opts?: FetchOpts,
+  ): Promise<FinishedQuizResult | null> {
+    if (useMockLists) {
+      const snapshot = await this.fetchFinishedChallengeSnapshot(eventId, opts);
+      const result = quizResultForChallenge(
+        snapshot,
+        challengeId,
+        getEventChallengeQuiz(challengeId),
+      );
+      if (result) {
+        setCachedChallengeQuizResult(eventId, challengeId, result);
+      }
+      return result;
+    }
+    try {
+      const path = eventPaths.challengeResults(eventId, challengeId);
+      const first = await this.api.get<EventChallengeResultsResponse>(path, bearer(opts));
+      if (!first.status || !first.data) {
+        return null;
+      }
+      const items = [...(first.data.answers?.items ?? [])];
+      let hasMore = Boolean(first.data.answers?.has_more);
+      let page = first.data.answers?.current_page ?? 1;
+      let guard = 0;
+      while (hasMore && guard < 20) {
+        guard += 1;
+        page += 1;
+        const next = await this.api.get<EventChallengeResultsResponse>(
+          `${path}?page=${page}`,
+          bearer(opts),
+        );
+        const pageItems = next.status && next.data?.answers ? (next.data.answers.items ?? []) : [];
+        if (pageItems.length === 0) {
+          break;
+        }
+        items.push(...pageItems);
+        hasMore = Boolean(next.data?.answers?.has_more);
+      }
+      const result = mapChallengeResults(challengeId, first.data, items);
+      if (result) {
+        setCachedChallengeQuizResult(eventId, challengeId, result);
+      }
+      return result;
     } catch (e) {
       if (isAbortError(e)) {
         throw e;
@@ -385,14 +615,37 @@ export class EventRepository {
     }
   }
 
-  /** DELETE /api/events/:id/media/:mediaId — photo owner or event admin. */
+  /**
+   * POST /api/events/:id/photos/export — host-only.
+   * Server zips album photos and emails a download link (valid ~48h).
+   */
+  async exportEventPhotos(eventId: string, opts?: FetchOpts): Promise<boolean> {
+    try {
+      const res = await this.api.post<EventPhotosExportResponse>(
+        eventPaths.photosExport(eventId),
+        {},
+        bearer(opts),
+      );
+      return res.status !== false;
+    } catch (e) {
+      if (isAbortError(e)) {
+        throw e;
+      }
+      return false;
+    }
+  }
+
+  /**
+   * DELETE /api/events/:id/media/:mediaId — soft-delete (`deleted_at`).
+   * Hosts: any media in the event. Guests: only media they uploaded.
+   */
   async deleteEventMedia(eventId: string, mediaId: string): Promise<boolean> {
     try {
       const res = await this.api.delete<EventMediaDeleteResponse>(
         eventPaths.mediaItem(eventId, mediaId),
         { auth: 'bearer' },
       );
-      return res == null || res.status !== false;
+      return res?.status === true;
     } catch (e) {
       if (isAbortError(e)) {
         throw e;
@@ -462,6 +715,9 @@ export class EventRepository {
 
   /** GET /api/events/:id/challenges/pending — `has_pending` for tab dot during live window. */
   async fetchEventChallengesPending(eventId: string, opts?: FetchOpts): Promise<boolean> {
+    if (useMockLists) {
+      return getMockEventChallengesPending(eventId);
+    }
     try {
       const res = await this.api.get<EventChallengesPendingResponse>(
         eventPaths.challengesPending(eventId),
@@ -481,6 +737,14 @@ export class EventRepository {
 
   /** GET /api/events/:id/challenges. */
   async fetchEventChallenges(eventId: string, opts?: FetchOpts): Promise<EventChallenge[]> {
+    if (useMockLists) {
+      const data = getMockEventChallenges(eventId);
+      cacheEventChallengeApiItems(data);
+      seedEventChallengeQuizzesFromApi(data);
+      const mapped = normalizeChallengesFromApi(data);
+      cacheEventChallengesFromRemote(eventId, mapped);
+      return mapped;
+    }
     try {
       const res = await this.api.get<EventChallengesListResponse>(
         eventPaths.challenges(eventId),
@@ -645,29 +909,278 @@ export class EventRepository {
 
   /** GET /api/home/host-events — “Mis eventos” (hosted). */
   async getHostEvents(opts?: FetchOpts): Promise<DomainEvent[]> {
+    if (useMockLists) {
+      return getMockHostEvents();
+    }
     const res = await this.api.get<HomeEventsListResponse>(homePaths.hostEvents, bearer(opts));
     return parseHomeEventsBody(res);
   }
 
   /** GET /api/home/guest-events — “Planes” (guest). */
   async getGuestEvents(opts?: FetchOpts): Promise<DomainEvent[]> {
+    if (useMockLists) {
+      return getMockGuestEvents();
+    }
     const res = await this.api.get<HomeEventsListResponse>(homePaths.guestEvents, bearer(opts));
     return parseHomeEventsBody(res);
   }
 
   /** GET /api/home/banners — top slider (host/guest events, deduped; includes `no_event` fallback). */
   async getHomeBanners(opts?: FetchOpts): Promise<HomeBannerItem[]> {
+    if (useMockLists) {
+      return getMockHomeBanners();
+    }
     const res = await this.api.get<HomeBannersListResponse>(homePaths.banners, bearer(opts));
     return parseHomeBannersBody(res);
   }
 
+  /** PATCH /api/events/:id — hosts only; at least one field required. */
+  async updateEvent(
+    eventId: string,
+    body: EventUpdatePatchBody,
+    opts?: FetchOpts,
+  ): Promise<DomainEvent | null> {
+    const compact = compactEventUpdateBody(body);
+    if (!compact) {
+      return null;
+    }
+    if (useMockLists) {
+      const event = getMockUpdatedEvent(eventId, compact);
+      if (event) {
+        upsertCachedHomeEvent(event);
+      }
+      return event;
+    }
+    const res = await this.api.patch<EventDetailApiResponse>(
+      eventPaths.detail(eventId),
+      compact,
+      bearer(opts),
+    );
+    if (!res.status || !res.data) {
+      return null;
+    }
+    const event = mapEventDetailDataToDomain(res.data);
+    upsertCachedHomeEvent(event);
+    return event;
+  }
+
+  /** Uploads a local cover, then PATCH /api/events/:id with the remote `cover_image` URL. */
+  async updateEventCover(
+    eventId: string,
+    fileUri: string,
+    opts?: FetchOpts,
+  ): Promise<DomainEvent | null> {
+    const trimmed = fileUri.trim();
+    if (!trimmed) {
+      return null;
+    }
+    if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
+      return this.updateEvent(eventId, { cover_image: trimmed }, opts);
+    }
+    if (useMockLists) {
+      const event = getMockUpdatedEvent(eventId, { cover_image: trimmed });
+      if (event) {
+        upsertCachedHomeEvent(event);
+      }
+      return event;
+    }
+    const uploaded = await this.uploadEventMedia(eventId, { fileUri: trimmed });
+    if (!uploaded.ok || !uploaded.path) {
+      return null;
+    }
+    return this.updateEvent(eventId, { cover_image: resolveApiAssetUrl(uploaded.path) }, opts);
+  }
+
+  /**
+   * POST /api/events/:id/hosts — add a co-host by email.
+   * `added` when that email already has an account; `pending` until one is created.
+   * Repeating the call returns the current state.
+   */
+  async inviteEventHost(
+    eventId: string,
+    input: { email: string; name: string },
+    opts?: FetchOpts,
+  ): Promise<InvitedEventHost | null> {
+    const email = input.email.trim().toLowerCase();
+    const name = input.name.trim();
+    if (!email || !name) {
+      return null;
+    }
+    if (useMockLists) {
+      const event = getMockInvitedHost(eventId, email, name);
+      if (!event) {
+        return null;
+      }
+      upsertCachedHomeEvent(event);
+      const host = event.hosts?.find((item) => item.email?.toLowerCase() === email);
+      return host ? { outcome: 'pending', host } : null;
+    }
+    const body: EventHostInvitePostBody = { email, name };
+    const res = await this.api.post<EventHostInvitePostResponse>(
+      eventPaths.hosts(eventId),
+      body,
+      bearer(opts),
+    );
+    if (!res.status) {
+      throw new Error(typeof res.error === 'string' ? res.error.trim() : '');
+    }
+    return mapInvitedEventHost(res.data);
+  }
+
+  /**
+   * DELETE /api/events/:id/hosts/:hostId — remove a confirmed host.
+   * `hostId` = hosts list / invite response `id` (row id), not `user_id`.
+   */
+  async removeEventHost(
+    eventId: string,
+    hostId: string,
+    opts?: FetchOpts,
+  ): Promise<DomainEvent | null> {
+    const id = hostId.trim();
+    if (!id) {
+      return null;
+    }
+    if (useMockLists) {
+      const event = getMockRemovedHost(eventId, id);
+      if (event) {
+        upsertCachedHomeEvent(event);
+      }
+      return event;
+    }
+    const res = await this.api.delete<EventHostDeleteResponse>(
+      eventPaths.host(eventId, id),
+      bearer(opts),
+    );
+    if (res?.status === false) {
+      return null;
+    }
+    if (res?.data) {
+      const event = mapEventDetailDataToDomain(res.data);
+      upsertCachedHomeEvent(event);
+      return event;
+    }
+    // 200 with empty body — refresh detail; caller also strips the host locally.
+    const remote = await this.fetchRemoteEventDetail(eventId, opts);
+    if (remote) {
+      return remote;
+    }
+    return this.getLocalEventById(eventId);
+  }
+
+  /**
+   * DELETE /api/events/:id/hosts/invitations?email= — cancel a pending invite (no Recap account).
+   * Returns remaining invitations (often empty).
+   */
+  async cancelPendingHostInvitation(
+    eventId: string,
+    email: string,
+    opts?: FetchOpts,
+  ): Promise<unknown[]> {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
+      return [];
+    }
+    if (useMockLists) {
+      return [];
+    }
+    const res = await this.api.delete<EventHostInvitationsDeleteResponse>(
+      eventPaths.hostInvitations(eventId, normalizedEmail),
+      bearer(opts),
+    );
+    if (!res.status) {
+      throw new Error(typeof res.error === 'string' ? res.error.trim() : '');
+    }
+    return Array.isArray(res.data) ? res.data : [];
+  }
+
+  /**
+   * POST /api/events — creator is owner (anfitrión).
+   * `creatorUserId` stamps `ownerUserId` when the create payload omits `user_id`,
+   * so detail edit gates work immediately after create.
+   */
+  async createEvent(
+    body: EventCreatePostBody,
+    opts?: FetchOpts & { creatorUserId?: string },
+  ): Promise<DomainEvent | null> {
+    const creatorUserId = opts?.creatorUserId?.trim();
+    const fetchOpts: FetchOpts | undefined =
+      opts == null ? undefined : { auth: opts.auth, signal: opts.signal };
+    if (useMockLists) {
+      const event = stampCreatedEventOwner(getMockCreatedEvent(body), creatorUserId);
+      rememberPrefetchedEventDetail(event);
+      upsertCachedHomeEvent(event);
+      return event;
+    }
+    const res = await this.api.post<EventDetailApiResponse>(
+      eventPaths.create,
+      body,
+      bearer(fetchOpts),
+    );
+    if (!res.status || !res.data) {
+      return null;
+    }
+    const event = stampCreatedEventOwner(mapEventDetailDataToDomain(res.data), creatorUserId);
+    rememberPrefetchedEventDetail(event);
+    upsertCachedHomeEvent(event);
+    return event;
+  }
+
   /** POST /api/events/join — returns event id when join succeeds (201). */
   async joinEventByInvitationCode(code: string, opts?: FetchOpts): Promise<string | null> {
+    if (useMockLists) {
+      return getMockEventIdForInvitationCode(code);
+    }
     const body: EventJoinPostBody = { invitation_code: code.trim().toUpperCase() };
     const res = await this.api.post<EventJoinPostResponse>(eventPaths.join, body, bearer(opts));
     if (!res.status || res.data?.event_id == null) {
       return null;
     }
     return String(res.data.event_id);
+  }
+
+  /** GET /api/integrations/sinenvolturas/events — soonest upcoming host events. */
+  async listSinEnvolturasEvents(opts?: FetchOpts): Promise<SinEnvolturasHostEvent[]> {
+    if (useMockLists) {
+      return [];
+    }
+    const res = await this.api.get<SinEnvolturasEventsListResponse>(
+      integrationPaths.sinEnvolturasEvents,
+      bearer(opts),
+    );
+    if (!res.status || !res.data || !Array.isArray(res.data.events)) {
+      throw new Error(typeof res.error === 'string' ? res.error.trim() : '');
+    }
+    const events = res.data.events
+      .map(mapSinEnvolturasEvent)
+      .filter((event): event is SinEnvolturasHostEvent => event != null);
+    return sortSinEnvolturasEventsSoonest(events);
+  }
+
+  /**
+   * POST /api/integrations/sinenvolturas/events/:id/import.
+   * Returns the created Recap event (same payload as GET /api/events/:id).
+   */
+  async importSinEnvolturasEvent(
+    sinEnvolturasEventId: string,
+    opts?: FetchOpts,
+  ): Promise<DomainEvent | null> {
+    const id = sinEnvolturasEventId.trim();
+    if (!id) {
+      return null;
+    }
+    if (useMockLists) {
+      return null;
+    }
+    const res = await this.api.post<SinEnvolturasImportResponse>(
+      integrationPaths.sinEnvolturasEventImport(id),
+      {},
+      bearer(opts),
+    );
+    if (!res.status || res.data?.id == null || res.data.id <= 0) {
+      throw new Error(typeof res.error === 'string' ? res.error.trim() : '');
+    }
+    const event = mapEventDetailDataToDomain(res.data);
+    rememberPrefetchedEventDetail(event);
+    return event;
   }
 }

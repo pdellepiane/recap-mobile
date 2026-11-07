@@ -6,9 +6,9 @@ export type EventOrganizerStatus = 'organizer' | 'guest' | 'unknown';
  * Source of truth for organizer UI gates.
  *
  * Prefer per-event data over the Home feed cache:
- * - `hosts[].id` is the primary source because an event can have multiple anfitriones.
- *   Home/detail API mappers map this from host `user_id` when available.
- * - `ownerUserId` (`user_id`) is only a fallback when the API omits `hosts`.
+ * - `ownerUserId` (`user_id`) is the creator. An import can list other hosts and still
+ *   belong to the signed-in user, so a matching owner stays an organizer.
+ * - `hosts[].id` covers additional anfitriones. Mappers set this from host `user_id`.
  */
 export function getEventOrganizerStatus(
   event: Event | null | undefined,
@@ -19,14 +19,34 @@ export function getEventOrganizerStatus(
     return 'unknown';
   }
 
+  if (event.ownerUserId?.trim() === normalizedUserId) {
+    return 'organizer';
+  }
+
   const hosts = event.hosts ?? [];
   if (event.organizerUserIdsResolved === true && hosts.length > 0) {
     return hosts.some((host) => host.id.trim() === normalizedUserId) ? 'organizer' : 'guest';
   }
 
   if (event.ownerUserId?.trim()) {
-    return event.ownerUserId.trim() === normalizedUserId ? 'organizer' : 'guest';
+    return 'guest';
   }
 
   return 'unknown';
+}
+
+/** Creator (`user_id`). Falls back to organizer when the API omitted `ownerUserId`. */
+export function isEventOwner(
+  event: Event | null | undefined,
+  userId: string | undefined,
+): boolean {
+  const normalizedUserId = userId?.trim();
+  if (!event || !normalizedUserId) {
+    return false;
+  }
+  const ownerId = event.ownerUserId?.trim();
+  if (ownerId) {
+    return ownerId === normalizedUserId;
+  }
+  return getEventOrganizerStatus(event, normalizedUserId) === 'organizer';
 }

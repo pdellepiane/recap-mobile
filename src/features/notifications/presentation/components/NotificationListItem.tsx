@@ -44,8 +44,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    height: 100,
+    minHeight: 100,
     paddingHorizontal: 20,
+    paddingVertical: 6,
   },
   rowSeen: {
     backgroundColor: colors.background.primary,

@@ -20,6 +20,8 @@ type Props = {
   onDeletePress?: (challenge: EventChallenge) => void;
   /** Host-only: swipe left reveals edit/delete. Guests never get swipe. */
   canSwipeToManage?: boolean;
+  /** Finished events: completed rows still open the results summary. */
+  pressWhenCompleted?: boolean;
 };
 
 export const EventChallengeListCard = memo(function EventChallengeListCard({
@@ -30,6 +32,7 @@ export const EventChallengeListCard = memo(function EventChallengeListCard({
   onEditPress,
   onDeletePress,
   canSwipeToManage = false,
+  pressWhenCompleted = false,
 }: Props) {
   const { t } = useTranslation();
   const {
@@ -52,6 +55,7 @@ export const EventChallengeListCard = memo(function EventChallengeListCard({
     onEditPress,
     onDeletePress,
     canSwipeToManage,
+    pressWhenCompleted,
   });
 
   const renderRightActions = useCallback(
@@ -88,10 +92,12 @@ export const EventChallengeListCard = memo(function EventChallengeListCard({
     [canSwipe, handleDeleteClick, t],
   );
 
+  const canPress = !isCompleted || pressWhenCompleted || canSwipe;
+
   const card = (
     <RectButton
       onPress={onPress}
-      enabled={!isCompleted || canSwipe}
+      enabled={canPress}
       style={[
         styles.card,
         !isCompleted && styles.cardWithDecor,
@@ -123,7 +129,7 @@ export const EventChallengeListCard = memo(function EventChallengeListCard({
         zeroPoints={zeroPoints}
       />
 
-      {!isCompleted ? (
+      {!isCompleted || pressWhenCompleted ? (
         <Image
           source={images.common.caretRight}
           style={styles.rowChevron}
@@ -173,11 +179,11 @@ const styles = StyleSheet.create({
     paddingLeft: 14,
     paddingRight: 14,
     gap: 12,
+    minHeight: 100,
   },
   cardWithDecor: {
     position: 'relative',
     overflow: 'hidden',
-    minHeight: 100,
   },
   cardCompleted: {
     backgroundColor: colors.background.tertiary,

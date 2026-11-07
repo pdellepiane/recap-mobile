@@ -1,49 +1,29 @@
-import { JoinEventSheet } from './JoinEventSheet';
+import { CreateEventSheet } from '@/src/features/create-event/presentation/components/CreateEventSheet';
 import { useHomeJoinEvent } from '@/src/features/home/presentation/hooks/useHomeJoinEvent';
-import { useTranslation } from '@/src/i18n';
 import { colors } from '@/src/ui';
-import { JOIN_EVENT_FAB_GAP, JOIN_EVENT_FAB_SIZE } from '@/src/ui/floatingTabBar';
-import { Ionicons } from '@expo/vector-icons';
-import { Platform, Pressable, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { JOIN_EVENT_FAB_SIZE } from '@/src/ui/floatingTabBar';
+import { Platform, StyleSheet } from 'react-native';
 
 /** Native tab item row (excludes home-indicator / gesture inset). */
 const NATIVE_TAB_BAR_ITEM_HEIGHT = Platform.OS === 'ios' ? 49 : 80;
 
-/** Join-event control kept next to the native bottom tabs. */
+type Props = {
+  /** When false, only the sheet stays mounted (iOS uses the trailing tab-bar button). */
+};
+
+/** Join-or-create sheet, with a floating button on platforms that cannot place it in the tab bar. */
 export function HomeJoinEventFab() {
-  const insets = useSafeAreaInsets();
-  const { t } = useTranslation();
-  const {
-    isJoinEventSheetOpen,
-    onOpenJoinEvent,
-    onJoinEventSheetClose,
-    onJoinEventScanQrPress,
-    onJoinEventEnterCodePress,
-  } = useHomeJoinEvent();
+  const { isOpen, isCheckingCreate, onOpenJoinEvent, onClose, onJoinEvent, onCreateEvent } =
+    useHomeJoinEvent();
 
   return (
     <>
-      <Pressable
-        onPress={onOpenJoinEvent}
-        accessibilityRole="button"
-        accessibilityLabel={t('home.joinEventOpen')}
-        style={({ pressed }) => [
-          styles.plus,
-          {
-            bottom: insets.bottom + NATIVE_TAB_BAR_ITEM_HEIGHT + JOIN_EVENT_FAB_GAP,
-            right: 16,
-          },
-          pressed && styles.pressed,
-        ]}
-      >
-        <Ionicons name="add" size={34} color={colors.neutral.onLime} />
-      </Pressable>
-      <JoinEventSheet
-        visible={isJoinEventSheetOpen}
-        onClose={onJoinEventSheetClose}
-        onScanQrPress={onJoinEventScanQrPress}
-        onEnterCodePress={onJoinEventEnterCodePress}
+      <CreateEventSheet
+        visible={isOpen}
+        onClose={onClose}
+        onJoinEvent={onJoinEvent}
+        onCreateEvent={onCreateEvent}
+        createBusy={isCheckingCreate}
       />
     </>
   );

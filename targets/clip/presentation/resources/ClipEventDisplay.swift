@@ -11,17 +11,25 @@ enum ClipEventDisplay {
     return formatter.string(from: date)
   }
 
-  /// Same live window as Recap: event `datetime` through +24h.
-  static let liveWindow: TimeInterval = 24 * 60 * 60
-
+  /// Same live window as Recap: from event `datetime` through 23:59:59.999 of the next local calendar day.
   static func isLive(_ datetime: String, now: Date = Date()) -> Bool {
-    guard let start = parse(datetime) else { return false }
-    let elapsed = now.timeIntervalSince(start)
-    return elapsed >= 0 && elapsed <= liveWindow
+    guard let start = parse(datetime), let end = liveEndDate(datetime) else { return false }
+    return now >= start && now <= end
   }
 
   static func liveEndDate(_ datetime: String) -> Date? {
-    parse(datetime).map { $0.addingTimeInterval(liveWindow) }
+    guard let start = parse(datetime) else { return nil }
+    let calendar = Calendar.current
+    let eventDayStart = calendar.startOfDay(for: start)
+    guard let nextDay = calendar.date(byAdding: .day, value: 1, to: eventDayStart) else {
+      return nil
+    }
+    var components = calendar.dateComponents([.year, .month, .day], from: nextDay)
+    components.hour = 23
+    components.minute = 59
+    components.second = 59
+    components.nanosecond = 999_000_000
+    return calendar.date(from: components)
   }
 
   static func placeLine(city: String, location: String) -> String {

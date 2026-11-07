@@ -1,0 +1,16 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /Users/johnpaul/Documents/piuraapps/recap/modules/recap-story-video/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest10810709260307764873.xml:2:13-83
+INJECTED from /Users/johnpaul/Documents/piuraapps/recap/modules/recap-story-video/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest10810709260307764873.xml:2:13-83
+	package
+		INJECTED from /Users/johnpaul/Documents/piuraapps/recap/modules/recap-story-video/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest10810709260307764873.xml
+	xmlns:android
+		ADDED from /Users/johnpaul/Documents/piuraapps/recap/modules/recap-story-video/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest10810709260307764873.xml:2:23-81
+uses-sdk
+INJECTED from /Users/johnpaul/Documents/piuraapps/recap/modules/recap-story-video/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest10810709260307764873.xml reason: use-sdk injection requested
+INJECTED from /Users/johnpaul/Documents/piuraapps/recap/modules/recap-story-video/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest10810709260307764873.xml
+INJECTED from /Users/johnpaul/Documents/piuraapps/recap/modules/recap-story-video/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest10810709260307764873.xml
+	android:targetSdkVersion
+		INJECTED from /Users/johnpaul/Documents/piuraapps/recap/modules/recap-story-video/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest10810709260307764873.xml
+	android:minSdkVersion
+		INJECTED from /Users/johnpaul/Documents/piuraapps/recap/modules/recap-story-video/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest10810709260307764873.xml

@@ -1,6 +1,5 @@
 import { FINISHED_GUEST_COLLAGE_FRAME } from './layout';
-import { appendRemoteImageEpoch, colors, useRemoteImageCacheEpoch } from '@/src/ui';
-import { Image as ExpoImage } from 'expo-image';
+import { appendRemoteImageEpoch, AppImage, colors, useRemoteImageCacheEpoch } from '@/src/ui';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 
@@ -30,7 +29,7 @@ function CollageFace({ uri, size, style, zIndex }: CollageFaceProps) {
       ]}
     >
       {uri ? (
-        <ExpoImage
+        <AppImage
           source={{ uri: sourceUri }}
           style={{ width: size, height: size }}
           contentFit="cover"

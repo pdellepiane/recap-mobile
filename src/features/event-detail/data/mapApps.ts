@@ -72,10 +72,6 @@ export function buildMapAppUrl(appId: MapAppId, query: string): string {
 }
 
 export async function getInstalledMapApps(): Promise<MapAppOption[]> {
-  if (Platform.OS === 'web') {
-    return [];
-  }
-
   const platform = Platform.OS;
   const installed: MapAppOption[] = [];
 

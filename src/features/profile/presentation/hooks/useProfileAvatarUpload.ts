@@ -3,7 +3,7 @@ import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
 import { useTranslation } from '@/src/i18n';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useState } from 'react';
-import { Alert, Platform } from 'react-native';
+import { Alert } from 'react-native';
 
 const AVATAR_PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
   mediaTypes: ImagePicker.MediaTypeOptions.Images,
@@ -76,11 +76,7 @@ export function useProfileAvatarUpload() {
       await uploadAvatarUri(result.assets[0].uri);
     } catch (e) {
       const msg = e instanceof Error ? e.message : t('camera.openFailedGeneric');
-      if (Platform.OS === 'web') {
-        Alert.alert(t('camera.unavailableWebTitle'), t('camera.unavailableWebMessage'));
-      } else {
-        Alert.alert(t('camera.openFailedTitle'), `${msg}${t('camera.openFailedBodySuffix')}`);
-      }
+      Alert.alert(t('camera.openFailedTitle'), `${msg}${t('camera.openFailedBodySuffix')}`);
     }
   }, [closeAvatarPickerSheet, t, uploadAvatarUri]);
 

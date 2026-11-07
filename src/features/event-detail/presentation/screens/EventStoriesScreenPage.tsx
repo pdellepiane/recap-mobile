@@ -1,13 +1,12 @@
 import { EventRecapDimmer } from '../components/recap/EventRecapDimmer';
+import { EventRecapMedia } from '../components/recap/EventRecapMedia';
 import { EventStoriesChrome } from '../components/stories/EventStoriesChrome';
 import { EventStoriesFallback } from '../components/stories/EventStoriesFallback';
 import { useEventStoriesScreen } from '../hooks/useEventStoriesScreen';
 import { useTranslation } from '@/src/i18n';
-import { appendRemoteImageEpoch, useRemoteImageCacheEpoch } from '@/src/ui';
-import { Image as ExpoImage } from 'expo-image';
 import { Pressable, StatusBar, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Animated from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 type Props = {
   eventId: string;
@@ -16,11 +15,11 @@ type Props = {
 export function EventStoriesScreenPage({ eventId }: Props) {
   const { t } = useTranslation();
   const { width: screenW, height: screenH } = useWindowDimensions();
-  const mediaCacheEpoch = useRemoteImageCacheEpoch();
   const {
     insets,
     goBack,
     isLoading,
+    isReady,
     bundle,
     slideCount,
     currentIndex,
@@ -31,6 +30,7 @@ export function EventStoriesScreenPage({ eventId }: Props) {
     dimmerStyle,
     frostStyle,
     mediaShellStyle,
+    contentPinStyle,
     chromeStyle,
     vote,
     slide,
@@ -41,21 +41,20 @@ export function EventStoriesScreenPage({ eventId }: Props) {
     resumeProgress,
   } = useEventStoriesScreen(eventId);
 
-  if (isLoading) {
+  if (!isReady || !bundle) {
+    if (!isLoading && (!bundle || slideCount === 0)) {
+      return <EventStoriesFallback topInset={insets.top} onBack={goBack} />;
+    }
     return <View style={[styles.root, { width: screenW, height: screenH }]} />;
   }
 
-  if (!bundle || slideCount === 0) {
-    return <EventStoriesFallback topInset={insets.top} onBack={goBack} />;
-  }
-
-  const slideImageUrl = slide?.imageUrl
-    ? appendRemoteImageEpoch(slide.imageUrl, mediaCacheEpoch)
-    : undefined;
-
   return (
     <GestureDetector gesture={panGesture}>
-      <View style={[styles.root, { width: screenW, height: screenH }]} collapsable={false}>
+      <Animated.View
+        entering={FadeIn.duration(240)}
+        style={[styles.root, { width: screenW, height: screenH }]}
+        collapsable={false}
+      >
         <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
         <EventRecapDimmer
           swipeStyle={dimmerStyle}
@@ -63,21 +62,21 @@ export function EventStoriesScreenPage({ eventId }: Props) {
           imageUrl={slide?.imageUrl}
         />
         <Animated.View style={[styles.mediaClip, mediaShellStyle]} collapsable={false}>
-          <Pressable
-            style={styles.mediaPressable}
-            onPressIn={pauseProgress}
-            onPressOut={resumeProgress}
-            accessibilityRole="button"
-            accessibilityLabel={t('stories.holdToPause')}
-          >
-            <ExpoImage
-              source={slideImageUrl ? { uri: slideImageUrl } : undefined}
-              style={styles.mediaFill}
-              contentFit="cover"
-              recyclingKey={slide?.id}
-              cachePolicy="memory-disk"
-            />
-          </Pressable>
+          <Animated.View style={contentPinStyle} pointerEvents="box-none">
+            <Pressable
+              style={styles.mediaPressable}
+              onPressIn={pauseProgress}
+              onPressOut={resumeProgress}
+              accessibilityRole="button"
+              accessibilityLabel={t('stories.holdToPause')}
+            >
+              <EventRecapMedia
+                imageUrl={slide?.imageUrl}
+                recyclingKey={slide?.id}
+                fitToScreen
+              />
+            </Pressable>
+          </Animated.View>
         </Animated.View>
 
         <EventStoriesChrome
@@ -99,7 +98,7 @@ export function EventStoriesScreenPage({ eventId }: Props) {
           onBack={goBack}
           onVote={setVote}
         />
-      </View>
+      </Animated.View>
     </GestureDetector>
   );
 }
@@ -111,17 +110,12 @@ const styles = StyleSheet.create({
   },
   mediaClip: {
     overflow: 'hidden',
-    backgroundColor: '#000',
+    backgroundColor: 'transparent',
   },
   mediaPressable: {
     flex: 1,
     width: '100%',
     height: '100%',
     overflow: 'hidden',
-  },
-  mediaFill: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: 'transparent',
   },
 });

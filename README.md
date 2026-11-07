@@ -61,6 +61,12 @@ Expo inlines `EXPO_PUBLIC_*` at **build time**. After changing them, restart Met
 | `EXPO_PUBLIC_APPSFLYER_UNIVERSAL_LINK_DOMAINS` | Comma-separated hosts, e.g. `recap.onelink.me,recap.sinenvolturas.com`              |
 | `EXPO_PUBLIC_APPSFLYER_ONELINK_PATH_PREFIX`    | Optional Android path prefix for OneLink template, e.g. `/DvWi`                     |
 | `EXPO_PUBLIC_APP_CLIP_INVOCATION_HOST`         | Host for venue App Clip QR Universal Links (default `clip.recap.sinenvolturas.com`) |
+| `EXPO_PUBLIC_REVENUECAT_IOS_KEY`               | RevenueCat **public** iOS SDK key (one-time IAP). Empty keeps billing inert.        |
+| `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`           | RevenueCat **public** Android SDK key                                               |
+| `EXPO_PUBLIC_REVENUECAT_TEST_KEY`              | Test Store key (`test_…`). Only with `USE_TEST_STORE=1` in `__DEV__`.               |
+| `EXPO_PUBLIC_REVENUECAT_USE_TEST_STORE`        | `1` to force Test Store in `__DEV__`. Default uses store keys (`appl_` / `goog_`).  |
+| `EXPO_PUBLIC_REVENUECAT_OFFERING`              | Optional offering id. Empty uses the Current offering                               |
+| `EXPO_PUBLIC_REVENUECAT_PACKAGE`               | One-time package id (default `one-shot-recharge`). Not a subscription.              |
 
 Example `.env` in the project root (not committed if secrets differ per dev):
 
@@ -73,6 +79,10 @@ EXPO_PUBLIC_APPSFLYER_APP_ID=1234567890
 EXPO_PUBLIC_APPSFLYER_UNIVERSAL_LINK_DOMAINS=recap.onelink.me,recap.sinenvolturas.com
 EXPO_PUBLIC_APPSFLYER_ONELINK_PATH_PREFIX=/DvWi
 EXPO_PUBLIC_APP_CLIP_INVOCATION_HOST=clip.recap.sinenvolturas.com
+EXPO_PUBLIC_REVENUECAT_IOS_KEY=
+EXPO_PUBLIC_REVENUECAT_ANDROID_KEY=
+EXPO_PUBLIC_REVENUECAT_OFFERING=
+EXPO_PUBLIC_REVENUECAT_PACKAGE=one-shot-recharge
 ```
 
 ### AppsFlyer (OneLink / deferred deep links)

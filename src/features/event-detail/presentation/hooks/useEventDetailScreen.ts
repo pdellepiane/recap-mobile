@@ -1,12 +1,15 @@
 import { EventDetailTab } from '../../../../navigation/eventDetailTabs';
 import {
+  canEditEventBeforeStart,
   countdownEndsAtForEvent,
   eventGuestListGoingRows,
   eventGuestsGoing,
+  eventHostFaces,
   eventParticipantNamesLine,
   guestsPendingCountFromEvent,
   hostsLineForDetailView,
   isEventDetailCameraFabVisible,
+  isOrganizerAnSomeDayBeforeStart,
   organizerGuestListCounts,
 } from '../../data/eventDetailDerived';
 import { useEventDetailRoute } from '../context/EventDetailRouteContext';
@@ -17,16 +20,20 @@ import { useEventDetailShare } from './useEventDetailShare';
 import { useEventDetailTabsAccess } from './useEventDetailTabsAccess';
 import { useEventLiveActivity } from './useEventLiveActivity';
 import { openWarmedEventRecap, warmEventRecap } from './warmEventRecap';
+import { openWarmedEventStories, warmEventStories } from './warmEventStories';
 import analytics from '@/src/core/analytics';
 import { EventType } from '@/src/core/api';
 import { eventRepository } from '@/src/core/di/container';
 import { useAbortController } from '@/src/core/hooks/useAbortController';
 import { isAbortError } from '@/src/core/http/isAbortError';
+import { isApiRequestError } from '@/src/core/http/ApiRequestError';
+import { queryClient } from '@/src/core/query/queryClient';
 import type { Event } from '@/src/domain/entities';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
 import type { EventDetailReactionPressPayload } from '@/src/features/event-detail/data/eventReactions';
 import { isDuringEventStartPlus24hWindow } from '@/src/features/home/presentation/components/utils/eventCalendar';
 import { getEventType } from '@/src/features/home/presentation/utils/eventDisplay';
+import { parseEventApiDateMs } from '@/src/features/events/data/eventDateTime';
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
 import {
@@ -35,6 +42,7 @@ import {
   useRemoteImageCacheEpoch,
   type SpawnFloatingReaction,
 } from '@/src/ui';
+import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   useCallback,
@@ -90,7 +98,13 @@ export type EventDetailScreenData = {
   showChallengesPendingDot: boolean;
   /** Overview hosts line (anfitrión / invitado copy from `eventDetailDerived`). */
   hostsLine: string;
+  hostFaces: ReturnType<typeof eventHostFaces>;
   organizerGuestList: { listConfirmed: number; listTotalInvited: number };
+  /** Owner + event has not started (includes no date). */
+  canEditEvent: boolean;
+  hasEventSchedule: boolean;
+  coverImageUrl?: string;
+  showCameraFab: boolean;
 };
 
 export type EventDetailScreenHandlers = {
@@ -118,11 +132,16 @@ export type EventDetailScreenHandlers = {
   onCreatePhotoChallengeSelect: () => void;
   onAlbumPhotoLike: (photoId: string) => void;
   onAlbumPhotoPress: (photoId: string) => void;
+  onAlbumPhotosExport: () => void;
   onAlbumLoadMore: () => void;
   onLiveReaction: (
     spawnAt: SpawnFloatingReaction,
     payload: EventDetailReactionPressPayload,
   ) => Promise<void>;
+  onEditEventDetails: () => void;
+  onEditEventHosts: () => void;
+  onAddEventSchedule: () => void;
+  onEditEventCover: () => void;
 };
 
 /**
@@ -150,6 +169,8 @@ export function useEventDetailScreen({
     goToEventChallengeQuizCreate,
     goToEventChallengePhotoCreate,
     goToEventDetailParticipants,
+    goToEventDetailHosts,
+    goToEditEventSchedule,
   } = useCoordinator();
   const { t } = useTranslation();
   const invalidateRemoteImageCache = useInvalidateRemoteImageCache();
@@ -162,12 +183,18 @@ export function useEventDetailScreen({
     reload: reloadEventDetail,
     isPublicGuestListEnabled,
     setIsPublicGuestListEnabled,
+    applyEvent,
   } = useEventDetailRoute();
 
   // --- Local UI state
   const [isDetailRefreshing, setIsDetailRefreshing] = useState(false);
   const [isCreateChallengeSheetOpen, setIsCreateChallengeSheetOpen] = useState(false);
   const [challengesPendingDot, setChallengesPendingDot] = useState(false);
+  const [coverOverrideUri, setCoverOverrideUri] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCoverOverrideUri(null);
+  }, [eventId]);
 
   const { isShareSheetOpen, handlers: shareHandlers } = useEventDetailShare({ eventId, event });
 
@@ -227,6 +254,7 @@ export function useEventDetailScreen({
     t,
     setActiveTab,
     openAlbumPhotoId,
+    isOrganizer,
   });
 
   const pendingDotGenerationRef = useRef(0);
@@ -319,12 +347,38 @@ export function useEventDetailScreen({
   const guestsAttendingCount = useMemo(() => eventGuestsGoing(event).length, [event]);
   const guestsPendingCount = useMemo(() => guestsPendingCountFromEvent(event), [event]);
   const participantNamesLine = useMemo(() => eventParticipantNamesLine(event), [event]);
-  const hostsLine = useMemo(() => hostsLineForDetailView(event), [event]);
+  const hostFaces = useMemo(
+    () => eventHostFaces(event, session?.user),
+    [event, session?.user],
+  );
+  const hostsLine = useMemo(() => {
+    const userId = session?.user.id?.trim() ?? '';
+    const others = hostFaces.filter((face) => face.id !== userId);
+    const includesMe = userId.length > 0 && hostFaces.some((face) => face.id === userId);
+    if (includesMe && others.length === 1) {
+      return t('eventDetail.hostsYou', { name: others[0]?.name ?? '' });
+    }
+    if (includesMe && others.length === 0) {
+      return t('eventDetail.hostsOnlyYou');
+    }
+    if (includesMe && others.length > 1) {
+      return t('eventDetail.hostsYouMany', {
+        names: others.map((face) => face.name).join(', '),
+      });
+    }
+    return hostsLineForDetailView(event);
+  }, [event, hostFaces, session?.user.id, t]);
   const organizerGuestList = useMemo(() => organizerGuestListCounts(event), [event]);
   const isEventLiveForCamera = useMemo(
-    () => isEventDetailCameraFabVisible(event?.date, isOrganizer, new Date()),
-    [event?.date, isOrganizer],
+    () => isEventDetailCameraFabVisible(event?.date, new Date()),
+    [event?.date],
   );
+  const canEditEvent = useMemo(
+    () => canEditEventBeforeStart(event, session?.user.id),
+    [event, session?.user.id],
+  );
+  const hasEventSchedule = useMemo(() => parseEventApiDateMs(event?.date) != null, [event?.date]);
+  const coverImageUrl = coverOverrideUri ?? event?.coverImageUrl;
 
   useEventLiveActivity({ event });
 
@@ -445,21 +499,43 @@ export function useEventDetailScreen({
     scheduleRefreshChallengesPendingDot,
   ]);
 
-  const onProfileAvatarPress = useCallback(() => {
-    goToEventStories(eventId);
-  }, [eventId, goToEventStories]);
+  const showStoriesEntry = Boolean(
+    event &&
+      isOrganizerRoleKnown &&
+      !canEditEvent &&
+      !isOrganizerAnSomeDayBeforeStart(event.date, isOrganizer, new Date()),
+  );
 
   useEffect(() => {
-    if (!eventId || getEventType(event?.date) !== EventType.EventFinished) {
+    if (!eventId || !showStoriesEntry) {
+      return undefined;
+    }
+    void warmEventStories(eventId, mediaCacheEpoch);
+    return undefined;
+  }, [eventId, mediaCacheEpoch, showStoriesEntry]);
+
+  const onProfileAvatarPress = useCallback(() => {
+    void openWarmedEventStories(eventId, mediaCacheEpoch, goToEventStories);
+  }, [eventId, goToEventStories, mediaCacheEpoch]);
+
+  useEffect(() => {
+    if (
+      !eventId ||
+      event?.hasRecap !== true ||
+      getEventType(event?.date) !== EventType.EventFinished
+    ) {
       return undefined;
     }
     void warmEventRecap(eventId, mediaCacheEpoch);
     return undefined;
-  }, [event?.date, eventId, mediaCacheEpoch]);
+  }, [event?.date, event?.hasRecap, eventId, mediaCacheEpoch]);
 
   const onRecapPress = useCallback(() => {
+    if (event?.hasRecap !== true) {
+      return;
+    }
     void openWarmedEventRecap(eventId, mediaCacheEpoch, goToEventRecap);
-  }, [eventId, goToEventRecap, mediaCacheEpoch]);
+  }, [event?.hasRecap, eventId, goToEventRecap, mediaCacheEpoch]);
 
   const onDetailRefresh = useCallback(() => {
     void onPullRefresh();
@@ -526,6 +602,78 @@ export function useEventDetailScreen({
     goToEventDetailParticipants(eventId);
   }, [eventId, isOrganizer, goToEventDetailParticipants]);
 
+  const onEditEventDetails = useCallback(() => {
+    if (!eventId || !canEditEvent) {
+      return;
+    }
+    goToEditEventSchedule('details', eventId);
+  }, [canEditEvent, eventId, goToEditEventSchedule]);
+
+  const onEditEventHosts = useCallback(() => {
+    if (!eventId || !canEditEvent) {
+      return;
+    }
+    goToEventDetailHosts(eventId);
+  }, [canEditEvent, eventId, goToEventDetailHosts]);
+
+  const onAddEventSchedule = useCallback(() => {
+    if (!eventId || !canEditEvent) {
+      return;
+    }
+    goToEditEventSchedule('time', eventId);
+  }, [canEditEvent, eventId, goToEditEventSchedule]);
+
+  const onEditEventCover = useCallback(() => {
+    if (!canEditEvent || !eventId) {
+      return;
+    }
+    void (async () => {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert(t('createEvent.photoPermissionTitle'), t('createEvent.photoPermissionBody'));
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [16, 9],
+        quality: 0.9,
+      });
+      const uri = result.canceled ? null : result.assets[0]?.uri;
+      if (!uri) {
+        return;
+      }
+      setCoverOverrideUri(uri);
+      void analytics.trackEvent(analytics.events.tap_add_photo, {
+        eventId,
+        what: 'event_detail_cover_picked',
+        why: 'user_edit_event',
+      });
+      try {
+        const updated = await eventRepository.updateEventCover(eventId, uri);
+        if (!updated) {
+          setCoverOverrideUri(null);
+          showShortUserMessage(t('eventDetail.updateFailed'));
+          return;
+        }
+        applyEvent(updated);
+        setCoverOverrideUri(null);
+        void queryClient.invalidateQueries({ queryKey: ['homeFeed'] });
+        void invalidateRemoteImageCache();
+        void analytics.trackEvent(analytics.events.event_updated, {
+          eventId,
+          what: 'event_cover_patched',
+          why: 'user_edit_event',
+        });
+      } catch (error) {
+        setCoverOverrideUri(null);
+        showShortUserMessage(
+          isApiRequestError(error) ? error.message : t('eventDetail.updateFailed'),
+        );
+      }
+    })();
+  }, [applyEvent, canEditEvent, eventId, invalidateRemoteImageCache, t]);
+
   const data: EventDetailScreenData = {
     event,
     isLoading,
@@ -554,7 +702,12 @@ export function useEventDetailScreen({
     isCreateChallengeSheetOpen,
     showChallengesPendingDot: challengesPendingDot,
     hostsLine,
+    hostFaces,
     organizerGuestList,
+    canEditEvent,
+    hasEventSchedule,
+    coverImageUrl,
+    showCameraFab: isEventLiveForCamera,
   };
 
   const handlers: EventDetailScreenHandlers = {
@@ -575,6 +728,10 @@ export function useEventDetailScreen({
     onCreatePhotoChallengeSelect,
     ...albumHandlers,
     onLiveReaction,
+    onEditEventDetails,
+    onEditEventHosts,
+    onAddEventSchedule,
+    onEditEventCover,
   };
 
   return { data, handlers };

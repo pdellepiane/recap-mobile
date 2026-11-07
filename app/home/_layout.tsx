@@ -1,13 +1,20 @@
+import { images } from '@/src/assets/images';
+import { CreateEventSheet } from '@/src/features/create-event/presentation/components/CreateEventSheet';
 import { HOME_TAB_ICONS } from '@/src/features/home/presentation/components/homeTabIcons';
-import { HomeJoinEventFab } from '@/src/features/home/presentation/components/HomeJoinEventFab';
+import { useHomeJoinEvent } from '@/src/features/home/presentation/hooks/useHomeJoinEvent';
 import { useTranslation } from '@/src/i18n';
 import { NativeBottomTabs } from '@/src/navigation/NativeBottomTabs';
 import { colors } from '@/src/ui';
 import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+
+/** iOS draws a `search` tab as the trailing circle on the same row as the tab bar. */
+const joinButtonInTabBar = Platform.OS === 'ios';
 
 export default function HomeTabsLayout() {
   const { t } = useTranslation();
+  const { isOpen, isCheckingCreate, onOpenJoinEvent, onClose, onJoinEvent, onCreateEvent } =
+    useHomeJoinEvent();
 
   const screenOptions = useMemo(
     () => ({
@@ -16,8 +23,9 @@ export default function HomeTabsLayout() {
         backgroundColor: colors.background.primary,
       },
       tabBarActiveTintColor: colors.accent[500],
-      tabBarInactiveTintColor: colors.overlay.white55,
-      tabBarIconRenderingMode: 'original' as const,
+      tabBarInactiveTintColor: colors.neutral.secondary,
+      // Template so tint colors recolor the PNGs (inactive assets are too dark otherwise).
+      tabBarIconRenderingMode: 'template' as const,
     }),
     [],
   );
@@ -31,9 +39,18 @@ export default function HomeTabsLayout() {
         scrollEdgeAppearance="opaque"
         minimizeBehavior="never"
         tabBarActiveTintColor={colors.accent[500]}
-        tabBarInactiveTintColor={colors.overlay.white55}
+        tabBarInactiveTintColor={colors.neutral.secondary}
         tabBarStyle={{ backgroundColor: colors.background.primary }}
         screenOptions={screenOptions}
+        screenListeners={({ route }) => ({
+          tabPress: (e) => {
+            if (route.name !== 'join') {
+              return;
+            }
+            e.preventDefault();
+            onOpenJoinEvent();
+          },
+        })}
       >
         <NativeBottomTabs.Screen
           name="index"
@@ -48,9 +65,7 @@ export default function HomeTabsLayout() {
           options={{
             title: t('tabs.notifications'),
             tabBarIcon: ({ focused }) =>
-              focused
-                ? HOME_TAB_ICONS.notifications.active
-                : HOME_TAB_ICONS.notifications.inactive,
+              focused ? HOME_TAB_ICONS.notifications.active : HOME_TAB_ICONS.notifications.inactive,
           }}
         />
         <NativeBottomTabs.Screen
@@ -61,8 +76,24 @@ export default function HomeTabsLayout() {
               focused ? HOME_TAB_ICONS.profile.active : HOME_TAB_ICONS.profile.inactive,
           }}
         />
+        <NativeBottomTabs.Screen
+          name="join"
+          options={{
+            title: t('home.joinEventOpen'),
+            role: 'search',
+            preventsDefault: true,
+            tabBarItemHidden: !joinButtonInTabBar,
+            tabBarIcon: () => images.tabs.joinPlus,
+          }}
+        />
       </NativeBottomTabs>
-      <HomeJoinEventFab />
+      <CreateEventSheet
+        visible={isOpen}
+        onClose={onClose}
+        onJoinEvent={onJoinEvent}
+        onCreateEvent={onCreateEvent}
+        createBusy={isCheckingCreate}
+      />
     </View>
   );
 }

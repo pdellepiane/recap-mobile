@@ -30,9 +30,9 @@ export const colors = {
     700: 'rgba(95, 43, 216, 1)',
     600: 'rgba(111, 51, 232, 1)',
     500: 'rgba(137, 66, 254, 1)',
-    400: 'rgba(162, 108, 255, 1)',
+    400: '#5C40FF',
     300: 'rgba(195, 166, 255, 1)',
-    200: 'rgba(212, 205, 255, 1)',
+    200: '#9A91FF',
   },
   accent: {
     700: 'rgba(143, 191, 30, 1)',
@@ -73,6 +73,19 @@ export const colors = {
   },
   transparent: {
     white: 'rgba(255, 255, 255, 0)',
+  },
+  /** Create-event sheet cards and the App Store-style pay sheet. */
+  createEvent: {
+    haveCard: '#140A2E',
+    haveIcon: '#2A1468',
+    smile: '#C4B5FD',
+    newCard: '#2C2A12',
+    newIcon: '#3E3A16',
+    mapCanvas: '#E4E8EC',
+    mapPark: '#C5D7B8',
+    mapRoad: '#F7F7F5',
+    savedBanner: '#24360F',
+    savedBannerCheck: '#3C5C18',
   },
   /** Countdown blocks (event detail / promos): deep purple cells, lavender border on charcoal. */
   countdown: {

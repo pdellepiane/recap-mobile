@@ -2,7 +2,7 @@ import { colors } from './colors';
 import { fontFamilies } from './typography';
 import { useTranslation } from '@/src/i18n';
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 function pad2(n: number): string {
   return String(n).padStart(2, '0');
@@ -13,6 +13,8 @@ type CountdownTimerProps = {
   cellBackgroundColor?: string;
   cellBorderColor?: string;
   textColor?: string;
+  labelColor?: string;
+  style?: StyleProp<ViewStyle>;
 };
 
 /**
@@ -24,6 +26,8 @@ export function CountdownTimer({
   cellBackgroundColor = colors.countdown.cellBackground,
   cellBorderColor = colors.brand[500],
   textColor = colors.neutral.lightest,
+  labelColor,
+  style,
 }: CountdownTimerProps) {
   const { t } = useTranslation();
   const [now, setNow] = useState(() => Date.now());
@@ -50,7 +54,7 @@ export function CountdownTimer({
   ];
 
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, style]}>
       {cells.map((c) => (
         <View
           key={c.key}
@@ -65,7 +69,7 @@ export function CountdownTimer({
           <Text style={[styles.value, { color: textColor }]} numberOfLines={1}>
             {c.value}
           </Text>
-          <Text style={[styles.label, { color: textColor }]} numberOfLines={1}>
+          <Text style={[styles.label, { color: labelColor ?? textColor }]} numberOfLines={1}>
             {c.label}
           </Text>
         </View>
@@ -83,7 +87,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'stretch',
     gap: CELL_GAP,
-    marginTop: 8,
     marginBottom: 30,
   },
   cell: {
@@ -92,6 +95,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     borderRadius: CELL_RADIUS,
     borderWidth: CELL_BORDER,
+    borderColor: colors.neutral.secondary,
     paddingVertical: 16,
     paddingHorizontal: 8,
     alignItems: 'center',
@@ -102,6 +106,7 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     lineHeight: 28,
     fontFamily: fontFamilies.signikaRegular,
+    color: colors.neutral.secondary,
   },
   label: {
     fontSize: 12,
@@ -110,5 +115,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.signikaLight,
     marginTop: 6,
     textAlign: 'center',
+    color: colors.neutral.secondary,
   },
 });

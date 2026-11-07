@@ -28,7 +28,7 @@ export function parseJoinCodeFromActionPath(actionPath: string): string | null {
   return null;
 }
 
-/** Maps join-by-code action paths to the join-event-code modal route. */
+/** Maps join-by-code action paths to the join-event-code screen. */
 export function resolveJoinEventCodeAppPath(actionPath: string): string | null {
   const code = parseJoinCodeFromActionPath(actionPath);
   if (!code || !isValidInvitationCode(code)) {

@@ -70,9 +70,9 @@ export function HomeQrScannerControlsRow({
 const styles = StyleSheet.create({
   cameraBottomRow: {
     position: 'absolute',
-    left: 20,
-    right: 20,
-    bottom: 18,
+    left: 28,
+    right: 28,
+    bottom: 40,
     zIndex: 3,
     flexDirection: 'row',
     alignItems: 'center',
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     width: CONTROL_SIZE,
     height: CONTROL_SIZE,
     borderRadius: CONTROL_SIZE / 2,
-    backgroundColor: colors.background.primaryOpacity5,
+    backgroundColor: colors.overlay.blackControl72,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     opacity: 0.35,
   },
   controlBtnActive: {
-    backgroundColor: colors.background.primaryOpacity5,
+    backgroundColor: colors.overlay.blackControl72,
   },
   controlBtnDisabled: {
     opacity: 0.7,

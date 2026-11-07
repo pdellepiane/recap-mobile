@@ -13,6 +13,7 @@ import type {
   EventRecapChallengesApi,
   EventRecapSettingsApi,
 } from '@/src/core/api/types';
+import { useRecapDevFixtures } from '@/src/core/config/appEnvironment';
 import {
   DEFAULT_RECAP_SETTINGS,
   compareClosedQuizDifficulty,
@@ -25,6 +26,10 @@ import {
   type RecapSettings,
   type RecapSlide,
 } from '@/src/features/event-detail/data/eventRecap';
+import { getMockEventRecap } from '@/src/features/events/data/mocks/mockLists';
+
+/** Mock catalog event that holds a full recap sample (gallery, photos, challenges, ranking). */
+const RECAP_DEV_FIXTURE_EVENT_ID = '9001';
 
 function asBool(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback;
@@ -325,14 +330,10 @@ const DEV_OPEN_CHALLENGES: EventRecapChallengeOpenApi[] = [
 /** Hardest closed quiz first, then polls with no correct answer and the other buckets. */
 function challengesStory(raw: EventRecapChallengesApi | null | undefined): RecapSlide[] {
   const source = raw && typeof raw === 'object' ? raw : null;
-  if (!source && !__DEV__) {
+  if (!source) {
     return [];
   }
-  const buckets = source ?? {};
-  const closedWithAnswer = challengesFromList(
-    __DEV__ ? DEV_CLOSED_WITH_ANSWER : [],
-    mapClosedWithAnswer,
-  )
+  const closedWithAnswer = challengesFromList(source.closed_with_answer, mapClosedWithAnswer)
     .filter(
       (challenge): challenge is RecapChallengeClosedWithAnswer =>
         challenge.variant === 'closedWithAnswer',
@@ -340,9 +341,9 @@ function challengesStory(raw: EventRecapChallengesApi | null | undefined): Recap
     .sort(compareClosedQuizDifficulty);
   const challenges = [
     ...closedWithAnswer,
-    ...challengesFromList(__DEV__ ? DEV_CLOSED_NO_ANSWER : [], mapClosedNoAnswer),
-    ...challengesFromList(buckets.photo, mapPhotoChallenge),
-    ...challengesFromList(__DEV__ ? DEV_OPEN_CHALLENGES : [], mapOpenChallenge),
+    ...challengesFromList(source.closed_no_answer, mapClosedNoAnswer),
+    ...challengesFromList(source.photo, mapPhotoChallenge),
+    ...challengesFromList(source.open, mapOpenChallenge),
   ];
   if (challenges.length === 0) {
     return [];
@@ -358,15 +359,36 @@ function challengesStory(raw: EventRecapChallengesApi | null | undefined): Recap
   ];
 }
 
+/**
+ * Full recap fixture (gallery, top photos, challenges, ranking).
+ * Prefer mock catalog event; fall back to in-file challenge samples.
+ */
+function recapDevFixturePayload(api: EventRecapApiData): EventRecapApiData {
+  const mock = getMockEventRecap(RECAP_DEV_FIXTURE_EVENT_ID);
+  return {
+    settings: mock?.settings ?? api.settings,
+    gallery: mock?.gallery ?? api.gallery,
+    top_photos: mock?.top_photos ?? api.top_photos,
+    ranking: mock?.ranking ?? api.ranking,
+    challenges: {
+      closed_with_answer: DEV_CLOSED_WITH_ANSWER,
+      closed_no_answer: DEV_CLOSED_NO_ANSWER,
+      photo: mock?.challenges?.photo ?? api.challenges?.photo ?? null,
+      open: DEV_OPEN_CHALLENGES,
+    },
+  };
+}
+
 /** Maps GET /api/events/:id/recap `data` into recap stories (groups with photos). */
 export function mapEventRecapApiToBundle(data: EventRecapApiData): EventRecapBundle {
+  const payload = useRecapDevFixtures ? recapDevFixturePayload(data) : data;
   return {
-    settings: mapSettings(data.settings),
+    settings: mapSettings(payload.settings),
     slides: [
-      ...galleryStory(data.gallery),
-      ...topPhotosStory(data.top_photos),
-      ...challengesStory(data.challenges),
-      ...rankingStory(data.ranking),
+      ...galleryStory(payload.gallery),
+      ...topPhotosStory(payload.top_photos),
+      ...challengesStory(payload.challenges),
+      ...rankingStory(payload.ranking),
     ],
   };
 }

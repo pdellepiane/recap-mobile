@@ -4,6 +4,11 @@ import type { AlbumPhoto } from '@/src/features/event-detail/data/eventAlbum';
 import type { EventStorySlide } from '@/src/features/event-detail/data/eventStories';
 import i18n from '@/src/i18n/i18n';
 
+/** True when GET media or recap marks the photo as liked by the current user. */
+export function isMediaLikedByMe(raw: unknown): boolean {
+  return raw === true || raw === 1 || raw === '1';
+}
+
 /** Coerce API `likes_count` (number or numeric string) to a non-negative integer. */
 export function normalizeMediaLikesCount(raw: unknown): number {
   if (typeof raw === 'number' && Number.isFinite(raw)) {
@@ -68,7 +73,7 @@ function mapAlbumPhoto(r: EventMediaApiItem): AlbumPhoto {
     authorShort: mediaAuthorShort(r),
     authorAvatarUrl: undefined,
     likes: normalizeMediaLikesCount(r.likes_count),
-    ...(r.liked_by_me === true ? { likedByMe: true } : {}),
+    ...(isMediaLikedByMe(r.liked_by_me) ? { likedByMe: true } : {}),
     ...(r.can_delete === true ? { canDelete: true } : {}),
     ...(thumbnailPath ? { thumbnailUri: resolveApiAssetUrl(thumbnailPath) } : {}),
   };

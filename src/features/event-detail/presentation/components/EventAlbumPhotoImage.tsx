@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import { AppImage } from '@/src/ui';
 import type { LayoutChangeEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -23,7 +23,7 @@ export function EventAlbumPhotoImage({
     <View style={styles.wrap} onLayout={onLayout}>
       <GestureDetector gesture={gesture}>
         <Animated.View style={animatedStyle}>
-          <Image
+          <AppImage
             source={{ uri }}
             style={styles.content}
             contentFit="contain"

@@ -4,6 +4,7 @@ import analytics from '@/src/core/analytics';
 import type { ReactNode, Ref } from 'react';
 import type { Insets } from 'react-native';
 import {
+  ActivityIndicator,
   ImageSourcePropType,
   ImageStyle,
   Pressable,
@@ -26,6 +27,7 @@ type BaseButtonProps = {
   variant?: 'accent' | 'active' | 'ghost' | 'brand' | 'link' | 'secondary';
   size?: 'sm' | 'md';
   accessibilityLabel?: string;
+  leftIcon?: ReactNode;
   rightIconSource?: ImageSourcePropType;
   rightIconStyle?: StyleProp<ImageStyle>;
   /** Ref on an inner wrapper `View` (e.g. for `measureInWindow`). Implies `collapsable={false}` on that view. */
@@ -53,6 +55,7 @@ export function Button({
   variant = 'accent',
   size = 'md',
   accessibilityLabel,
+  leftIcon,
   rightIconSource,
   rightIconStyle,
   children,
@@ -112,20 +115,33 @@ export function Button({
         )
       ) : (
         <View style={styles.contentRow}>
-          <Text
-            style={[
-              styles.buttonText,
-              variant === 'active' && styles.buttonTextActive,
-              variant === 'ghost' && styles.buttonTextGhost,
-              variant === 'link' && styles.buttonTextLink,
-              variant === 'brand' && styles.buttonTextBrand,
-              variant === 'secondary' && styles.buttonTextSecondary,
-              textStyle,
-            ]}
-          >
-            {displayText}
-          </Text>
-          {rightIconSource ? (
+          {loading ? (
+            <ActivityIndicator
+              color={
+                variant === 'ghost' || variant === 'link' || variant === 'brand'
+                  ? colors.neutral.primary
+                  : colors.background.primary
+              }
+            />
+          ) : (
+            leftIcon
+          )}
+          {loading && !loadingText ? null : (
+            <Text
+              style={[
+                styles.buttonText,
+                variant === 'active' && styles.buttonTextActive,
+                variant === 'ghost' && styles.buttonTextGhost,
+                variant === 'link' && styles.buttonTextLink,
+                variant === 'brand' && styles.buttonTextBrand,
+                variant === 'secondary' && styles.buttonTextSecondary,
+                textStyle,
+              ]}
+            >
+              {displayText}
+            </Text>
+          )}
+          {!loading && rightIconSource ? (
             <RNImage
               source={rightIconSource}
               style={[styles.rightIcon, rightIconStyle]}

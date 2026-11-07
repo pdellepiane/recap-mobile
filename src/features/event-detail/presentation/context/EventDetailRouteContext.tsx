@@ -106,3 +106,7 @@ export function useEventDetailRoute(): EventDetailRouteContextValue {
   }
   return ctx;
 }
+
+export function useEventDetailRouteOptional(): EventDetailRouteContextValue | null {
+  return useContext(EventDetailRouteContext);
+}

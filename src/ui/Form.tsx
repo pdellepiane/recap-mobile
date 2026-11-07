@@ -1,4 +1,6 @@
-import { BackButton, colors, ScreenTitle } from '@/src/ui';
+import { BackButton } from './BackButton';
+import { ScreenTitle } from './ScreenTitle';
+import { colors } from './colors';
 import {
   Keyboard,
   KeyboardAvoidingView,

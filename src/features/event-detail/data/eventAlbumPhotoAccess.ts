@@ -1,8 +1,9 @@
 import type { AlbumPhoto } from './eventAlbum';
 
 /**
- * Persisted album photo may be deleted when GET media sent `can_delete`
- * or the signed-in user is an event organizer.
+ * Soft-delete gate for DELETE /api/events/:id/media/:mediaId.
+ * Hosts (organizers) may remove any album photo; guests only when GET media
+ * sent `can_delete` (uploader). Local optimistic rows cannot be deleted remotely.
  */
 export function canDeleteEventAlbumPhoto(
   photo: AlbumPhoto | null | undefined,

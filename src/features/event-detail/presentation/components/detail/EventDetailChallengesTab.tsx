@@ -2,6 +2,7 @@ import type { EventChallenge } from '../../../data/eventChallenges';
 import { EventChallengeListCard } from '../challenges/EventChallengeListCard';
 import { EventDetailChallengesHostEmpty } from './EventDetailChallengesHostEmpty';
 import { useEventDetailChallengesTab } from './useEventDetailChallengesTab';
+import { EventType } from '@/src/core/api';
 import { colors, Spinner } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
 import { memo } from 'react';
@@ -33,6 +34,7 @@ export const EventDetailChallengesTab = memo(function EventDetailChallengesTab({
   isOrganizer = false,
 }: Props) {
   const {
+    eventType,
     isEventWithoutDateOrBeforeStart,
     sectionTitle,
     showHostEmpty,
@@ -44,6 +46,7 @@ export const EventDetailChallengesTab = memo(function EventDetailChallengesTab({
     eventDateIso,
     isOrganizer,
   });
+  const isFinished = eventType === EventType.EventFinished;
 
   return (
     <>
@@ -68,6 +71,7 @@ export const EventDetailChallengesTab = memo(function EventDetailChallengesTab({
             onEditPress={isOrganizer ? onChallengeEdit : undefined}
             onDeletePress={isOrganizer ? onChallengeDelete : undefined}
             canSwipeToManage={Boolean(isOrganizer && onChallengeEdit && onChallengeDelete)}
+            pressWhenCompleted={isFinished}
           />
         ))}
     </>

@@ -1,5 +1,5 @@
 import { EventType } from '@/src/core/api';
-import { parseEventApiDateMs } from '@/src/features/events/data/eventDateTime';
+import { parseEventCalendarStartMs } from '@/src/features/events/data/eventDateTime';
 import {
   isBeforeEventStartInstant,
   isDuringEventStartPlus24hWindow,
@@ -25,7 +25,10 @@ const MONTHS_ES = [
 const DATE_BADGE_FALLBACK = { day: '-', month: 'TBD' } as const;
 
 /** Parses ISO datetimes or `YYYY-MM-DD` into day + short Spanish month for the date badge. */
-export function eventDateBadgeParts(isoDate: string | null | undefined): {
+export function eventDateBadgeParts(
+  isoDate: string | null | undefined,
+  withTime?: boolean,
+): {
   day: string;
   month: string;
 } {
@@ -33,7 +36,7 @@ export function eventDateBadgeParts(isoDate: string | null | undefined): {
   if (!raw) {
     return DATE_BADGE_FALLBACK;
   }
-  const ms = parseEventApiDateMs(raw);
+  const ms = parseEventCalendarStartMs(raw, withTime);
   if (ms !== null) {
     const dt = new Date(ms);
     const month = MONTHS_ES[dt.getMonth()] ?? '---';
@@ -59,9 +62,9 @@ export function formatCarouselGuestCountLabel(guestCount: number, t: TFunction):
 }
 
 /**
- * Home carousel status: **during** [start, start+24h] → live; caso **(2)** mismo día y antes del
- * instante de inicio → {@link EventType.EventToStartToday}; otro futuro (aún `now < start`) →
- * {@link EventType.EventToStart}; después → finished.
+ * Home carousel status: **during** [start, 23:59 of the next local calendar day] → live; caso **(2)**
+ * mismo día y antes del instante de inicio → {@link EventType.EventToStartToday}; otro futuro
+ * (aún `now < start`) → {@link EventType.EventToStart}; después → finished.
  */
 export function getEventType(
   isoDate: string | null | undefined,

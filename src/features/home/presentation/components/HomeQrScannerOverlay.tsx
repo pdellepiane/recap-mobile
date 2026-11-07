@@ -3,36 +3,32 @@ import { fontFamilies } from '@/src/ui/typography';
 import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-const SCAN_FRAME_SIZE = 248;
-const CORNER_SIZE = 44;
+const SCAN_FRAME_SIZE = 228;
+const CORNER_SIZE = 42;
 const CORNER_STROKE = 5;
-const CORNER_RADIUS = 18;
+const CORNER_RADIUS = 14;
 
 type Props = {
   title: string;
   body: string;
 };
 
-type CornerProps = {
-  style: object;
-};
-
-function ScanCorner({ style }: CornerProps) {
+function ScanCorner({ style }: { style: object }) {
   return <View style={[styles.corner, style]} />;
 }
 
 export const HomeQrScannerOverlay = memo(function HomeQrScannerOverlay({ title, body }: Props) {
   return (
     <View style={styles.root} pointerEvents="none">
+      <View style={styles.copyBlock}>
+        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.body}>{body}</Text>
+      </View>
       <View style={styles.scanFrame}>
         <ScanCorner style={styles.cornerTopLeft} />
         <ScanCorner style={styles.cornerTopRight} />
         <ScanCorner style={styles.cornerBottomLeft} />
         <ScanCorner style={styles.cornerBottomRight} />
-      </View>
-      <View style={styles.copyBlock}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.body}>{body}</Text>
       </View>
     </View>
   );
@@ -50,6 +46,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingBottom: 28,
   },
   scanFrame: {
     width: SCAN_FRAME_SIZE,
@@ -88,26 +85,24 @@ const styles = StyleSheet.create({
   },
   copyBlock: {
     position: 'absolute',
+    top: 92,
     left: 24,
     right: 24,
-    bottom: 88,
     alignItems: 'center',
   },
   title: {
     color: colors.neutral.primary,
-    fontSize: 18,
-    lineHeight: 26,
-    fontFamily: fontFamilies.medium,
-    fontWeight: '500',
-    textAlign: 'center',
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '400',
+    fontFamily: fontFamilies.signikaRegular,
     marginBottom: 8,
   },
   body: {
-    color: colors.neutral.secondary,
+    color: colors.overlay.white65,
     fontSize: 14,
     lineHeight: 20,
-    fontFamily: fontFamilies.signikaLight,
-    fontWeight: '300',
-    textAlign: 'center',
+    fontWeight: '400',
+    fontFamily: fontFamilies.regular,
   },
 });

@@ -11,6 +11,25 @@ export type EventStoriesBundle = {
   slides: EventStorySlide[];
 };
 
+/** Keeps photos already on screen in place and appends ones that just arrived. */
+export function mergeEventStorySlides(
+  current: EventStorySlide[],
+  incoming: EventStorySlide[],
+): EventStorySlide[] {
+  if (incoming.length === 0) {
+    return current;
+  }
+  if (current.length === 0) {
+    return incoming;
+  }
+  const seen = new Set(current.map((slide) => slide.id));
+  const added = incoming.filter((slide) => !seen.has(slide.id));
+  if (added.length === 0) {
+    return current;
+  }
+  return [...current, ...added];
+}
+
 export function buildEventStoriesBundle(
   slides: EventStorySlide[],
   author: { name: string; avatarUrl?: string },

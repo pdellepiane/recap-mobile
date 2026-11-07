@@ -1,6 +1,6 @@
 import analytics from '@/src/core/analytics';
 import { registerSessionExpiredHandler } from '@/src/core/auth/sessionExpiredBridge';
-import { authRepository, notificationRepository } from '@/src/core/di/container';
+import { authRepository, notificationRepository, purchases } from '@/src/core/di/container';
 import { getAuthAccessToken, setAuthAccessToken } from '@/src/core/http/authSession';
 import { isAbortError } from '@/src/core/http/isAbortError';
 import type { AuthSession } from '@/src/domain/entities';
@@ -149,10 +149,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [refreshUser],
   );
 
+  useEffect(() => {
+    if (!isReady) {
+      return;
+    }
+    void purchases.configure(session?.user.id).catch(() => undefined);
+    console.log('AuthProvider: purchases configured', session?.user.id);
+  }, [isReady, session?.user.id]);
+
   const clearLocalSession = useCallback(async () => {
     setAuthAccessToken(null);
     await clearPersistedSession();
     analytics.clearAll();
+    try {
+      await purchases.logOut();
+      console.log('AuthProvider: purchases logged out');
+    } catch {
+      // Billing must never block logout.
+    }
     setSession(null);
   }, []);
 

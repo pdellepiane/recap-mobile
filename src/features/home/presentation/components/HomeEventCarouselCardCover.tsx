@@ -1,6 +1,5 @@
-import { appendRemoteImageEpoch, colors, useRemoteImageCacheEpoch } from '@/src/ui';
+import { appendRemoteImageEpoch, AppImage, colors, useRemoteImageCacheEpoch } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
-import { Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -28,7 +27,7 @@ export function HomeEventCarouselCardCover({
   return (
     <View style={styles.imageWrap}>
       {sourceUri ? (
-        <ExpoImage
+        <AppImage
           source={{ uri: sourceUri }}
           style={styles.image}
           contentFit="cover"

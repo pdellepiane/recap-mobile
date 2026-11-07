@@ -1,8 +1,7 @@
 import type { NotificationLeading } from '../../data/notificationItem';
 import { images } from '@/src/assets/images';
-import { colors, HostInitialsAvatar } from '@/src/ui';
+import { AppImage, colors, HostInitialsAvatar } from '@/src/ui';
 import { Ionicons } from '@expo/vector-icons';
-import { Image as ExpoImage } from 'expo-image';
 import type { ReactNode } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
@@ -60,7 +59,7 @@ export function NotificationListItemLeading({ initialsName, leading, isUnread }:
   if (leading.kind === 'avatar') {
     return (
       <LeadingShell isUnread={isUnread} leading={leading}>
-        <ExpoImage
+        <AppImage
           source={{ uri: leading.imageUrl }}
           style={styles.avatar}
           contentFit="cover"
@@ -73,7 +72,7 @@ export function NotificationListItemLeading({ initialsName, leading, isUnread }:
   if (leading.kind === 'profileThumbnail') {
     return (
       <LeadingShell isUnread={isUnread} leading={leading}>
-        <ExpoImage
+        <AppImage
           source={{ uri: leading.imageUrl }}
           style={styles.profileThumbnail}
           contentFit="cover"
@@ -88,8 +87,8 @@ export function NotificationListItemLeading({ initialsName, leading, isUnread }:
     return (
       <LeadingShell isUnread={isUnread} leading={leading}>
         <View style={styles.stackedWrap}>
-          <ExpoImage source={{ uri: first }} style={styles.stackedAvatarBack} contentFit="cover" />
-          <ExpoImage
+          <AppImage source={{ uri: first }} style={styles.stackedAvatarBack} contentFit="cover" />
+          <AppImage
             source={{ uri: second }}
             style={styles.stackedAvatarFront}
             contentFit="cover"
@@ -110,7 +109,7 @@ export function NotificationListItemLeading({ initialsName, leading, isUnread }:
             size={LEADING_SIZE}
             appearance="pastel"
           />
-          <ExpoImage
+          <AppImage
             source={{ uri: leading.overlayImageUrl }}
             style={styles.initialsOverlayAvatar}
             contentFit="cover"
@@ -124,7 +123,7 @@ export function NotificationListItemLeading({ initialsName, leading, isUnread }:
   return (
     <LeadingShell isUnread={isUnread} leading={leading}>
       <View style={styles.thumbnailWrap}>
-        <ExpoImage
+        <AppImage
           source={{ uri: leading.imageUrl }}
           style={styles.thumbnail}
           contentFit="cover"

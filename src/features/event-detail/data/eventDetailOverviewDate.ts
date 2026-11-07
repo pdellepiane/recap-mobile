@@ -1,23 +1,36 @@
+import {
+  isEventDateOnly,
+  parseEventCalendarStartMs,
+} from '@/src/features/events/data/eventDateTime';
+
 /**
- * Copy for overview date row: long weekday + day + month, and 12h time like "04 : 00 pm".
+ * Overview date row. Date-only events (`with_time` false or 00:00:00) show
+ * day + month + year and omit the clock until the owner sets a time.
  */
 export function formatEventDetailOverviewDateLines(
   isoDate: string | null | undefined,
   language: string,
+  withTime?: boolean,
 ): { dateLine: string; timeLine: string | null } {
   const trimmed = isoDate?.trim() ?? '';
-  const ms = Date.parse(trimmed);
-  if (Number.isNaN(ms)) {
+  const ms = parseEventCalendarStartMs(trimmed, withTime);
+  if (ms === null) {
     return { dateLine: trimmed.length > 0 ? trimmed : '—', timeLine: null };
   }
   const d = new Date(ms);
   const locale = language.startsWith('es') ? 'es' : 'en';
-  const dateLineRaw = new Intl.DateTimeFormat(locale, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  }).format(d);
+  const dateOnly = isEventDateOnly(trimmed, withTime);
+  const dateLineRaw = new Intl.DateTimeFormat(
+    locale,
+    dateOnly
+      ? { day: 'numeric', month: 'long', year: 'numeric' }
+      : { weekday: 'long', day: 'numeric', month: 'long' },
+  ).format(d);
   const dateLine = dateLineRaw.charAt(0).toUpperCase() + dateLineRaw.slice(1);
+
+  if (dateOnly) {
+    return { dateLine, timeLine: null };
+  }
 
   let h = d.getHours();
   const mins = d.getMinutes();

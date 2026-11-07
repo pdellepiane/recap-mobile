@@ -13,6 +13,7 @@ type Props = {
   /** Texto completo para mapas cuando faltan partes. */
   mapQuery?: string | null;
   onOpenMap: () => void;
+  unconfirmedLabel?: string;
 };
 
 export const EventDetailOverviewAddressCard = memo(function EventDetailOverviewAddressCard({
@@ -20,6 +21,7 @@ export const EventDetailOverviewAddressCard = memo(function EventDetailOverviewA
   venue,
   mapQuery,
   onOpenMap,
+  unconfirmedLabel,
 }: Props) {
   const { t } = useTranslation();
   const { line1, line2Raw, canOpenMap, a11y } = useMemo(() => {
@@ -31,13 +33,14 @@ export const EventDetailOverviewAddressCard = memo(function EventDetailOverviewA
     const openMap = merged.length > 0;
     const label =
       secondary.length > 0 ? `${primary}, ${secondary}` : primary.length > 0 ? primary : merged;
+    const hasPlace = label.length > 0;
     return {
-      line1: primary,
-      line2Raw: secondary,
+      line1: hasPlace ? primary : (unconfirmedLabel ?? primary),
+      line2Raw: hasPlace ? secondary : '',
       canOpenMap: openMap,
-      a11y: label,
+      a11y: hasPlace ? label : (unconfirmedLabel ?? label),
     };
-  }, [city, mapQuery, venue]);
+  }, [city, mapQuery, unconfirmedLabel, venue]);
   const accessibilityLabel = useMemo(() => `${a11y}. ${t('common.openInMaps')}`, [a11y, t]);
 
   return (

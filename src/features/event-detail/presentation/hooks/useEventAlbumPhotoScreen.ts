@@ -145,6 +145,7 @@ export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
           };
         },
       );
+      void queryClient.invalidateQueries({ queryKey: ['event', eventId, 'recap'] });
     },
     [eventId, photoQueryKey, queryClient],
   );

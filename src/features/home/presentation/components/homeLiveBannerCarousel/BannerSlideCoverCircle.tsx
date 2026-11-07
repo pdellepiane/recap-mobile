@@ -1,6 +1,5 @@
 import { BannerCoverCirclePlaceholder } from './BannerCoverCirclePlaceholder';
-import { appendRemoteImageEpoch, colors, useRemoteImageCacheEpoch } from '@/src/ui';
-import { Image as ExpoImage } from 'expo-image';
+import { appendRemoteImageEpoch, AppImage, colors, useRemoteImageCacheEpoch } from '@/src/ui';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 /** Dark olive outer ring (px). */
@@ -53,7 +52,7 @@ export function BannerSlideCoverCircle({
           ]}
         >
           {sourceUri ? (
-            <ExpoImage
+            <AppImage
               source={{ uri: sourceUri }}
               style={[styles.image, { borderRadius: innerR }]}
               contentFit="cover"
@@ -81,7 +80,7 @@ export function BannerSlideCoverCircle({
       ]}
     >
       {sourceUri ? (
-        <ExpoImage
+        <AppImage
           source={{ uri: sourceUri }}
           style={[styles.image, { borderRadius: r }]}
           contentFit="cover"

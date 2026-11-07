@@ -10,11 +10,13 @@ import {
 } from '../../data/eventChallengesCompletionStore';
 import { subscribeEventChallengesListRefresh } from '../../data/eventChallengesListRefresh';
 import analytics from '@/src/core/analytics';
+import { EventType } from '@/src/core/api';
 import { eventRepository } from '@/src/core/di/container';
 import { useAbortController } from '@/src/core/hooks/useAbortController';
 import { useMountedRef } from '@/src/core/hooks/useMountedRef';
 import { isAbortError } from '@/src/core/http/isAbortError';
 import type { Event } from '@/src/domain/entities';
+import { getEventType } from '@/src/features/home/presentation/utils/eventDisplay';
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
 import { showShortUserMessage, showSuccessToast } from '@/src/ui';
@@ -51,6 +53,8 @@ export function useEventDetailChallenges({
   const {
     goToEventChallengeQuiz,
     goToEventChallengePhoto,
+    goToEventChallengeQuizResults,
+    goToEventChallengePhotoResults,
     goToEventChallengeQuizEdit,
     goToEventChallengePhotoEdit,
   } = useCoordinator();
@@ -182,26 +186,27 @@ export function useEventDetailChallenges({
         what: `challenge_${challenge.kind.toLowerCase()}`,
         why: 'user_challenge_selection',
       });
+      if (getEventType(event.date) === EventType.EventFinished) {
+        if (challenge.kind === EventChallengeKind.Quiz) {
+          goToEventChallengeQuizResults(event.id, challenge.id, challenge.number);
+        } else {
+          goToEventChallengePhotoResults(event.id, challenge.id, challenge.number);
+        }
+        return;
+      }
       if (challenge.kind === EventChallengeKind.Quiz) {
         goToEventChallengeQuiz(event.id, challenge.id, challenge.number);
       } else {
         goToEventChallengePhoto(event.id, challenge.id, challenge.number);
       }
-      // if (isOrganizer) {
-      //   if (challenge.kind === EventChallengeKind.Quiz) {
-      //     goToEventChallengeQuizEdit(event.id, challenge.id);
-      //   } else {
-      //     goToEventChallengePhotoEdit(event.id, challenge.id, challenge.number);
-      //   }
-      // } else {
-      //   if (challenge.kind === EventChallengeKind.Quiz) {
-      //     goToEventChallengeQuiz(event.id, challenge.id, challenge.number);
-      //   } else {
-      //     goToEventChallengePhoto(event.id, challenge.id, challenge.number);
-      //   }
-      // }
     },
-    [event, goToEventChallengeQuiz, goToEventChallengePhoto],
+    [
+      event,
+      goToEventChallengePhoto,
+      goToEventChallengePhotoResults,
+      goToEventChallengeQuiz,
+      goToEventChallengeQuizResults,
+    ],
   );
 
   const onChallengeEdit = useCallback(

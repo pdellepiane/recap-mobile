@@ -1,6 +1,11 @@
 import { colors } from './colors';
 import { fontFamilies } from './typography';
-import { getUserToastSnapshot, subscribeUserToast, type UserToastVariant } from './userToast';
+import {
+  getUserToastSnapshot,
+  subscribeUserToast,
+  type UserToastSurface,
+  type UserToastVariant,
+} from './userToast';
 import { images } from '@/src/assets/images';
 import { useSyncExternalStore } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
@@ -8,25 +13,37 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const TOAST_TOP_GAP = 8;
 
+type Props = {
+  /** Match {@link showUserToast} `surface` so modal screens do not double-render with root. */
+  surface?: UserToastSurface;
+};
+
 function toastStyles(variant: UserToastVariant) {
+  if (variant === 'banner') {
+    return {
+      toast: styles.bannerToast,
+      message: styles.bannerMessage,
+      showCheck: 'badge' as const,
+    };
+  }
   if (variant === 'success') {
     return {
       toast: styles.successToast,
       message: styles.successMessage,
-      showCheck: true,
+      showCheck: true as const,
     };
   }
   return {
     toast: styles.defaultToast,
     message: styles.defaultMessage,
-    showCheck: false,
+    showCheck: false as const,
   };
 }
 
 /**
- * Global toast overlay — mount inside the event stack layout (above modals).
+ * Toast overlay. App root uses default `root`; modal routes use `local` via {@link LocalToastOverlay}.
  */
-export function UserToastHost() {
+export function UserToastHost({ surface = 'root' }: Props) {
   const insets = useSafeAreaInsets();
   const toast = useSyncExternalStore(
     subscribeUserToast,
@@ -34,7 +51,7 @@ export function UserToastHost() {
     getUserToastSnapshot,
   );
 
-  if (!toast) {
+  if (!toast || toast.surface !== surface) {
     return null;
   }
 
@@ -46,7 +63,16 @@ export function UserToastHost() {
       pointerEvents="box-none"
     >
       <View style={toastStyle}>
-        {showCheck ? (
+        {showCheck === 'badge' ? (
+          <View style={styles.checkBadge}>
+            <Image
+              source={images.common.check}
+              style={styles.checkBadgeIcon}
+              resizeMode="contain"
+              accessibilityElementsHidden
+            />
+          </View>
+        ) : showCheck ? (
           <Image
             source={images.common.check}
             style={styles.checkIcon}
@@ -108,6 +134,37 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 22,
     fontWeight: '500',
+  },
+  bannerToast: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'stretch',
+    marginHorizontal: 16,
+    gap: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    backgroundColor: colors.createEvent.savedBanner,
+  },
+  bannerMessage: {
+    flex: 1,
+    color: colors.neutral.primary,
+    fontFamily: fontFamilies.signikaMedium,
+    fontSize: 16,
+    lineHeight: 22,
+  },
+  checkBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: colors.createEvent.savedBannerCheck,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkBadgeIcon: {
+    width: 16,
+    height: 16,
+    tintColor: colors.neutral.primary,
   },
   defaultMessage: {
     flexShrink: 1,

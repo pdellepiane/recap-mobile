@@ -1,10 +1,12 @@
 import { JoinEventCodeCharInputs } from '../components/JoinEventCodeCharInputs';
 import { useJoinEventCodeScreen } from '../hooks/useJoinEventCodeScreen';
+import { images } from '@/src/assets/images';
 import { useTranslation } from '@/src/i18n';
-import { Button, Form, ScreenLoading, colors } from '@/src/ui';
+import { ScreenLoading, colors } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type Props = {
   initialCode?: string;
@@ -14,17 +16,14 @@ export function JoinEventCodeScreenPage({ initialCode }: Props) {
   const { t } = useTranslation();
   const {
     chars,
-    inputRefs,
+    code,
     hasError,
-    isComplete,
-    focusedIndex,
+    activeIndex,
     errorMessage,
     isSubmitting,
     isAutoJoining,
-    updateChar,
-    handleKeyPress,
-    focusInput,
-    onSubmit,
+    onCodeChange,
+    goBack,
   } = useJoinEventCodeScreen({ t, initialCode });
 
   if (isAutoJoining && !hasError) {
@@ -32,66 +31,99 @@ export function JoinEventCodeScreenPage({ initialCode }: Props) {
   }
 
   return (
-    <Form includesGoBack title={t('home.joinEventCodeScreenTitle')} topPaddingExtra={8}>
-      <View style={styles.heroIconWrap}>
-        <Ionicons name="keypad-outline" size={32} color={colors.accent[500]} />
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+      <Pressable
+        onPress={goBack}
+        accessibilityRole="button"
+        accessibilityLabel={t('common.back')}
+        hitSlop={10}
+        style={({ pressed }) => [styles.back, pressed && styles.pressed]}
+      >
+        <Ionicons name="arrow-back" size={22} color={colors.neutral.primary} />
+      </Pressable>
+
+      <View style={styles.iconWrap}>
+        <Image source={images.home.invitationCodeMark} style={styles.mark} resizeMode="contain" />
       </View>
-      <Text style={styles.subtitle}>{t('home.joinEventCodeScreenBody')}</Text>
+
+      <Text style={styles.title}>{t('home.joinEventCodeScreenTitle')}</Text>
 
       <JoinEventCodeCharInputs
         chars={chars}
-        inputRefs={inputRefs}
+        value={code}
         hasError={hasError}
-        isComplete={isComplete}
-        focusedIndex={focusedIndex}
-        onUpdateChar={updateChar}
-        onHandleKeyPress={handleKeyPress}
-        onFocusInput={focusInput}
+        activeIndex={activeIndex}
+        editable={!isSubmitting}
+        onChangeText={onCodeChange}
       />
 
-      {hasError ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
+      {hasError ? <Text style={styles.errorText}>{errorMessage}</Text> : <View style={styles.errorSlot} />}
 
-      <Button
-        title={t('home.joinEventCodeSubmit')}
-        onPress={onSubmit}
-        disabled={!isComplete || isSubmitting}
-        loading={isSubmitting}
-        accessibilityLabel={t('home.joinEventCodeSubmit')}
-        style={styles.submitBtn}
-      />
-    </Form>
+      {isSubmitting ? (
+        <View style={styles.submitting}>
+          <ScreenLoading />
+        </View>
+      ) : null}
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  heroIconWrap: {
+  root: {
+    flex: 1,
+    backgroundColor: colors.background.primary,
+  },
+  back: {
+    marginLeft: 16,
+    marginTop: 8,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.background.elevated,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconWrap: {
+    alignSelf: 'center',
+    marginTop: 28,
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: colors.background.secondary,
+    backgroundColor: colors.background.elevated,
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'center',
-    marginTop: 8,
-    marginBottom: 20,
   },
-  subtitle: {
-    color: colors.neutral.secondary,
-    fontSize: 15,
-    lineHeight: 22,
-    fontFamily: fontFamilies.signikaLight,
-    fontWeight: '300',
-    textAlign: 'center',
+  mark: {
+    width: 28,
+    height: 28,
+  },
+  title: {
+    marginTop: 22,
     marginBottom: 28,
+    paddingHorizontal: 20,
+    color: colors.neutral.primary,
+    fontSize: 32,
+    lineHeight: 38,
+    fontFamily: fontFamilies.signikaMedium,
   },
   errorText: {
     color: colors.states.error,
     fontSize: 14,
     lineHeight: 20,
-    marginBottom: 16,
+    marginTop: 14,
+    paddingHorizontal: 20,
     textAlign: 'center',
+    fontFamily: fontFamilies.signikaRegular,
   },
-  submitBtn: {
-    marginTop: 8,
+  errorSlot: {
+    height: 20,
+    marginTop: 14,
+  },
+  pressed: {
+    opacity: 0.82,
+  },
+  submitting: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.overlay.black55,
   },
 });

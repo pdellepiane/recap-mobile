@@ -38,6 +38,14 @@ export type EventMediaListResponse = {
   error: string | null;
 };
 
+/** GET /api/events/:id/media/:mediaId */
+export type EventMediaItemResponse = {
+  data: EventMediaApiItem | null;
+  status: boolean;
+  errors: unknown;
+  error: string | null;
+};
+
 /** POST /api/events/:id/media multipart fields. */
 export type EventMediaUploadParams = {
   /** Local file URI (React Native / Expo asset). */
@@ -83,9 +91,13 @@ export type EventMediaLikeResponse = {
   error: string | null;
 };
 
-/** DELETE /api/events/:id/media/:mediaId */
+/**
+ * DELETE /api/events/:id/media/:mediaId — soft-delete.
+ * Hosts may delete any event media; guests only media they uploaded.
+ * S3 object is kept; API sets `deleted_at` on the record.
+ */
 export type EventMediaDeleteResponse = {
-  data?: unknown;
+  data: unknown[];
   status: boolean;
   errors?: unknown;
   error?: string | null;
@@ -97,4 +109,13 @@ export type EventMediaSearchResponse = {
   status: boolean;
   errors: unknown;
   error: string | null;
+};
+
+/** POST /api/events/:id/photos/export — host zip export emailed with a time-limited link. */
+export type EventPhotosExportResponse = {
+  status: boolean;
+  data?: unknown;
+  errors?: unknown;
+  error?: string | null;
+  message?: string;
 };
