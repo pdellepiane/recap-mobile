@@ -731,6 +731,7 @@ export class EventRepository {
     eventId: string,
     personId: string,
     intoPersonId: string,
+    photoId?: string | null,
   ): Promise<AlbumPerson | null> {
     const intoId = Number(intoPersonId);
     if (!Number.isFinite(intoId)) {
@@ -738,7 +739,7 @@ export class EventRepository {
     }
     const body: EventPersonMergeBody = { into_person_id: intoId };
     if (useAlbumPeopleFixtures) {
-      return mergeMockAlbumPeople(eventId, personId, intoPersonId);
+      return mergeMockAlbumPeople(eventId, personId, intoPersonId, photoId);
     }
     try {
       const res = await this.api.post<EventPersonResponse>(

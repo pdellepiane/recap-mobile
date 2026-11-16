@@ -1,7 +1,7 @@
 import { formatAlbumVideoDuration } from '../../../data/eventAlbum';
 import { colors } from '@/src/ui';
-import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { memo, useEffect, useRef } from 'react';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 type Props = {
@@ -26,19 +26,31 @@ export const EventDetailAlbumVideoBadge = memo(function EventDetailAlbumVideoBad
   );
 });
 
-/** Large centered play glyph (placeholder while a video thumbnail is not ready). */
-export function EventDetailAlbumVideoPlaceholder({ label }: { label?: string }) {
+/** Pulsing play glyph while the server is still building the video poster. */
+export function EventDetailAlbumVideoPlaceholder() {
+  const pulse = useRef(new Animated.Value(0.4)).current;
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.4, duration: 700, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
+
   return (
     <View style={styles.placeholder} pointerEvents="none">
-      <View style={styles.placeholderCircle}>
+      <Animated.View style={[styles.placeholderCircle, { opacity: pulse }]}>
         <Svg width={22} height={22} viewBox="0 0 10 10">
           <Path
             d="M2 1.2v7.6c0 .5.5.8.9.5l6-3.8c.4-.2.4-.8 0-1L2.9.7C2.5.4 2 .7 2 1.2z"
             fill={colors.neutral.primary}
           />
         </Svg>
-      </View>
-      {label ? <Text style={styles.placeholderLabel}>{label}</Text> : null}
+      </Animated.View>
     </View>
   );
 }
@@ -76,10 +88,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingLeft: 3,
     backgroundColor: colors.overlay.black55,
-  },
-  placeholderLabel: {
-    color: colors.neutral.primary,
-    fontSize: 12,
-    fontWeight: '600',
   },
 });

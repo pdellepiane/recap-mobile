@@ -1,14 +1,55 @@
 import { presentEventMediaBatchUploadResult } from '../../data/eventMediaBatchUploadMessage';
 import { showEventMediaUploadErrorAlert } from '../../data/eventMediaUploadErrorMessage';
+import { setCachedEventAlbumPhoto } from '../../data/eventAlbumPhotoCache';
 import { markEventAlbumNeedsRefresh } from '../../data/pendingEventAlbumPhoto';
 import analytics from '@/src/core/analytics';
 import { eventRepository } from '@/src/core/di/container';
 import { useMountedRef } from '@/src/core/hooks/useMountedRef';
+import type { AlbumPhoto } from '@/src/features/event-detail/data/eventAlbum';
+import type { FetchEventMediaResult } from '@/src/features/events/data/repositories/EventRepository';
 import type { EventMediaUploadSource } from '@/src/features/events/data/prepareEventMediaUploadFile';
 import { useTranslation } from '@/src/i18n';
 import { showSuccessToast } from '@/src/ui';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
+
+function prependUploadedAlbumPhotos(
+  data: InfiniteData<FetchEventMediaResult, unknown> | undefined,
+  photos: AlbumPhoto[],
+): InfiniteData<FetchEventMediaResult, unknown> | undefined {
+  if (photos.length === 0) {
+    return data;
+  }
+  if (!data || data.pages.length === 0) {
+    return {
+      pageParams: [1],
+      pages: [{ items: photos, hasMore: false, currentPage: 1, total: photos.length }],
+    };
+  }
+  const known = new Set(data.pages.flatMap((page) => page.items.map((photo) => photo.id)));
+  const fresh = photos.filter((photo) => !known.has(photo.id));
+  const pages = data.pages.map((page) => ({
+    ...page,
+    items: page.items.map((photo) => {
+      const uploaded = photos.find((item) => item.id === photo.id);
+      if (!uploaded) {
+        return photo;
+      }
+      return {
+        ...photo,
+        thumbnailUri: uploaded.thumbnailUri ?? photo.thumbnailUri,
+        mediaType: uploaded.mediaType ?? photo.mediaType,
+        durationSeconds: uploaded.durationSeconds ?? photo.durationSeconds,
+        processingStatus: uploaded.processingStatus ?? photo.processingStatus,
+      };
+    }),
+  }));
+  const [first, ...rest] = pages;
+  return {
+    ...data,
+    pages: [{ ...first, items: [...fresh, ...first.items] }, ...rest],
+  };
+}
 
 export type EventMediaBatchUploadState = {
   total: number;
@@ -50,6 +91,14 @@ export function useEventMediaBatchUpload(eventId: string) {
           }
         });
         if (result.uploaded > 0) {
+          const uploadedPhotos = result.outcomes.flatMap((outcome) =>
+            outcome.photo ? [outcome.photo] : [],
+          );
+          uploadedPhotos.forEach((photo) => setCachedEventAlbumPhoto(eventId, photo));
+          queryClient.setQueryData<InfiniteData<FetchEventMediaResult, unknown>>(
+            ['event', eventId, 'album'],
+            (current) => prependUploadedAlbumPhotos(current, uploadedPhotos),
+          );
           markEventAlbumNeedsRefresh(eventId);
           void queryClient.invalidateQueries({ queryKey: ['event', eventId, 'album'] });
           void queryClient.invalidateQueries({ queryKey: ['event', eventId, 'recap'] });

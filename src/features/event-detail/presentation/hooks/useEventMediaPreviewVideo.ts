@@ -5,7 +5,6 @@ import {
   formatDraftBytes,
   type EventMediaDraftItem,
 } from '../../data/eventMediaDraft';
-import { waitForVideoPlayerReady } from '../../data/eventVideoTrim';
 import type { TrimEdge, TrimRange } from './useVideoTrimTimeline';
 import { useEvent, useEventListener } from 'expo';
 import { useVideoPlayer, type VideoThumbnail } from 'expo-video';
@@ -43,7 +42,10 @@ export function useEventMediaPreviewVideo({
     item.durationMs ? draftVideoInitialRange(item, item.durationMs) : null,
   );
   const [currentMs, setCurrentMs] = useState(range?.startMs ?? 0);
-  const [thumbnails, setThumbnails] = useState<VideoThumbnail[]>([]);
+  const [poster, setPoster] = useState<VideoThumbnail | null>(item.thumbnail ?? null);
+  const [thumbnails, setThumbnails] = useState<VideoThumbnail[]>(
+    item.thumbnail ? [item.thumbnail] : [],
+  );
   const [trackWidth, setTrackWidth] = useState(0);
   const rangeRef = useRef<TrimRange | null>(range);
   const draggingRef = useRef(false);
@@ -85,30 +87,58 @@ export function useEventMediaPreviewVideo({
     }
   }, [locked, player]);
 
+  useEffect(() => {
+    if (!item.thumbnail) {
+      return;
+    }
+    setPoster(item.thumbnail);
+    setThumbnails((current) => (current.length > 1 ? current : [item.thumbnail!]));
+  }, [item.thumbnail]);
+
+  // First frame as soon as the file can be read, so the stage and the track are not gray.
+  useEffect(() => {
+    let cancelled = false;
+    void player
+      .generateThumbnailsAsync([0], { maxWidth: 720 })
+      .then((frames) => {
+        const frame = frames[0];
+        if (cancelled || !frame) {
+          return;
+        }
+        setPoster(frame);
+        setThumbnails((current) => (current.length > 1 ? current : [frame]));
+      })
+      .catch(() => {
+        // The filmstrip can stay on the first frame.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [player]);
+
   // Filmstrip frames once size and duration are known.
   useEffect(() => {
-    if (status !== 'readyToPlay' || trackWidth <= 0 || durationMs <= 0) {
+    if (trackWidth <= 0 || durationMs <= 0) {
       return undefined;
     }
     let cancelled = false;
     const count = Math.max(4, Math.min(14, Math.round(trackWidth / THUMB_TARGET_PX)));
     const step = durationMs / 1000 / count;
     const times = Array.from({ length: count }, (_, i) => Math.max(0, step * i + step / 2));
-    void (async () => {
-      try {
-        await waitForVideoPlayerReady(player);
-        const frames = await player.generateThumbnailsAsync(times, { maxWidth: 160 });
-        if (!cancelled) {
+    void player
+      .generateThumbnailsAsync(times, { maxWidth: 120 })
+      .then((frames) => {
+        if (!cancelled && frames.length > 0) {
           setThumbnails(frames);
         }
-      } catch {
-        // Plain track; trimming still works.
-      }
-    })();
+      })
+      .catch(() => {
+        // The first frame already covers the track.
+      });
     return () => {
       cancelled = true;
     };
-  }, [durationMs, player, status, trackWidth]);
+  }, [durationMs, player, trackWidth]);
 
   // Loop inside the selected range.
   useEventListener(player, 'timeUpdate', ({ currentTime }) => {
@@ -194,7 +224,7 @@ export function useEventMediaPreviewVideo({
 
   const ready = status === 'readyToPlay' && range != null && durationMs > 0;
   const selectedMs = range ? range.endMs - range.startMs : 0;
-  // Upload size after compression (≤ 720p, ~3 Mbps), never more than the source share.
+  // Upload size after compression (≤ 720p, ~1.2 Mbps), never more than the source share.
   const sourceShareBytes =
     item.fileSize && durationMs > 0 ? (item.fileSize * selectedMs) / durationMs : 0;
   const compressedBytes = (selectedMs / 1000) * EVENT_VIDEO_COMPRESSED_BYTES_PER_SECOND;
@@ -212,6 +242,7 @@ export function useEventMediaPreviewVideo({
 
   return {
     player,
+    poster,
     isPlaying,
     ready,
     range,

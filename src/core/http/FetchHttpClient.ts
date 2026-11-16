@@ -53,7 +53,11 @@ export class FetchHttpClient implements HttpClient {
     init: { auth?: FetchOpts['auth'] },
     jsonBody: boolean,
   ): Promise<Record<string, string>> {
-    const headers: Record<string, string> = { Accept: 'application/json' };
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      // Opt in to video and challenge_video on media, media detail, challenges, and recap.
+      'X-Client-Features': 'video',
+    };
     if (jsonBody) {
       headers['Content-Type'] = 'application/json';
     }

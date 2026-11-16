@@ -18,7 +18,7 @@ import type { EventMediaUploadSource } from '@/src/features/events/data/prepareE
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, BackHandler } from 'react-native';
+import { BackHandler } from 'react-native';
 
 export type EventMediaTrimProgress = { done: number; total: number };
 
@@ -129,27 +129,21 @@ export function useEventMediaPreviewScreen(eventId: string) {
               cutCount += 1;
             }
           } catch (error) {
-            if (!range) {
-              // Nothing to cut: upload the original rather than block the user.
+            // The installed native trimmer can reject a cut. Upload the whole file instead
+            // of blocking; a rebuilt app applies the trim.
+            console.warn(
+              '[eventMediaPreview] video trim failed, uploading the whole file',
+              error,
+            );
+            try {
+              processedUris.set(item.id, await compressEventVideo(item.uri, null));
+            } catch (fallbackError) {
               console.warn(
                 '[eventMediaPreview] video compression failed, uploading original',
-                error,
+                fallbackError,
               );
               processedUris.set(item.id, item.uri);
-              if (mountedRef.current) {
-                setTrimProgress({ done: index + 1, total: videos.length });
-              }
-              continue;
             }
-            if (mountedRef.current) {
-              setSelectedId(item.id);
-              Alert.alert(
-                t('eventDetail.mediaPreviewTrimErrorTitle'),
-                t('eventDetail.mediaPreviewTrimError'),
-                [{ text: t('common.ok') }],
-              );
-            }
-            return;
           }
           if (mountedRef.current) {
             setTrimProgress({ done: index + 1, total: videos.length });
@@ -183,7 +177,7 @@ export function useEventMediaPreviewScreen(eventId: string) {
         setTrimProgress(null);
       }
     }
-  }, [dismissToEventDetail, eventId, items, mountedRef, t, uploadMediaBatch]);
+  }, [dismissToEventDetail, eventId, items, mountedRef, uploadMediaBatch]);
 
   const onClose = useCallback(() => {
     if (busyRef.current) {

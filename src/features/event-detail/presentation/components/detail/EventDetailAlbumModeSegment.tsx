@@ -28,19 +28,12 @@ export function EventDetailAlbumModeSegment({
         selected={value === 'photos'}
         onPress={() => onChange('photos')}
       />
-      <View>
-        <SegmentPill
-          label={peopleLabel}
-          icon="people-outline"
-          selected={value === 'people'}
-          onPress={() => onChange('people')}
-        />
-        {value !== 'people' ? (
-          <View style={styles.badge} pointerEvents="none">
-            <Text style={styles.badgeText}>{peopleBadge}</Text>
-          </View>
-        ) : null}
-      </View>
+      <SegmentPill
+        label={peopleLabel}
+        icon="people-outline"
+        selected={value === 'people'}
+        onPress={() => onChange('people')}
+      />
     </View>
   );
 }
@@ -114,25 +107,10 @@ const styles = StyleSheet.create({
   label: {
     color: colors.neutral.primary,
     fontFamily: fontFamilies.signikaSemiBold,
-    fontSize: 16,
+    fontSize: 14,
     lineHeight: 20,
   },
   labelSelected: {
     color: colors.neutral.onLime,
-  },
-  badge: {
-    position: 'absolute',
-    top: -8,
-    right: -6,
-    backgroundColor: colors.brand[500],
-    borderRadius: 10,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-  },
-  badgeText: {
-    color: colors.neutral.primary,
-    fontFamily: fontFamilies.signikaSemiBold,
-    fontSize: 11,
-    lineHeight: 14,
   },
 });

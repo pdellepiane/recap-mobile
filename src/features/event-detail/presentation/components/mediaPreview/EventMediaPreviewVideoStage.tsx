@@ -1,10 +1,13 @@
 import { colors } from '@/src/ui';
-import { VideoView, type VideoPlayer } from 'expo-video';
+import { Image } from 'expo-image';
+import { VideoView, type VideoPlayer, type VideoThumbnail } from 'expo-video';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 type Props = {
   player: VideoPlayer;
+  /** First frame shown until the player paints, so the stage is not gray. */
+  poster?: VideoThumbnail | null;
   /** File and range loaded; otherwise a spinner is shown. */
   ready: boolean;
   isPlaying: boolean;
@@ -18,6 +21,7 @@ type Props = {
 /** Full-screen video; tap toggles play, big play button while paused. */
 export function EventMediaPreviewVideoStage({
   player,
+  poster,
   ready,
   isPlaying,
   locked,
@@ -39,6 +43,14 @@ export function EventMediaPreviewVideoStage({
         nativeControls={false}
         allowsPictureInPicture={false}
       />
+      {poster && !ready ? (
+        <Image
+          source={poster}
+          style={StyleSheet.absoluteFill}
+          contentFit="contain"
+          pointerEvents="none"
+        />
+      ) : null}
       {!ready ? (
         <View style={styles.center} pointerEvents="none">
           <ActivityIndicator size="large" color={colors.neutral.primary} />

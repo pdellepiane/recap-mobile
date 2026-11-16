@@ -1,8 +1,10 @@
+import { mapEventMediaApiItemToAlbumPhoto } from './eventMediaMap';
 import {
   EVENT_MEDIA_BATCH_MAX_FILES,
   EVENT_MEDIA_BATCH_MAX_TOTAL_BYTES,
   type PreparedEventMediaFile,
 } from './prepareEventMediaUploadFile';
+import type { AlbumPhoto } from '@/src/features/event-detail/data/eventAlbum';
 import type {
   EventMediaBatchApiItem,
   EventMediaBatchErrorCode,
@@ -27,6 +29,8 @@ export type EventMediaUploadOutcome = {
   index: number;
   ok: boolean;
   mediaId?: number;
+  /** Album row from `media`, including `thumbnail_path` when the batch response sent it. */
+  photo?: AlbumPhoto;
   errorCode?: EventMediaUploadErrorCode;
   /** Server message when present (already localized by the API). */
   errorMessage?: string;
@@ -119,7 +123,8 @@ export function outcomesFromBatchItems(
     }
     const mediaId = item.media?.id;
     if (item.status === 'ok' && typeof mediaId === 'number') {
-      return { index: entry.index, ok: true, mediaId };
+      const photo = item.media ? mapEventMediaApiItemToAlbumPhoto(item.media) : null;
+      return { index: entry.index, ok: true, mediaId, ...(photo ? { photo } : {}) };
     }
     const message = item.error?.message?.trim();
     return {

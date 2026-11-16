@@ -1,4 +1,5 @@
 import type { AlbumPerson } from '../../../data/eventAlbumPeople';
+import { setCachedEventAlbumPhoto } from '../../../data/eventAlbumPhotoCache';
 import { useEventDetailAlbumPeople } from '../../hooks/useEventDetailAlbumPeople';
 import { EventDetailAlbumPersonCard } from './EventDetailAlbumPersonCard';
 import {
@@ -44,6 +45,57 @@ export const EventDetailAlbumPeople = memo(function EventDetailAlbumPeople({
     (count: number) => t('eventDetail.albumPeoplePhotoCount', { count }),
     [t],
   );
+  const onPersonPhotoPress = useCallback(
+    (photoId: string) => {
+      const photo = screen.openedPhotos.find((item) => item.id === photoId);
+      if (photo) {
+        setCachedEventAlbumPhoto(eventId, photo);
+      }
+      onAlbumPhotoPress?.(photoId);
+    },
+    [eventId, onAlbumPhotoPress, screen.openedPhotos],
+  );
+  const gridPeople = isOrganizer ? screen.people : screen.visiblePeople;
+
+  const sheets = (
+    <>
+      <EventDetailAlbumPersonMenuSheet
+        person={screen.menuPerson}
+        visible={screen.menuVisible}
+        displayName={screen.menuPerson ? displayName(screen.menuPerson) : ''}
+        photosLabel={screen.menuPerson ? photosLabel(screen.menuPerson.photosCount) : ''}
+        editLabel={t('eventDetail.albumPeopleEditName')}
+        hideLabel={t(
+          screen.menuPerson?.isHidden
+            ? 'eventDetail.albumPeopleShow'
+            : 'eventDetail.albumPeopleHide',
+        )}
+        cancelLabel={t('eventDetail.albumPeopleCancel')}
+        onClose={screen.onCloseMenu}
+        onEditName={screen.onEditName}
+        onToggleHidden={screen.onToggleHidden}
+      />
+      <EventDetailAlbumPersonRenameSheet
+        visible={screen.renameOpen}
+        title={t('eventDetail.albumPeopleEditName')}
+        value={screen.renameDraft}
+        saveLabel={t('eventDetail.albumPeopleSave')}
+        closeLabel={t('common.close')}
+        saving={screen.saving}
+        onChange={screen.setRenameDraft}
+        onClose={screen.onCloseRename}
+        onSave={screen.onSaveName}
+      />
+      <EventDetailAlbumPersonMergeSheet
+        visible={screen.mergeOpen}
+        title={t('eventDetail.albumPeopleMergeTitle')}
+        people={screen.mergeTargets}
+        unnamedLabel={t('eventDetail.albumPeopleUnnamed')}
+        onClose={screen.onCloseMerge}
+        onSelect={screen.onMergeInto}
+      />
+    </>
+  );
 
   if (screen.openedPerson) {
     const person = screen.openedPerson;
@@ -74,118 +126,50 @@ export const EventDetailAlbumPeople = memo(function EventDetailAlbumPeople({
                 key={photo.id}
                 photo={photo}
                 width={photoW}
-                onAlbumPhotoPress={onAlbumPhotoPress}
+                onAlbumPhotoPress={onPersonPhotoPress}
                 onAlbumPhotoLike={onAlbumPhotoLike}
+                assignLabel={isOrganizer ? t('eventDetail.albumPeopleMerge') : undefined}
+                onAssignPerson={isOrganizer ? () => screen.onOpenMerge(photo.id) : undefined}
               />
             ))}
           </View>
         )}
+        {sheets}
       </View>
     );
   }
 
   return (
     <View>
-      <Text style={styles.sectionTitle}>{t('eventDetail.albumPeopleTitle')}</Text>
-      <Text style={styles.sectionSubtitle}>{t('eventDetail.albumPeopleSubtitle')}</Text>
       {screen.isLoading ? (
         <View style={styles.loading}>
           <Spinner />
         </View>
-      ) : screen.visiblePeople.length === 0 && screen.hiddenPeople.length === 0 ? (
+      ) : gridPeople.length === 0 ? (
         <Text style={styles.empty}>{t('eventDetail.albumPeopleEmpty')}</Text>
       ) : (
-        <>
-          <View style={styles.grid}>
-            {screen.visiblePeople.map((person) => (
-              <EventDetailAlbumPersonCard
-                key={person.id}
-                person={person}
-                width={cardW}
-                displayName={displayName(person)}
-                photosLabel={photosLabel(person.photosCount)}
-                menuA11y={t('eventDetail.albumPeopleMenuA11y')}
-                onPress={() => screen.onOpenPerson(person)}
-                onMenuPress={isOrganizer ? () => screen.onOpenMenu(person) : undefined}
-              />
-            ))}
-          </View>
-          {screen.hiddenPeople.length > 0 ? (
-            <View style={styles.hiddenBlock}>
-              <View style={styles.hiddenTitleRow}>
-                <Ionicons name="lock-closed" size={16} color={colors.neutral.primary} />
-                <Text style={styles.hiddenTitle}>{t('eventDetail.albumPeopleHiddenTitle')}</Text>
-              </View>
-              <Text style={styles.sectionSubtitle}>{t('eventDetail.albumPeopleHiddenSubtitle')}</Text>
-              <View style={styles.grid}>
-                {screen.hiddenPeople.map((person) => (
-                  <EventDetailAlbumPersonCard
-                    key={person.id}
-                    person={person}
-                    width={cardW}
-                    displayName={displayName(person)}
-                    photosLabel={photosLabel(person.photosCount)}
-                    menuA11y={t('eventDetail.albumPeopleMenuA11y')}
-                    blurred
-                    onPress={() => screen.onOpenPerson(person)}
-                    onMenuPress={() => screen.onOpenMenu(person)}
-                  />
-                ))}
-              </View>
-            </View>
-          ) : null}
-        </>
+        <View style={styles.grid}>
+          {gridPeople.map((person) => (
+            <EventDetailAlbumPersonCard
+              key={person.id}
+              person={person}
+              width={cardW}
+              displayName={displayName(person)}
+              photosLabel={photosLabel(person.photosCount)}
+              menuA11y={t('eventDetail.albumPeopleMenuA11y')}
+              hidden={isOrganizer && person.isHidden}
+              onPress={() => screen.onOpenPerson(person)}
+              onMenuPress={isOrganizer ? () => screen.onOpenMenu(person) : undefined}
+            />
+          ))}
+        </View>
       )}
-
-      <EventDetailAlbumPersonMenuSheet
-        person={screen.menuPerson}
-        visible={screen.menuVisible}
-        displayName={screen.menuPerson ? displayName(screen.menuPerson) : ''}
-        photosLabel={screen.menuPerson ? photosLabel(screen.menuPerson.photosCount) : ''}
-        editLabel={t('eventDetail.albumPeopleEditName')}
-        hideLabel={t(
-          screen.menuPerson?.isHidden
-            ? 'eventDetail.albumPeopleShow'
-            : 'eventDetail.albumPeopleHide',
-        )}
-        mergeLabel={t('eventDetail.albumPeopleMerge')}
-        cancelLabel={t('eventDetail.albumPeopleCancel')}
-        onClose={screen.onCloseMenu}
-        onEditName={screen.onEditName}
-        onToggleHidden={screen.onToggleHidden}
-        onMerge={screen.onOpenMerge}
-      />
-      <EventDetailAlbumPersonRenameSheet
-        visible={screen.renameOpen}
-        title={t('eventDetail.albumPeopleEditName')}
-        value={screen.renameDraft}
-        saveLabel={t('eventDetail.albumPeopleSave')}
-        closeLabel={t('common.close')}
-        saving={screen.saving}
-        onChange={screen.setRenameDraft}
-        onClose={screen.onCloseRename}
-        onSave={screen.onSaveName}
-      />
-      <EventDetailAlbumPersonMergeSheet
-        visible={screen.mergeOpen}
-        title={t('eventDetail.albumPeopleMergeTitle')}
-        people={screen.mergeTargets}
-        unnamedLabel={t('eventDetail.albumPeopleUnnamed')}
-        onClose={screen.onCloseMerge}
-        onSelect={screen.onMergeInto}
-      />
+      {sheets}
     </View>
   );
 });
 
 const styles = StyleSheet.create({
-  sectionTitle: {
-    color: colors.neutral.primary,
-    fontFamily: fontFamilies.signikaBold,
-    fontSize: 22,
-    lineHeight: 28,
-    marginBottom: 4,
-  },
   sectionSubtitle: {
     color: colors.neutral.secondary,
     fontFamily: fontFamilies.signikaRegular,
@@ -197,21 +181,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: GAP,
-  },
-  hiddenBlock: {
-    marginTop: 22,
-  },
-  hiddenTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 4,
-  },
-  hiddenTitle: {
-    color: colors.neutral.primary,
-    fontFamily: fontFamilies.signikaSemiBold,
-    fontSize: 18,
-    lineHeight: 24,
   },
   loading: {
     paddingVertical: 28,

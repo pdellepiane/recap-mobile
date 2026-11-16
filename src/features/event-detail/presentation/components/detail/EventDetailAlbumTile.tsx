@@ -6,6 +6,7 @@ import {
 import { images } from '@/src/assets/images';
 import { useTranslation } from '@/src/i18n';
 import { appendRemoteImageEpoch, AppImage, colors, useRemoteImageCacheEpoch } from '@/src/ui';
+import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { memo, useCallback, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -20,6 +21,9 @@ type Props = {
   marginBottom?: number;
   onAlbumPhotoLike?: (photoId: string) => void;
   onAlbumPhotoPress?: (photoId: string) => void;
+  /** Host assigns this photo's person to the correct person. */
+  assignLabel?: string;
+  onAssignPerson?: () => void;
 };
 
 export const EventDetailAlbumTile = memo(function EventDetailAlbumTile({
@@ -29,6 +33,8 @@ export const EventDetailAlbumTile = memo(function EventDetailAlbumTile({
   marginBottom = COL_GAP,
   onAlbumPhotoLike,
   onAlbumPhotoPress,
+  assignLabel,
+  onAssignPerson,
 }: Props) {
   const { t } = useTranslation();
   const mediaCacheEpoch = useRemoteImageCacheEpoch();
@@ -90,13 +96,22 @@ export const EventDetailAlbumTile = memo(function EventDetailAlbumTile({
           />
         ) : (
           <View style={tileImageStyle}>
-            <EventDetailAlbumVideoPlaceholder label={t('eventDetail.videoProcessing')} />
+            <EventDetailAlbumVideoPlaceholder />
           </View>
         )}
-        {isVideo && photoUri ? (
-          <EventDetailAlbumVideoBadge durationSeconds={photo.durationSeconds} />
-        ) : null}
+        {isVideo ? <EventDetailAlbumVideoBadge durationSeconds={photo.durationSeconds} /> : null}
       </Pressable>
+      {onAssignPerson ? (
+        <Pressable
+          style={styles.assign}
+          onPress={onAssignPerson}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={assignLabel}
+        >
+          <Ionicons name="person-add-outline" size={18} color={colors.neutral.primary} />
+        </Pressable>
+      ) : null}
       <View style={styles.tileOverlay} pointerEvents="box-none">
         <View style={styles.tileMetaRow} pointerEvents="box-none">
           <View style={styles.author} pointerEvents="none">
@@ -158,6 +173,17 @@ const styles = StyleSheet.create({
   },
   tileImage: {
     backgroundColor: colors.background.tertiary,
+  },
+  assign: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.overlay.black55,
   },
   tileOverlay: {
     position: 'absolute',

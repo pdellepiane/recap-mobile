@@ -12,12 +12,10 @@ type MenuProps = {
   photosLabel: string;
   editLabel: string;
   hideLabel: string;
-  mergeLabel: string;
   cancelLabel: string;
   onClose: () => void;
   onEditName: () => void;
   onToggleHidden: () => void;
-  onMerge: () => void;
 };
 
 export const EventDetailAlbumPersonMenuSheet = memo(function EventDetailAlbumPersonMenuSheet({
@@ -27,12 +25,10 @@ export const EventDetailAlbumPersonMenuSheet = memo(function EventDetailAlbumPer
   photosLabel,
   editLabel,
   hideLabel,
-  mergeLabel,
   cancelLabel,
   onClose,
   onEditName,
   onToggleHidden,
-  onMerge,
 }: MenuProps) {
   return (
     <SlideUpBottomModal visible={visible} onRequestClose={onClose} sheetStyle={styles.sheet}>
@@ -53,7 +49,6 @@ export const EventDetailAlbumPersonMenuSheet = memo(function EventDetailAlbumPer
       ) : null}
       <MenuRow icon="pencil-outline" label={editLabel} onPress={onEditName} />
       <MenuRow icon="eye-off-outline" label={hideLabel} onPress={onToggleHidden} />
-      <MenuRow icon="git-merge-outline" label={mergeLabel} onPress={onMerge} />
       <MenuRow icon="trash-outline" label={cancelLabel} onPress={onClose} destructive />
     </SlideUpBottomModal>
   );
@@ -103,7 +98,12 @@ export const EventDetailAlbumPersonRenameSheet = memo(function EventDetailAlbumP
   onSave,
 }: RenameProps) {
   return (
-    <SlideUpBottomModal visible={visible} onRequestClose={onClose} sheetStyle={styles.sheet}>
+    <SlideUpBottomModal
+      visible={visible}
+      onRequestClose={onClose}
+      avoidKeyboard
+      sheetStyle={styles.renameSheet}
+    >
       <View style={styles.renameHeader}>
         <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={closeLabel}>
           <Ionicons name="close" size={22} color={colors.neutral.primary} />
@@ -194,6 +194,14 @@ export const EventDetailAlbumPersonMergeSheet = memo(function EventDetailAlbumPe
 });
 
 const styles = StyleSheet.create({
+  renameSheet: {
+    backgroundColor: colors.background.secondary,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingHorizontal: 20,
+    paddingTop: 22,
+    paddingBottom: 20,
+  },
   sheet: {
     backgroundColor: colors.background.secondary,
     borderTopLeftRadius: 24,

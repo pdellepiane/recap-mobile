@@ -1,5 +1,5 @@
 import { EventDetailTab } from '../../../../navigation/eventDetailTabs';
-import type { AlbumPhoto } from '../../data/eventAlbum';
+import { isAlbumVideo, type AlbumPhoto } from '../../data/eventAlbum';
 import { cacheEventAlbumPhotos, setCachedEventAlbumPhoto } from '../../data/eventAlbumPhotoCache';
 import { reapplyFinishedPhotoLikes } from '../../data/finishedChallengeResults';
 import {
@@ -48,6 +48,43 @@ function mergeAlbumPhotos(current: AlbumPhoto[], incoming: AlbumPhoto[]): AlbumP
     }
   }
   return next;
+}
+
+function videoAwaitingPoster(photo: AlbumPhoto): boolean {
+  if (!isAlbumVideo(photo) || photo.thumbnailUri) {
+    return false;
+  }
+  const status = photo.processingStatus?.trim().toLowerCase();
+  return status !== 'ready' && status !== 'failed' && status !== 'error';
+}
+
+/** Copies poster and processing fields from a fresh page onto photos already in the cache. */
+function applyAlbumPhotoUpdates(
+  data: InfiniteData<FetchEventMediaResult, unknown> | undefined,
+  updates: AlbumPhoto[],
+): InfiniteData<FetchEventMediaResult, unknown> | undefined {
+  if (!data || updates.length === 0) {
+    return data;
+  }
+  const byId = new Map(updates.map((photo) => [photo.id, photo]));
+  let changed = false;
+  const pages = data.pages.map((page) => ({
+    ...page,
+    items: page.items.map((photo) => {
+      const next = byId.get(photo.id);
+      if (!next) {
+        return photo;
+      }
+      const thumbnailUri = next.thumbnailUri ?? photo.thumbnailUri;
+      const processingStatus = next.processingStatus ?? photo.processingStatus;
+      if (thumbnailUri === photo.thumbnailUri && processingStatus === photo.processingStatus) {
+        return photo;
+      }
+      changed = true;
+      return { ...photo, thumbnailUri, processingStatus };
+    }),
+  }));
+  return changed ? { ...data, pages } : data;
 }
 
 function eventAlbumQueryKey(eventId: string) {
@@ -111,8 +148,23 @@ export function useEventDetailAlbum({
   const albumQueryKey = useMemo(() => eventAlbumQueryKey(eventId), [eventId]);
   const albumQuery = useInfiniteQuery({
     queryKey: albumQueryKey,
-    queryFn: ({ pageParam, signal }) =>
-      eventRepository.fetchEventMedia(eventId, { page: pageParam }, { signal }),
+    queryFn: async ({ pageParam, signal }) => {
+      const page = await eventRepository.fetchEventMedia(eventId, { page: pageParam }, { signal });
+      const cached = queryClient.getQueryData<InfiniteData<FetchEventMediaResult, unknown>>(albumQueryKey);
+      const previous = new Map(
+        cached?.pages.flatMap((entry) => entry.items).map((photo) => [photo.id, photo] as const) ?? [],
+      );
+      return {
+        ...page,
+        items: page.items.map((photo) => {
+          const prior = previous.get(photo.id);
+          if (!prior?.thumbnailUri || photo.thumbnailUri) {
+            return photo;
+          }
+          return { ...photo, thumbnailUri: prior.thumbnailUri };
+        }),
+      };
+    },
     initialPageParam: 1,
     enabled: activeTab === EventDetailTab.Album && Boolean(event?.id),
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.currentPage + 1 : undefined),
@@ -159,6 +211,45 @@ export function useEventDetailAlbum({
     cacheEventAlbumPhotos(eventId, remoteAlbumPhotos);
     reapplyFinishedPhotoLikes(eventId);
   }, [eventId, remoteAlbumPhotos]);
+
+  const awaitingVideoPoster = remoteAlbumPhotos.some(videoAwaitingPoster);
+  useEffect(() => {
+    if (!eventId || activeTab !== EventDetailTab.Album || !awaitingVideoPoster) {
+      return undefined;
+    }
+    let cancelled = false;
+    let attempts = 0;
+    const poll = () => {
+      attempts += 1;
+      void eventRepository
+        .fetchEventMedia(eventId, { page: 1 })
+        .then((page) => {
+          if (cancelled) {
+            return;
+          }
+          queryClient.setQueryData<InfiniteData<FetchEventMediaResult, unknown>>(
+            albumQueryKey,
+            (current) => applyAlbumPhotoUpdates(current, page.items),
+          );
+        })
+        .catch((error: unknown) => {
+          if (!isAbortError(error)) {
+            return;
+          }
+        });
+    };
+    const timer = setInterval(() => {
+      if (attempts >= 20) {
+        clearInterval(timer);
+        return;
+      }
+      poll();
+    }, 4000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [activeTab, albumQueryKey, awaitingVideoPoster, eventId, queryClient]);
 
   useEffect(() => {
     if (

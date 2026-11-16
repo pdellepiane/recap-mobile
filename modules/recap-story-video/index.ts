@@ -51,7 +51,7 @@ export function cancelRecapStoryRecording(): Promise<void> {
 }
 
 /**
- * Re-encodes a local video into a small mp4 at `outputPath` (H.264, short side ≤ 720 px, ~3 Mbps,
+ * Re-encodes a local video into a small mp4 at `outputPath` (H.264, short side ≤ 720 px, ~1.2 Mbps,
  * AAC) and resolves with its file URI. With `endMs > 0` it also cuts `[startMs, endMs]`
  * (frame-accurate). When there is no cut and the source is already ≤ 720p at a low bitrate,
  * nothing is written and it resolves with `inputPath`'s URI.

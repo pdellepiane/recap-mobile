@@ -6,9 +6,10 @@ import { eventRepository } from '@/src/core/di/container';
 import { isAbortError } from '@/src/core/http/isAbortError';
 import type { AlbumPhoto } from '@/src/features/event-detail/data/eventAlbum';
 import { useTranslation } from '@/src/i18n';
-import { showShortUserMessage } from '@/src/ui';
+import { showShortUserMessage, showSuccessToastAfterNavigation } from '@/src/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
+import { Keyboard } from 'react-native';
 
 function peopleQueryKey(eventId: string) {
   return ['event', eventId, 'people'] as const;
@@ -21,6 +22,7 @@ export function useEventDetailAlbumPeople(eventId: string, isOrganizer: boolean)
   const [renameOpen, setRenameOpen] = useState(false);
   const [renameDraft, setRenameDraft] = useState('');
   const [mergeOpen, setMergeOpen] = useState(false);
+  const [assignPhotoId, setAssignPhotoId] = useState<string | null>(null);
   const [openedPerson, setOpenedPerson] = useState<AlbumPerson | null>(null);
 
   const peopleQuery = useQuery({
@@ -62,48 +64,71 @@ export function useEventDetailAlbumPeople(eventId: string, isOrganizer: boolean)
     },
   });
 
-  const refreshPeople = useCallback(async () => {
-    await queryClient.invalidateQueries({ queryKey: peopleQueryKey(eventId) });
-  }, [eventId, queryClient]);
-
   const patchMutation = useMutation({
     mutationFn: (body: { personId: string; name?: string; is_hidden?: boolean }) =>
       eventRepository.patchEventPerson(eventId, body.personId, {
         ...(body.name !== undefined ? { name: body.name } : {}),
         ...(body.is_hidden !== undefined ? { is_hidden: body.is_hidden } : {}),
       }),
-    onSuccess: async (updated) => {
+    onSuccess: async (updated, variables) => {
       if (!updated) {
-        showShortUserMessage(t('eventDetail.albumPeopleSaveError'));
         return;
       }
+      const next: AlbumPerson = {
+        ...updated,
+        ...(variables.name !== undefined ? { name: variables.name } : {}),
+        ...(variables.is_hidden !== undefined ? { isHidden: variables.is_hidden } : {}),
+      };
       setRenameOpen(false);
       setMenuPerson(null);
-      if (openedPerson?.id === updated.id) {
-        setOpenedPerson(updated);
+      if (openedPerson?.id === next.id) {
+        setOpenedPerson(next);
       }
-      await refreshPeople();
+      queryClient.setQueryData<AlbumPerson[]>(peopleQueryKey(eventId), (current) =>
+        (current ?? []).map((person) => (person.id === next.id ? next : person)),
+      );
     },
   });
 
   const mergeMutation = useMutation({
-    mutationFn: (intoPersonId: string) => {
-      if (!menuPerson) {
+    mutationFn: (input: { intoPersonId: string; photoId: string }) => {
+      if (!openedPerson) {
         return Promise.resolve(null);
       }
-      return eventRepository.mergeEventPerson(eventId, menuPerson.id, intoPersonId);
+      return eventRepository.mergeEventPerson(
+        eventId,
+        openedPerson.id,
+        input.intoPersonId,
+        input.photoId,
+      );
     },
-    onSuccess: async (updated) => {
-      if (!updated) {
-        showShortUserMessage(t('eventDetail.albumPeopleMergeError'));
+    onSuccess: (updated, input) => {
+      if (!updated || !openedPerson) {
         return;
       }
-      if (openedPerson && menuPerson && openedPerson.id === menuPerson.id) {
-        setOpenedPerson(updated);
-      }
+      const sourceId = openedPerson.id;
+      queryClient.setQueryData<AlbumPhoto[]>(
+        ['event', eventId, 'people', sourceId, 'media'],
+        (current) => (current ?? []).filter((photo) => photo.id !== input.photoId),
+      );
+      setOpenedPerson((current) =>
+        current && current.id === sourceId
+          ? { ...current, photosCount: Math.max(0, current.photosCount - 1) }
+          : current,
+      );
+      queryClient.setQueryData<AlbumPerson[]>(peopleQueryKey(eventId), (current) =>
+        (current ?? []).map((person) => {
+          if (person.id === sourceId) {
+            return { ...person, photosCount: Math.max(0, person.photosCount - 1) };
+          }
+          if (person.id === input.intoPersonId) {
+            return { ...person, photosCount: person.photosCount + 1 };
+          }
+          return person;
+        }),
+      );
       setMergeOpen(false);
-      setMenuPerson(null);
-      await refreshPeople();
+      setAssignPhotoId(null);
     },
   });
 
@@ -145,35 +170,64 @@ export function useEventDetailAlbumPeople(eventId: string, isOrganizer: boolean)
     if (!menuPerson || patchMutation.isPending) {
       return;
     }
+    const personId = menuPerson.id;
     const name = renameDraft.trim().slice(0, ALBUM_PERSON_NAME_MAX);
-    void patchMutation.mutateAsync({ personId: menuPerson.id, name }).catch((error: unknown) => {
-      if (!isAbortError(error)) {
-        showShortUserMessage(t('eventDetail.albumPeopleSaveError'));
-      }
-    });
+    Keyboard.dismiss();
+    setRenameOpen(false);
+    setMenuPerson(null);
+    void patchMutation.mutateAsync({ personId, name }).then(
+      (updated) => {
+        if (!updated) {
+          showShortUserMessage(t('eventDetail.albumPeopleSaveError'));
+          return;
+        }
+        showSuccessToastAfterNavigation(t('eventDetail.albumPeopleSaveSuccess'));
+      },
+      (error: unknown) => {
+        if (!isAbortError(error)) {
+          showShortUserMessage(t('eventDetail.albumPeopleSaveError'));
+        }
+      },
+    );
   }, [menuPerson, patchMutation, renameDraft, t]);
 
   const onToggleHidden = useCallback(() => {
     if (!menuPerson || patchMutation.isPending) {
       return;
     }
-    void patchMutation
-      .mutateAsync({ personId: menuPerson.id, is_hidden: !menuPerson.isHidden })
-      .catch((error: unknown) => {
-        if (!isAbortError(error)) {
-          showShortUserMessage(t('eventDetail.albumPeopleSaveError'));
+    const personId = menuPerson.id;
+    const isHidden = !menuPerson.isHidden;
+    setMenuPerson(null);
+    void patchMutation.mutateAsync({ personId, is_hidden: isHidden }).then(
+      (updated) => {
+        if (!updated) {
+          showShortUserMessage(t('eventDetail.albumPeopleHideError'));
+          return;
         }
-      });
+        showSuccessToastAfterNavigation(
+          t(isHidden ? 'eventDetail.albumPeopleHiddenSuccess' : 'eventDetail.albumPeopleShownSuccess'),
+        );
+      },
+      (error: unknown) => {
+        if (!isAbortError(error)) {
+          showShortUserMessage(t('eventDetail.albumPeopleHideError'));
+        }
+      },
+    );
   }, [menuPerson, patchMutation, t]);
 
-  const onOpenMerge = useCallback(() => {
-    const others = people.filter((person) => person.id !== menuPerson?.id);
-    if (others.length === 0) {
-      showShortUserMessage(t('eventDetail.albumPeopleMergeEmpty'));
-      return;
-    }
-    setMergeOpen(true);
-  }, [menuPerson?.id, people, t]);
+  const onOpenMerge = useCallback(
+    (photoId: string) => {
+      const others = people.filter((person) => person.id !== openedPerson?.id);
+      if (others.length === 0) {
+        showShortUserMessage(t('eventDetail.albumPeopleMergeEmpty'));
+        return;
+      }
+      setAssignPhotoId(photoId);
+      setMergeOpen(true);
+    },
+    [openedPerson?.id, people, t],
+  );
 
   const onCloseMerge = useCallback(() => {
     if (mergeMutation.isPending) {
@@ -187,22 +241,37 @@ export function useEventDetailAlbumPeople(eventId: string, isOrganizer: boolean)
       if (mergeMutation.isPending) {
         return;
       }
-      void mergeMutation.mutateAsync(intoPersonId).catch((error: unknown) => {
-        if (!isAbortError(error)) {
-          showShortUserMessage(t('eventDetail.albumPeopleMergeError'));
-        }
-      });
+      if (!assignPhotoId) {
+        return;
+      }
+      const photoId = assignPhotoId;
+      setMergeOpen(false);
+      void mergeMutation.mutateAsync({ intoPersonId, photoId }).then(
+        (updated) => {
+          if (!updated) {
+            showShortUserMessage(t('eventDetail.albumPeopleMergeError'));
+            return;
+          }
+          showSuccessToastAfterNavigation(t('eventDetail.albumPeopleMergeSuccess'));
+        },
+        (error: unknown) => {
+          if (!isAbortError(error)) {
+            showShortUserMessage(t('eventDetail.albumPeopleMergeError'));
+          }
+        },
+      );
     },
-    [mergeMutation, t],
+    [assignPhotoId, mergeMutation, t],
   );
 
   const mergeTargets = useMemo(
-    () => people.filter((person) => person.id !== menuPerson?.id),
-    [menuPerson?.id, people],
+    () => people.filter((person) => person.id !== openedPerson?.id),
+    [openedPerson?.id, people],
   );
 
   return {
     isLoading: peopleQuery.isLoading,
+    people,
     visiblePeople,
     hiddenPeople,
     openedPerson,

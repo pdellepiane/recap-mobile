@@ -71,8 +71,9 @@ export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
       const loaded = await eventRepository.fetchEventMediaById(eventId, mediaId, { signal });
       if (loaded) {
         setCachedEventAlbumPhoto(eventId, loaded);
+        return loaded;
       }
-      return loaded;
+      return getCachedEventAlbumPhoto(eventId, mediaId);
     },
     initialData: () => getCachedEventAlbumPhoto(eventId, mediaId),
   });

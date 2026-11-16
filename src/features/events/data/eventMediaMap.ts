@@ -35,7 +35,7 @@ export function eventMediaKind(item: Pick<EventMediaApiItem, 'type'>): AlbumMedi
   if (type === 'photo' || type === 'image') {
     return 'photo';
   }
-  if (type === 'video') {
+  if (type === 'video' || type === 'challenge_video') {
     return 'video';
   }
   return null;
@@ -137,4 +137,9 @@ export function mapEventMediaApiToAlbumPhotos(items: EventMediaApiItem[]): Album
   return albumMediaItems(items)
     .sort((a, b) => compareMediaByCreatedAt(a, b, true))
     .map(mapAlbumPhoto);
+}
+
+/** One media row, including `thumbnail_path` from POST /media/batch. */
+export function mapEventMediaApiItemToAlbumPhoto(item: EventMediaApiItem): AlbumPhoto | null {
+  return mapEventMediaApiToAlbumPhotos([item])[0] ?? null;
 }

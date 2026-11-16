@@ -10,8 +10,6 @@ type Props = {
   top: number;
   /** Upload in progress: ignore touches. */
   locked: boolean;
-  /** File and range loaded; otherwise a placeholder track is shown. */
-  ready: boolean;
   range: TrimRange | null;
   durationMs: number;
   currentMs: number;
@@ -30,7 +28,6 @@ type Props = {
 export function EventMediaPreviewVideoTrimBar({
   top,
   locked,
-  ready,
   range,
   durationMs,
   currentMs,
@@ -45,7 +42,7 @@ export function EventMediaPreviewVideoTrimBar({
 }: Props) {
   return (
     <View style={[styles.root, { top }]} pointerEvents={locked ? 'none' : 'box-none'}>
-      {ready && range ? (
+      {range && durationMs > 0 ? (
         <EventVideoTrimTimeline
           durationMs={durationMs}
           range={range}

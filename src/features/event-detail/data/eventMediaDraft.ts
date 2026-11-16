@@ -4,14 +4,14 @@ import type { VideoThumbnail } from 'expo-video';
 /** Longest video the album accepts; longer ones are cut to this when uploading. */
 export const EVENT_VIDEO_MAX_MS = 60_000;
 /**
- * Upload size per second after compression (~3 Mbps video + 128 kbps audio), for the
- * size shown in the preview.
+ * Upload size per second after compression (~1.2 Mbps video + 96 kbps audio), for the
+ * size shown in the preview. A 17 s clip is about 2.6 MB.
  */
-export const EVENT_VIDEO_COMPRESSED_BYTES_PER_SECOND = (3_000_000 + 128_000) / 8;
+export const EVENT_VIDEO_COMPRESSED_BYTES_PER_SECOND = (1_200_000 + 96_000) / 8;
 /** Shortest clip the trimmer allows. */
 export const EVENT_VIDEO_MIN_MS = 1000;
 /** Ranges this close to the file's edges count as "whole video" (no trim needed). */
-const FULL_RANGE_SLACK_MS = 150;
+const FULL_RANGE_SLACK_MS = 400;
 
 export type VideoTrimRange = { startMs: number; endMs: number };
 

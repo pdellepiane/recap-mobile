@@ -1,14 +1,16 @@
 import { colors } from './colors';
 import type { ReactNode } from 'react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Animated,
+  Keyboard,
   Modal,
   Platform,
   Pressable,
   StyleSheet,
   useWindowDimensions,
   View,
+  type KeyboardEvent,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -28,6 +30,8 @@ export type SlideUpBottomModalProps = {
   sheetStyle?: StyleProp<ViewStyle>;
   /** Backdrop color (opacity is animated 0 → 1). */
   dimColor?: string;
+  /** Lifts the sheet above the keyboard. */
+  avoidKeyboard?: boolean;
 };
 
 /**
@@ -41,6 +45,7 @@ export function SlideUpBottomModal({
   contentContainerStyle,
   sheetStyle,
   dimColor = colors.overlay.black70,
+  avoidKeyboard = false,
 }: SlideUpBottomModalProps) {
   const { height: windowHeight } = useWindowDimensions();
   const slideDistance = Math.min(480, windowHeight * 0.55);
@@ -90,6 +95,7 @@ export function SlideUpBottomModal({
           dimColor={dimColor}
           dimOpacity={dimOpacity}
           translateY={translateY}
+          avoidKeyboard={avoidKeyboard}
         >
           {children}
         </SlideUpBottomModalBody>
@@ -106,6 +112,7 @@ function SlideUpBottomModalBody({
   dimColor,
   dimOpacity,
   translateY,
+  avoidKeyboard,
 }: {
   onRequestClose: () => void;
   children: ReactNode;
@@ -114,14 +121,18 @@ function SlideUpBottomModalBody({
   dimColor: string;
   dimOpacity: Animated.Value;
   translateY: Animated.Value;
+  avoidKeyboard: boolean;
 }) {
   const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight(avoidKeyboard);
+  const restingInset = Platform.OS === 'android' ? insets.bottom + 18 : insets.bottom;
+  const paddingBottom = keyboardHeight > 0 ? keyboardHeight + 12 : restingInset;
 
   return (
     <View
       style={[
         styles.overlayContainer,
-        { paddingBottom: Platform.OS === 'android' ? insets.bottom + 18 : insets.bottom },
+        { paddingBottom },
         contentContainerStyle,
       ]}
     >
@@ -132,6 +143,33 @@ function SlideUpBottomModalBody({
       </Animated.View>
     </View>
   );
+}
+
+function useKeyboardHeight(enabled: boolean): number {
+  const [height, setHeight] = useState(0);
+
+  useEffect(() => {
+    if (!enabled) {
+      setHeight(0);
+      return;
+    }
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const onShow = (event: KeyboardEvent) => {
+      setHeight(event.endCoordinates.height);
+    };
+    const onHide = () => {
+      setHeight(0);
+    };
+    const showSub = Keyboard.addListener(showEvent, onShow);
+    const hideSub = Keyboard.addListener(hideEvent, onHide);
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, [enabled]);
+
+  return enabled ? height : 0;
 }
 
 const styles = StyleSheet.create({

@@ -23,8 +23,9 @@ import kotlin.math.roundToInt
 
 /**
  * Re-encodes a local video for the album upload with Media3 Transformer: H.264 with the short
- * side at most 720 px and ~3 Mbps, AAC audio, optionally cut to `[startMs, endMs]`
- * (frame-accurate). A 60 s clip ends up around 23 MB.
+ * side at most 720 px and ~1.2 Mbps, AAC audio, optionally cut to `[startMs, endMs]`
+ * (frame-accurate). A 60 s clip ends up around 9 MB. A source already at or under this size
+ * is not inflated.
  *
  * `endMs <= 0` means "whole file". A source that is already small (≤ 720p and a low bitrate)
  * with no cut is returned unchanged, so it is not re-encoded for nothing.
@@ -51,7 +52,12 @@ class RecapVideoCompressor(private val context: Context) {
     val inputUri = toUri(inputPath)
     val info = readInfo(inputUri)
     val shortSide = min(info.width, info.height)
-    if (!isCut && shortSide in 1..MAX_SHORT_SIDE && info.bitrate in 1..PASSTHROUGH_BITRATE) {
+    val coversWholeFile =
+      isCut && startMs <= 400 && info.durationMs > 0 && endMs >= info.durationMs - 400
+    if ((!isCut || coversWholeFile) &&
+      shortSide in 1..MAX_SHORT_SIDE &&
+      info.bitrate in 1..PASSTHROUGH_BITRATE
+    ) {
       onDone(Result.success(inputUri.toString()))
       return
     }
@@ -63,11 +69,12 @@ class RecapVideoCompressor(private val context: Context) {
     }
 
     val mediaItemBuilder = MediaItem.Builder().setUri(inputUri)
-    if (isCut) {
+    if (isCut && !coversWholeFile) {
+      val clampedEnd = if (info.durationMs > 0) min(endMs, info.durationMs) else endMs
       mediaItemBuilder.setClippingConfiguration(
         MediaItem.ClippingConfiguration.Builder()
           .setStartPositionMs(startMs)
-          .setEndPositionMs(endMs)
+          .setEndPositionMs(clampedEnd)
           .build(),
       )
     }
@@ -127,7 +134,13 @@ class RecapVideoCompressor(private val context: Context) {
     transformer = null
   }
 
-  private data class VideoInfo(val width: Int, val height: Int, val rotation: Int, val bitrate: Long)
+  private data class VideoInfo(
+    val width: Int,
+    val height: Int,
+    val rotation: Int,
+    val bitrate: Long,
+    val durationMs: Long,
+  )
 
   private fun readInfo(uri: Uri): VideoInfo {
     val retriever = MediaMetadataRetriever()
@@ -139,9 +152,10 @@ class RecapVideoCompressor(private val context: Context) {
         height = int(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT),
         rotation = int(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION),
         bitrate = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE)?.toLongOrNull() ?: 0L,
+        durationMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L,
       )
     } catch (_: Exception) {
-      VideoInfo(0, 0, 0, 0L)
+      VideoInfo(0, 0, 0, 0L, 0L)
     } finally {
       try {
         retriever.release()
@@ -178,9 +192,9 @@ class RecapVideoCompressor(private val context: Context) {
   }
 
   companion object {
-    private const val VIDEO_BITRATE = 3_000_000
+    private const val VIDEO_BITRATE = 1_200_000
     private const val MAX_SHORT_SIDE = 720
     /** Container bitrate at or under this (and ≤ 720p): upload as is when there is no cut. */
-    private const val PASSTHROUGH_BITRATE = 3_500_000L
+    private const val PASSTHROUGH_BITRATE = 1_600_000L
   }
 }

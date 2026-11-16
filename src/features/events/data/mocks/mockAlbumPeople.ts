@@ -31,6 +31,7 @@ const NAMES = [
 ];
 
 const peopleByEvent = new Map<string, AlbumPerson[]>();
+const movedPhotoIds = new Map<string, Set<string>>();
 
 function portrait(index: number): string {
   return `https://i.pravatar.cc/300?img=${(index % 70) + 1}`;
@@ -90,12 +91,22 @@ export function mergeMockAlbumPeople(
   eventId: string,
   personId: string,
   intoPersonId: string,
+  photoId?: string | null,
 ): AlbumPerson | null {
   const people = peopleFor(eventId);
   const source = people.find((item) => item.id === personId);
   const target = people.find((item) => item.id === intoPersonId);
   if (!source || !target || source.id === target.id) {
     return null;
+  }
+  if (photoId) {
+    source.photosCount = Math.max(0, source.photosCount - 1);
+    target.photosCount += 1;
+    const key = `${eventId}:${personId}`;
+    const moved = movedPhotoIds.get(key) ?? new Set<string>();
+    moved.add(photoId);
+    movedPhotoIds.set(key, moved);
+    return { ...source };
   }
   target.photosCount += source.photosCount;
   if (!target.name && source.name) {
@@ -114,24 +125,30 @@ export function getMockAlbumPersonMedia(
   page = 1,
 ): { items: AlbumPhoto[]; hasMore: boolean; currentPage: number; total: number } {
   const person = peopleFor(eventId).find((item) => item.id === personId);
-  const total = person?.photosCount ?? 0;
-  const currentPage = page > 0 ? page : 1;
-  const start = (currentPage - 1) * MEDIA_PAGE_SIZE;
-  const count = Math.max(0, Math.min(MEDIA_PAGE_SIZE, total - start));
-  const items: AlbumPhoto[] = Array.from({ length: count }, (_, offset) => {
-    const index = start + offset;
+  const moved = movedPhotoIds.get(`${eventId}:${personId}`) ?? new Set<string>();
+  const visibleCount = person?.photosCount ?? 0;
+  const totalGenerated = visibleCount + moved.size;
+  const visible: AlbumPhoto[] = [];
+  for (let index = 0; index < totalGenerated; index += 1) {
     const id = `mock-person-${eventId}-${personId}-${index}`;
-    return {
+    if (moved.has(id)) {
+      continue;
+    }
+    visible.push({
       id,
       uri: `https://picsum.photos/id/${(index * 7 + Number(personId) * 3) % 200}/800/800`,
       aspectRatio: 1,
       authorShort: person?.name || 'Foto',
       likes: index % 5,
-    };
-  });
+    });
+  }
+  const total = visible.length;
+  const currentPage = page > 0 ? page : 1;
+  const start = (currentPage - 1) * MEDIA_PAGE_SIZE;
+  const items = visible.slice(start, start + MEDIA_PAGE_SIZE);
   return {
     items,
-    hasMore: start + count < total,
+    hasMore: start + items.length < total,
     currentPage,
     total,
   };

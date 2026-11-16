@@ -46,8 +46,8 @@ export type EventMediaItemResponse = {
   error: string | null;
 };
 
-/** `type` values on media rows. */
-export type EventMediaApiType = 'photo' | 'video';
+/** `type` values on media rows. `challenge_video` is a video attached to a challenge. */
+export type EventMediaApiType = 'photo' | 'video' | 'challenge_video';
 
 /** Per-file error codes from POST /api/events/:id/media/batch. */
 export type EventMediaBatchErrorCode =

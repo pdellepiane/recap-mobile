@@ -3,18 +3,18 @@ import Foundation
 
 /**
  * Re-encodes a local video for the album upload: H.264 with the short side at most 720 px,
- * ~3 Mbps video and 128 kbps AAC, optionally cut to `[startMs, endMs]` (frame-accurate).
- * A 60 s clip ends up around 23 MB.
+ * ~1.2 Mbps video and 96 kbps AAC, optionally cut to `[startMs, endMs]` (frame-accurate).
+ * A 60 s clip ends up around 9 MB. A source already at or under this size is not inflated.
  *
  * `endMs <= 0` means "whole file". A source that is already small (≤ 720p and a low bitrate)
  * with no cut is returned unchanged, so it is not re-encoded for nothing.
  */
 enum RecapVideoCompressor {
   private static let maxShortSide: CGFloat = 720
-  private static let videoBitrate: Float = 3_000_000
-  private static let audioBitrate = 128_000
+  private static let videoBitrate: Float = 1_200_000
+  private static let audioBitrate = 96_000
   /** Sources at or under this (and ≤ 720p) are uploaded as they are when there is no cut. */
-  private static let passthroughBitrate: Float = 3_500_000
+  private static let passthroughBitrate: Float = 1_600_000
 
   static func compress(
     inputPath: String,
@@ -50,6 +50,7 @@ enum RecapVideoCompressor {
     }
 
     let asset = AVURLAsset(url: inputURL)
+    let assetDurationMs = try await asset.load(.duration).seconds * 1000
     guard let videoTrack = try await asset.loadTracks(withMediaType: .video).first else {
       throw RecapStoryVideoException("The file has no video track")
     }
@@ -67,7 +68,14 @@ enum RecapVideoCompressor {
     guard shortSide > 0 else {
       throw RecapStoryVideoException("Could not read the video size")
     }
-    if !isCut, shortSide <= maxShortSide, sourceBitrate > 0, sourceBitrate <= passthroughBitrate {
+    // A range that covers the file (timeline handles sit a few hundred ms inside) is not a cut.
+    let coversWholeFile =
+      isCut && startMs <= 400 && assetDurationMs > 0 && endMs >= assetDurationMs - 400
+    if !isCut || coversWholeFile,
+      shortSide <= maxShortSide,
+      sourceBitrate > 0,
+      sourceBitrate <= passthroughBitrate
+    {
       return inputURL.absoluteString
     }
 
@@ -88,20 +96,22 @@ enum RecapVideoCompressor {
     writer.shouldOptimizeForNetworkUse = true
 
     var sessionStart = CMTime.zero
-    if isCut {
+    if isCut && !coversWholeFile {
+      let clampedEnd = assetDurationMs > 0 ? min(endMs, assetDurationMs) : endMs
       let range = CMTimeRange(
         start: CMTime(value: CMTimeValue(startMs.rounded()), timescale: 1000),
-        end: CMTime(value: CMTimeValue(endMs.rounded()), timescale: 1000)
+        end: CMTime(value: CMTimeValue(clampedEnd.rounded()), timescale: 1000)
       )
       reader.timeRange = range
       sessionStart = range.start
     }
 
     // Video: decoded frames → H.264 (the encoder scales to the output size).
+    // BGRA decodes HEVC and camera-roll exports that bi-planar YUV rejects.
     let videoOutput = AVAssetReaderTrackOutput(
       track: videoTrack,
       outputSettings: [
-        kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
+        kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
       ]
     )
     videoOutput.alwaysCopiesSampleData = false

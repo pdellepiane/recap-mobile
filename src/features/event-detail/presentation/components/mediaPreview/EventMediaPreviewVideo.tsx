@@ -32,6 +32,7 @@ export function EventMediaPreviewVideo({
 }: Props) {
   const {
     player,
+    poster,
     isPlaying,
     ready,
     range,
@@ -52,6 +53,7 @@ export function EventMediaPreviewVideo({
     <View style={StyleSheet.absoluteFill}>
       <EventMediaPreviewVideoStage
         player={player}
+        poster={poster}
         ready={ready}
         isPlaying={isPlaying}
         locked={locked}
@@ -62,7 +64,6 @@ export function EventMediaPreviewVideo({
       <EventMediaPreviewVideoTrimBar
         top={timelineTop}
         locked={locked}
-        ready={ready}
         range={range}
         durationMs={durationMs}
         currentMs={currentMs}

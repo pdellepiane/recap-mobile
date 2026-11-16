@@ -6,8 +6,8 @@ import { compressRecapVideo } from 'recap-story-video';
 const trimmedFiles = new Set<string>();
 
 /**
- * Makes a picked video light for the album upload: H.264 ≤ 720p at ~3 Mbps (a 60 s clip is
- * ~23 MB), cut to `range` when given. Resolves with the file to upload; that is `inputUri`
+ * Makes a picked video light for the album upload: H.264 ≤ 720p at ~1.2 Mbps (a 60 s clip is
+ * ~9 MB), cut to `range` when given. Resolves with the file to upload; that is `inputUri`
  * itself when there is no cut and the video is already small.
  */
 export async function compressEventVideo(
