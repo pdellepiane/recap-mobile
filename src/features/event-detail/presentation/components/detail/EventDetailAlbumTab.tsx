@@ -4,11 +4,13 @@ import { useEventDetailAlbumTab } from '../../hooks/useEventDetailAlbumTab';
 import { EventDetailAlbumFaceSearchFilterPill } from './EventDetailAlbumFaceSearchFilterPill';
 import { EventDetailAlbumFaceSearchProgress } from './EventDetailAlbumFaceSearchProgress';
 import { EventDetailAlbumLayoutBlock } from './EventDetailAlbumLayoutBlock';
+import { EventDetailAlbumModeSegment, type AlbumMode } from './EventDetailAlbumModeSegment';
+import { EventDetailAlbumPeople } from './EventDetailAlbumPeople';
 import { useTranslation } from '@/src/i18n';
 import { colors, ImageSkeleton, Spinner } from '@/src/ui';
 import { fontFamilies } from '@/src/ui/typography';
 import { Ionicons } from '@expo/vector-icons';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 type Props = {
@@ -33,6 +35,7 @@ export const EventDetailAlbumTab = memo(function EventDetailAlbumTab({
   onAlbumPhotosExport,
 }: Props) {
   const { t } = useTranslation();
+  const [mode, setMode] = useState<AlbumMode>('photos');
   const {
     contentW,
     colW,
@@ -72,41 +75,60 @@ export const EventDetailAlbumTab = memo(function EventDetailAlbumTab({
         ) : null}
       </View>
 
-      {isFaceSearchActive ? (
-        <EventDetailAlbumFaceSearchFilterPill onClear={onClearFaceSearch} />
-      ) : null}
+      <EventDetailAlbumModeSegment
+        value={mode}
+        photosLabel={t('eventDetail.albumPhotosSegment')}
+        peopleLabel={t('eventDetail.albumPeopleSegment')}
+        peopleBadge={t('eventDetail.albumPeopleNew')}
+        onChange={setMode}
+      />
 
-      {isFaceSearchLoading ? (
-        <EventDetailAlbumFaceSearchProgress visible />
-      ) : showInitialLoading ? (
-        <View style={styles.skeletonGrid}>
-          {Array.from({ length: 4 }, (_, index) => (
-            <View key={index} style={[styles.skeletonTile, { width: colW, height: colW }]}>
-              <ImageSkeleton />
-            </View>
-          ))}
-        </View>
-      ) : showHostEmpty ? (
-        <Text style={styles.empty}>{t('eventDetail.albumEmpty')}</Text>
+      {mode === 'people' ? (
+        <EventDetailAlbumPeople
+          eventId={eventId}
+          contentW={contentW}
+          isOrganizer={isOrganizer}
+          onAlbumPhotoPress={onAlbumPhotoPress}
+          onAlbumPhotoLike={onPhotoLike}
+        />
       ) : (
         <>
-          {layoutBlocks.map((block, index) => (
-            <EventDetailAlbumLayoutBlock
-              key={albumLayoutBlockKey(block)}
-              block={block}
-              contentW={contentW}
-              colW={colW}
-              heroStackLayout={heroStackLayout}
-              isLastBlock={index === layoutBlocks.length - 1}
-              onAlbumPhotoLike={onPhotoLike}
-              onAlbumPhotoPress={onAlbumPhotoPress}
-            />
-          ))}
-          {isLoadingMoreAlbum ? (
-            <View style={styles.loadingMore}>
-              <Spinner />
-            </View>
+          {isFaceSearchActive ? (
+            <EventDetailAlbumFaceSearchFilterPill onClear={onClearFaceSearch} />
           ) : null}
+          {isFaceSearchLoading ? (
+            <EventDetailAlbumFaceSearchProgress visible />
+          ) : showInitialLoading ? (
+            <View style={styles.skeletonGrid}>
+              {Array.from({ length: 4 }, (_, index) => (
+                <View key={index} style={[styles.skeletonTile, { width: colW, height: colW }]}>
+                  <ImageSkeleton />
+                </View>
+              ))}
+            </View>
+          ) : showHostEmpty ? (
+            <Text style={styles.empty}>{t('eventDetail.albumEmpty')}</Text>
+          ) : (
+            <>
+              {layoutBlocks.map((block, index) => (
+                <EventDetailAlbumLayoutBlock
+                  key={albumLayoutBlockKey(block)}
+                  block={block}
+                  contentW={contentW}
+                  colW={colW}
+                  heroStackLayout={heroStackLayout}
+                  isLastBlock={index === layoutBlocks.length - 1}
+                  onAlbumPhotoLike={onPhotoLike}
+                  onAlbumPhotoPress={onAlbumPhotoPress}
+                />
+              ))}
+              {isLoadingMoreAlbum ? (
+                <View style={styles.loadingMore}>
+                  <Spinner />
+                </View>
+              ) : null}
+            </>
+          )}
         </>
       )}
     </View>
@@ -123,10 +145,10 @@ const styles = StyleSheet.create({
   sectionTitle: {
     flex: 1,
     color: colors.neutral.primary,
-    fontSize: 16,
-    fontWeight: '600',
-    lineHeight: 24,
-    fontFamily: fontFamilies.signikaSemiBold,
+    fontSize: 20,
+    fontWeight: '700',
+    lineHeight: 26,
+    fontFamily: fontFamilies.signikaBold,
   },
   exportButton: {
     padding: 2,

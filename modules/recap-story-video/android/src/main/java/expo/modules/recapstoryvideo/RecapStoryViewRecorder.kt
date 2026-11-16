@@ -219,7 +219,7 @@ class RecapStoryViewRecorder(
     muxer.release()
   }
 
-  private companion object {
+  internal companion object {
     const val MIME = MediaFormat.MIMETYPE_VIDEO_AVC
     const val DRAIN_TIMEOUT_MS = 10_000L
 

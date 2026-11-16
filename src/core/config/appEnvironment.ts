@@ -61,6 +61,15 @@ export const useRecapDevFixtures = ['1', 'true', 'yes'].includes(
   process.env.EXPO_PUBLIC_RECAP_DEV_FIXTURES?.trim().toLowerCase() ?? '',
 );
 
+/**
+ * When `EXPO_PUBLIC_ALBUM_PEOPLE_FIXTURES` is `1`, album people (list, photos,
+ * rename, hide, merge) use local fixtures instead of the API. Default off.
+ * Restart Metro after changing.
+ */
+export const useAlbumPeopleFixtures = ['1', 'true', 'yes'].includes(
+  process.env.EXPO_PUBLIC_ALBUM_PEOPLE_FIXTURES?.trim().toLowerCase() ?? '',
+);
+
 function optionalEnv(name: string): string | undefined {
   const trimmed = process.env[name]?.trim();
   return trimmed ? trimmed : undefined;

@@ -1,6 +1,6 @@
 import { resolveApiAssetUrl } from '@/src/core/api/resolveApiAssetUrl';
 import type { EventMediaApiItem } from '@/src/core/api/types';
-import type { AlbumPhoto } from '@/src/features/event-detail/data/eventAlbum';
+import type { AlbumMediaType, AlbumPhoto } from '@/src/features/event-detail/data/eventAlbum';
 import type { EventStorySlide } from '@/src/features/event-detail/data/eventStories';
 import i18n from '@/src/i18n/i18n';
 
@@ -29,10 +29,43 @@ function mediaAuthorShort(item: EventMediaApiItem): string {
   return i18n.t('challenges.photoLabel');
 }
 
-function photoMediaItems(items: EventMediaApiItem[]): EventMediaApiItem[] {
-  return items
-    .filter((r) => (r.type ?? '').trim().toLowerCase() === 'photo')
-    .filter((r) => r.path?.trim());
+/** `photo`, `video`, or null for anything else. Rows without `type` are legacy photos. */
+export function eventMediaKind(item: Pick<EventMediaApiItem, 'type'>): AlbumMediaType | null {
+  const type = (item.type ?? 'photo').trim().toLowerCase();
+  if (type === 'photo' || type === 'image') {
+    return 'photo';
+  }
+  if (type === 'video') {
+    return 'video';
+  }
+  return null;
+}
+
+/** Videos the server could not process are hidden from album, stories and recap. */
+export function isEventMediaProcessingFailed(
+  item: Pick<EventMediaApiItem, 'processing_status'>,
+): boolean {
+  const status = item.processing_status?.trim().toLowerCase() ?? '';
+  return status === 'failed' || status === 'error';
+}
+
+/** Photo and (playable) video rows with a path. */
+export function albumMediaItems(items: EventMediaApiItem[]): EventMediaApiItem[] {
+  return items.filter((r) => {
+    if (!r.path?.trim()) {
+      return false;
+    }
+    const kind = eventMediaKind(r);
+    if (kind === 'photo') {
+      return true;
+    }
+    return kind === 'video' && !isEventMediaProcessingFailed(r);
+  });
+}
+
+function durationSeconds(raw: unknown): number | undefined {
+  const n = typeof raw === 'string' ? Number(raw.trim()) : raw;
+  return typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
 function compareMediaByCreatedAt(
@@ -56,12 +89,21 @@ function compareMediaByCreatedAt(
 
 /** Maps GET /api/events/:id/media rows to story slides (oldest first). */
 export function mapEventMediaApiToStorySlides(items: EventMediaApiItem[]): EventStorySlide[] {
-  return photoMediaItems(items)
+  return albumMediaItems(items)
     .sort((a, b) => compareMediaByCreatedAt(a, b, false))
-    .map((r) => ({
-      id: String(r.id),
-      imageUrl: resolveApiAssetUrl(r.path),
-    }));
+    .map((r): EventStorySlide => {
+      if (eventMediaKind(r) !== 'video') {
+        return { id: String(r.id), imageUrl: resolveApiAssetUrl(r.path) };
+      }
+      const thumbnailPath = r.thumbnail_path?.trim();
+      const seconds = durationSeconds(r.duration_seconds);
+      return {
+        id: String(r.id),
+        imageUrl: thumbnailPath ? resolveApiAssetUrl(thumbnailPath) : '',
+        videoUrl: resolveApiAssetUrl(r.path),
+        ...(seconds ? { durationMs: Math.round(seconds * 1000) } : {}),
+      };
+    });
 }
 
 function mapAlbumPhoto(r: EventMediaApiItem): AlbumPhoto {
@@ -76,12 +118,23 @@ function mapAlbumPhoto(r: EventMediaApiItem): AlbumPhoto {
     ...(isMediaLikedByMe(r.liked_by_me) ? { likedByMe: true } : {}),
     ...(r.can_delete === true ? { canDelete: true } : {}),
     ...(thumbnailPath ? { thumbnailUri: resolveApiAssetUrl(thumbnailPath) } : {}),
+    ...(eventMediaKind(r) === 'video' ? videoFields(r) : {}),
   };
 }
 
-/** Maps GET /api/events/:id/media rows to album grid items (newest first). */
+function videoFields(r: EventMediaApiItem): Partial<AlbumPhoto> {
+  const seconds = durationSeconds(r.duration_seconds);
+  const status = r.processing_status?.trim();
+  return {
+    mediaType: 'video',
+    ...(seconds ? { durationSeconds: seconds } : {}),
+    ...(status ? { processingStatus: status } : {}),
+  };
+}
+
+/** Maps GET /api/events/:id/media rows to album grid items (photos and videos, newest first). */
 export function mapEventMediaApiToAlbumPhotos(items: EventMediaApiItem[]): AlbumPhoto[] {
-  return photoMediaItems(items)
+  return albumMediaItems(items)
     .sort((a, b) => compareMediaByCreatedAt(a, b, true))
     .map(mapAlbumPhoto);
 }

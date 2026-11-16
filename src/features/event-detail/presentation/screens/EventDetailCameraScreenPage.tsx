@@ -4,7 +4,9 @@ import {
   EventDetailCameraPermissionView,
   EventDetailCameraPreviewFooter,
 } from '../components/camera';
+import { EventDetailCameraUploadOverlay } from '../components/camera/EventDetailCameraUploadOverlay';
 import { useEventDetailCameraScreen } from '../hooks/useEventDetailCameraScreen';
+import { useDelayedFlag } from '@/src/core/hooks/useDelayedFlag';
 import { useTranslation } from '@/src/i18n';
 import { colors } from '@/src/ui';
 import { StyleSheet, View } from 'react-native';
@@ -44,7 +46,9 @@ export function EventDetailCameraScreenPage({ eventId, eventTitle }: Props) {
     closeScreen,
     isUploading,
     handleAddPhoto,
+    isPreparingSelection,
   } = useEventDetailCameraScreen({ eventId });
+  const showPreparing = useDelayedFlag(isPreparingSelection);
 
   if (isEventDetailLoading) {
     return <EventDetailCameraLoadingView />;
@@ -86,7 +90,7 @@ export function EventDetailCameraScreenPage({ eventId, eventTitle }: Props) {
         flashOffLabel={t('common.flashOff')}
         takePictureLabel={t('common.takePicture')}
         switchCameraLabel={t('common.switchCamera')}
-        openPhotoGalleryLabel={t('common.openPhotoGallery')}
+        openPhotoGalleryLabel={t('eventDetail.openMediaGallery')}
         previewErrorTitle={t('camera.openFailedTitle')}
         previewErrorBody={t('camera.openFailedGeneric')}
         previewRetryLabel={t('common.tryAgain')}
@@ -100,7 +104,14 @@ export function EventDetailCameraScreenPage({ eventId, eventTitle }: Props) {
         onPinchZoomBegin={beginPinchZoom}
         onPinchZoomUpdate={updatePinchZoom}
         onPinchZoomEnd={endPinchZoom}
-        onOpenGallery={openGallery}
+        onOpenGallery={() => void openGallery()}
+        stageOverlay={
+          showPreparing ? (
+            <EventDetailCameraUploadOverlay
+              uploadingLabel={t('eventDetail.mediaPreviewPreparing')}
+            />
+          ) : undefined
+        }
         previewFooter={
           <EventDetailCameraPreviewFooter
             addPhotoLabel={t('eventDetail.addPhotoToAlbum')}

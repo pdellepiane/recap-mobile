@@ -41,6 +41,8 @@ export function EventRecapScreenPage({ eventId }: Props) {
     tapStripBottom,
     pauseProgress,
     resumeProgress,
+    isProgressHeld,
+    setMediaWaiting,
     isSharing,
     sharePlayback,
     onSharePress,
@@ -86,6 +88,8 @@ export function EventRecapScreenPage({ eventId }: Props) {
         onGoNext={goNext}
         onPauseProgress={pauseProgress}
         onResumeProgress={resumeProgress}
+        isProgressHeld={isProgressHeld}
+        onMediaWaiting={setMediaWaiting}
         onClose={goBack}
         isSharing={isSharing}
         sharePlayback={sharePlayback}

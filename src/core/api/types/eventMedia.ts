@@ -46,6 +46,43 @@ export type EventMediaItemResponse = {
   error: string | null;
 };
 
+/** `type` values on media rows. */
+export type EventMediaApiType = 'photo' | 'video';
+
+/** Per-file error codes from POST /api/events/:id/media/batch. */
+export type EventMediaBatchErrorCode =
+  | 'INVALID_FILE'
+  | 'UNSUPPORTED_TYPE'
+  | 'FILE_TOO_LARGE'
+  | 'VIDEO_UPLOADS_DISABLED'
+  | 'VIDEO_LIMIT_REACHED'
+  | 'INVALID_VIDEO'
+  | 'VIDEO_TOO_LONG'
+  | 'STORAGE_ERROR';
+
+export type EventMediaBatchApiItem = {
+  /** Position of the file in the request (`files[]` order). */
+  index: number;
+  name?: string | null;
+  status: 'ok' | 'error' | string;
+  media?: EventMediaApiItem | null;
+  error?: { code?: string | null; message?: string | null } | null;
+};
+
+/** POST /api/events/:id/media/batch — always 200 unless the whole batch is rejected (422). */
+export type EventMediaBatchResponse = {
+  data?: {
+    items?: EventMediaBatchApiItem[] | null;
+    uploaded?: number;
+    failed?: number;
+  } | null;
+  status: boolean;
+  errors?: unknown;
+  error?: string | null;
+  /** Total `media_upload` points for the whole batch (guests). */
+  points_earned?: number | string | null;
+};
+
 /** POST /api/events/:id/media multipart fields. */
 export type EventMediaUploadParams = {
   /** Local file URI (React Native / Expo asset). */
@@ -73,6 +110,7 @@ export type EventMediaPostData = {
 export type EventMediaPostResponse = {
   status: boolean;
   data?: EventMediaPostData;
+  points_earned?: number | string | null;
   errors?: unknown;
   error?: string | null;
   message?: string;

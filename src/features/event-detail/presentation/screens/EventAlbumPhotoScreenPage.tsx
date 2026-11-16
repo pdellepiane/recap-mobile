@@ -2,6 +2,7 @@ import { EventAlbumPhotoActions } from '../components/EventAlbumPhotoActions';
 import { EventAlbumPhotoAuthor } from '../components/EventAlbumPhotoAuthor';
 import { EventAlbumPhotoDeleteSheet } from '../components/EventAlbumPhotoDeleteSheet';
 import { EventAlbumPhotoImage } from '../components/EventAlbumPhotoImage';
+import { EventMediaVideo } from '../components/EventMediaVideo';
 import { LocalToastOverlay } from '../components/LocalToastOverlay';
 import { useEventAlbumPhotoScreen } from '../hooks/useEventAlbumPhotoScreen';
 import { CloseButton, ScreenLoading, ScreenNotFoundFallback, colors } from '@/src/ui';
@@ -31,6 +32,9 @@ export function EventAlbumPhotoScreenPage({ eventId, mediaId }: Props) {
     liked,
     canLike,
     canRemove,
+    isVideo,
+    videoUri,
+    videoPosterUri,
     imageZoomStyle,
     imageGesture,
     onImageLayout,
@@ -55,13 +59,30 @@ export function EventAlbumPhotoScreenPage({ eventId, mediaId }: Props) {
         <CloseButton onPress={goBack} accessibilityLabel={t('common.close')} />
       </View>
 
-      <EventAlbumPhotoImage
-        uri={photoUri}
-        accessibilityLabel={t('eventDetail.photoA11y', { author: photo.authorShort })}
-        gesture={imageGesture}
-        animatedStyle={imageZoomStyle}
-        onLayout={onImageLayout}
-      />
+      {isVideo && videoUri ? (
+        <View
+          style={styles.video}
+          accessible
+          accessibilityLabel={t('eventDetail.videoA11y', { author: photo.authorShort })}
+        >
+          <EventMediaVideo
+            uri={videoUri}
+            posterUri={videoPosterUri}
+            playing
+            nativeControls
+            showLoadingIndicator
+            contentFit="contain"
+          />
+        </View>
+      ) : (
+        <EventAlbumPhotoImage
+          uri={photoUri}
+          accessibilityLabel={t('eventDetail.photoA11y', { author: photo.authorShort })}
+          gesture={imageGesture}
+          animatedStyle={imageZoomStyle}
+          onLayout={onImageLayout}
+        />
+      )}
 
       <View style={styles.footer}>
         <EventAlbumPhotoAuthor authorName={photo.authorShort} avatarUri={authorAvatarUri} />
@@ -98,6 +119,9 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: colors.background.primary,
+  },
+  video: {
+    flex: 1,
   },
   header: {
     paddingHorizontal: 20,

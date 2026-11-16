@@ -6,28 +6,42 @@ import {
 import { seedEventChallengeQuizzesFromApi } from '../eventChallengesQuizSeed';
 import { mapEventDetailDataToDomain, mapHomeEventApiItemToDomain } from '../eventDomainMap';
 import {
+  batchRejectionCode,
+  batchRejectionMessage,
+  chunkEventMediaBatch,
+  outcomesFromBatchItems,
+  parsePointsEarned,
+  summarizeOutcomes,
+  type EventMediaBatchUploadResult,
+  type EventMediaUploadOutcome,
+  type IndexedPreparedFile,
+} from '../eventMediaBatchUpload';
+import {
   mapEventMediaApiToAlbumPhotos,
   mapEventMediaApiToStorySlides,
   normalizeMediaLikesCount,
 } from '../eventMediaMap';
-import { buildEventMediaFormData } from '../eventMediaUpload';
+import { buildEventMediaBatchFormData, buildEventMediaFormData } from '../eventMediaUpload';
+import { mapEventPeopleApiItems, mapEventPersonApiItem } from '../eventPeopleMap';
 import { mapRankingApiItemsToRows } from '../eventRankingMap';
 import { patchCachedEventRecapSettings, setCachedEventRecap } from '../eventRecapCache';
-import {
-  replaceCachedEventStorySlides,
-  setCachedEventStorySlides,
-} from '../eventStoriesCache';
 import {
   mapEventRecapApiToBundle,
   recapSettingsFromApi,
   recapSettingsToApi,
 } from '../eventRecapMap';
+import { replaceCachedEventStorySlides, setCachedEventStorySlides } from '../eventStoriesCache';
 import {
   getCachedHomeEvent,
   rememberPrefetchedEventDetail,
   upsertCachedHomeEvent,
 } from '../homeEventCache';
-import { prepareEventMediaUploadFile } from '../prepareEventMediaUploadFile';
+import {
+  EVENT_MEDIA_MAX_FILE_BYTES,
+  prepareEventMediaSource,
+  prepareEventMediaUploadFile,
+  type EventMediaUploadSource,
+} from '../prepareEventMediaUploadFile';
 import {
   questionSuggestionFromApiItem,
   type QuestionSuggestion,
@@ -54,6 +68,7 @@ import type {
   EventHostDeleteResponse,
   EventUpdatePatchBody,
   EventMediaApiItem,
+  EventMediaBatchResponse,
   EventMediaDeleteResponse,
   EventMediaItemResponse,
   EventMediaLikeResponse,
@@ -61,6 +76,10 @@ import type {
   EventMediaPostResponse,
   EventMediaSearchResponse,
   EventMediaUploadParams,
+  EventPeopleListResponse,
+  EventPersonMergeBody,
+  EventPersonPatchBody,
+  EventPersonResponse,
   EventPhotosExportResponse,
   EventJoinPostBody,
   EventJoinPostResponse,
@@ -78,33 +97,34 @@ import type {
   HomeBannersListResponse,
   HomeEventsListResponse,
 } from '@/src/core/api/types';
-import { useMockLists } from '@/src/core/config/appEnvironment';
+import { useAlbumPeopleFixtures, useMockLists } from '@/src/core/config/appEnvironment';
 import { isApiRequestError } from '@/src/core/http/ApiRequestError';
 import type { FetchOpts } from '@/src/core/http/FetchOpts';
 import type { HttpClient } from '@/src/core/http/HttpClient';
 import { isAbortError } from '@/src/core/http/isAbortError';
 import type { Event as DomainEvent } from '@/src/domain/entities';
-import type { AlbumPhoto } from '@/src/features/event-detail/data/eventAlbum';
 import {
-  mapInvitedEventHost,
-  type InvitedEventHost,
-} from '@/src/features/event-detail/data/eventHosts';
+  mapChallengeResults,
+  setCachedChallengeQuizResult,
+} from '@/src/features/event-detail/data/challengeResults';
+import type { AlbumPhoto } from '@/src/features/event-detail/data/eventAlbum';
+import type { AlbumPerson } from '@/src/features/event-detail/data/eventAlbumPeople';
+import { getEventChallengeQuiz } from '@/src/features/event-detail/data/eventChallengeQuiz';
 import {
   cacheEventChallengesFromRemote,
   getEventChallenges,
   type EventChallenge,
 } from '@/src/features/event-detail/data/eventChallenges';
 import { emitEventChallengesListRefresh } from '@/src/features/event-detail/data/eventChallengesListRefresh';
+import {
+  mapInvitedEventHost,
+  type InvitedEventHost,
+} from '@/src/features/event-detail/data/eventHosts';
 import { buildEventMediaSelfieFormData } from '@/src/features/event-detail/data/eventMediaSelfieUpload';
 import type { RankingRow } from '@/src/features/event-detail/data/eventRanking';
 import type { EventRecapBundle, RecapSettings } from '@/src/features/event-detail/data/eventRecap';
 import type { EventStorySlide } from '@/src/features/event-detail/data/eventStories';
 import { compactEventUpdateBody } from '@/src/features/event-detail/data/eventUpdate';
-import {
-  mapChallengeResults,
-  setCachedChallengeQuizResult,
-} from '@/src/features/event-detail/data/challengeResults';
-import { getEventChallengeQuiz } from '@/src/features/event-detail/data/eventChallengeQuiz';
 import {
   getFinishedChallengeSnapshot,
   mapFinishedChallengeSnapshot,
@@ -113,6 +133,12 @@ import {
   type FinishedChallengeSnapshot,
   type FinishedQuizResult,
 } from '@/src/features/event-detail/data/finishedChallengeResults';
+import {
+  getMockAlbumPeople,
+  getMockAlbumPersonMedia,
+  mergeMockAlbumPeople,
+  patchMockAlbumPerson,
+} from '../mocks/mockAlbumPeople';
 import {
   getMockCreatedEvent,
   getMockInvitedHost,
@@ -615,6 +641,123 @@ export class EventRepository {
     }
   }
 
+  /** GET /api/events/:id/people — identified faces, most photographed first. */
+  async fetchEventPeople(eventId: string, opts?: FetchOpts): Promise<AlbumPerson[]> {
+    if (useAlbumPeopleFixtures) {
+      return getMockAlbumPeople(eventId);
+    }
+    try {
+      const res = await this.api.get<EventPeopleListResponse>(eventPaths.people(eventId), bearer(opts));
+      if (!res.status || !Array.isArray(res.data?.items)) {
+        return [];
+      }
+      return mapEventPeopleApiItems(res.data.items);
+    } catch (e) {
+      if (isAbortError(e)) {
+        throw e;
+      }
+      return [];
+    }
+  }
+
+  /** GET /api/events/:id/people/:personId/media — photos where the person appears. */
+  async fetchEventPersonMedia(
+    eventId: string,
+    personId: string,
+    params: { page?: number } = {},
+    opts?: FetchOpts,
+  ): Promise<FetchEventMediaResult> {
+    if (useAlbumPeopleFixtures) {
+      return getMockAlbumPersonMedia(eventId, personId, params.page);
+    }
+    try {
+      const search = new URLSearchParams();
+      if (params.page != null && params.page > 0) {
+        search.set('page', String(params.page));
+      }
+      const query = search.toString();
+      const path = query
+        ? `${eventPaths.personMedia(eventId, personId)}?${query}`
+        : eventPaths.personMedia(eventId, personId);
+      const res = await this.api.get<EventMediaListResponse>(path, bearer(opts));
+      if (!res.status || !res.data || !Array.isArray(res.data.items)) {
+        return { items: [], hasMore: false, currentPage: params.page ?? 1, total: 0 };
+      }
+      const items = mapEventMediaApiToAlbumPhotos(res.data.items);
+      const total = typeof res.data.total === 'number' ? res.data.total : items.length;
+      return {
+        items,
+        hasMore: Boolean(res.data.has_more),
+        currentPage: res.data.current_page ?? params.page ?? 1,
+        total,
+      };
+    } catch (e) {
+      if (isAbortError(e)) {
+        throw e;
+      }
+      return { items: [], hasMore: false, currentPage: params.page ?? 1, total: 0 };
+    }
+  }
+
+  /** PATCH /api/events/:id/people/:personId — host rename and/or hide. */
+  async patchEventPerson(
+    eventId: string,
+    personId: string,
+    body: EventPersonPatchBody,
+  ): Promise<AlbumPerson | null> {
+    if (useAlbumPeopleFixtures) {
+      return patchMockAlbumPerson(eventId, personId, body);
+    }
+    try {
+      const res = await this.api.patch<EventPersonResponse>(
+        eventPaths.person(eventId, personId),
+        body,
+        { auth: 'bearer' },
+      );
+      if (!res.status || !res.data) {
+        return null;
+      }
+      return mapEventPersonApiItem(res.data);
+    } catch (e) {
+      if (isAbortError(e)) {
+        throw e;
+      }
+      return null;
+    }
+  }
+
+  /** POST /api/events/:id/people/:personId/merge — host moves this person into another. */
+  async mergeEventPerson(
+    eventId: string,
+    personId: string,
+    intoPersonId: string,
+  ): Promise<AlbumPerson | null> {
+    const intoId = Number(intoPersonId);
+    if (!Number.isFinite(intoId)) {
+      return null;
+    }
+    const body: EventPersonMergeBody = { into_person_id: intoId };
+    if (useAlbumPeopleFixtures) {
+      return mergeMockAlbumPeople(eventId, personId, intoPersonId);
+    }
+    try {
+      const res = await this.api.post<EventPersonResponse>(
+        eventPaths.personMerge(eventId, personId),
+        body,
+        { auth: 'bearer' },
+      );
+      if (!res.status || !res.data) {
+        return null;
+      }
+      return mapEventPersonApiItem(res.data);
+    } catch (e) {
+      if (isAbortError(e)) {
+        throw e;
+      }
+      return null;
+    }
+  }
+
   /**
    * POST /api/events/:id/photos/export — host-only.
    * Server zips album photos and emails a download link (valid ~48h).
@@ -684,6 +827,155 @@ export class EventRepository {
         throw e;
       }
       return { ok: false };
+    }
+  }
+
+  /**
+   * Uploads photos/videos to the album.
+   * POST /api/events/:id/media/batch in chunks of ≤20 files / ≤200 MB, partial success per file.
+   * Falls back to one POST /media per file while the batch endpoint answers 404 (feature off).
+   * Never throws for per-file problems; every input index gets an outcome.
+   */
+  async uploadEventMediaBatch(
+    eventId: string,
+    sources: EventMediaUploadSource[],
+    onProgress?: (progress: { done: number; total: number }) => void,
+  ): Promise<EventMediaBatchUploadResult> {
+    const total = sources.length;
+    const outcomes: EventMediaUploadOutcome[] = [];
+    let pointsEarned = 0;
+    const report = () => onProgress?.({ done: outcomes.length, total });
+
+    const prepared: IndexedPreparedFile[] = [];
+    for (let index = 0; index < sources.length; index += 1) {
+      try {
+        const file = await prepareEventMediaSource(sources[index], index);
+        if (file.bytes != null && file.bytes > EVENT_MEDIA_MAX_FILE_BYTES) {
+          outcomes.push({ index, ok: false, errorCode: 'FILE_TOO_LARGE' });
+          continue;
+        }
+        prepared.push({ index, file });
+      } catch {
+        outcomes.push({ index, ok: false, errorCode: 'INVALID_FILE' });
+      }
+    }
+    report();
+
+    let useSingleEndpoint = false;
+    let stopCode: EventMediaUploadOutcome['errorCode'] | null = null;
+    let stopMessage: string | undefined;
+
+    for (const chunk of chunkEventMediaBatch(prepared)) {
+      if (stopCode) {
+        chunk.forEach((entry) =>
+          outcomes.push({
+            index: entry.index,
+            ok: false,
+            errorCode: stopCode ?? 'UPLOAD_FAILED',
+            ...(stopMessage ? { errorMessage: stopMessage } : {}),
+          }),
+        );
+        continue;
+      }
+      if (!useSingleEndpoint) {
+        try {
+          const res = await this.api.postFormData<EventMediaBatchResponse>(
+            eventPaths.mediaBatch(eventId),
+            buildEventMediaBatchFormData(
+              chunk.map(({ file }) => ({
+                fileUri: file.uri,
+                mimeType: file.mimeType,
+                fileName: file.fileName,
+              })),
+            ),
+            { auth: 'bearer' },
+          );
+          outcomes.push(...outcomesFromBatchItems(chunk, res?.data?.items));
+          pointsEarned += parsePointsEarned(res?.points_earned);
+          report();
+          continue;
+        } catch (e) {
+          if (isApiRequestError(e) && e.statusCode === 404) {
+            useSingleEndpoint = true;
+          } else if (isApiRequestError(e) && e.statusCode === 422) {
+            const code = batchRejectionCode(e.body);
+            const message = batchRejectionMessage(e.body);
+            chunk.forEach((entry) =>
+              outcomes.push({
+                index: entry.index,
+                ok: false,
+                errorCode: code,
+                ...(message ? { errorMessage: message } : {}),
+              }),
+            );
+            if (code === 'STORAGE_EXPIRED') {
+              stopCode = code;
+              stopMessage = message;
+            }
+            report();
+            continue;
+          } else {
+            const code =
+              isApiRequestError(e) && e.statusCode === 413 ? 'FILE_TOO_LARGE' : 'UPLOAD_FAILED';
+            chunk.forEach((entry) =>
+              outcomes.push({ index: entry.index, ok: false, errorCode: code }),
+            );
+            report();
+            continue;
+          }
+        }
+      }
+      // Batch endpoint disabled on the server: one POST /media per file.
+      for (const entry of chunk) {
+        const single = await this.postSingleEventMedia(eventId, entry);
+        outcomes.push(single.outcome);
+        pointsEarned += single.points;
+        report();
+      }
+    }
+
+    return summarizeOutcomes(outcomes, pointsEarned);
+  }
+
+  private async postSingleEventMedia(
+    eventId: string,
+    entry: IndexedPreparedFile,
+  ): Promise<{ outcome: EventMediaUploadOutcome; points: number }> {
+    try {
+      const res = await this.api.postFormData<EventMediaPostResponse>(
+        eventPaths.media(eventId),
+        buildEventMediaFormData({
+          fileUri: entry.file.uri,
+          mimeType: entry.file.mimeType,
+          fileName: entry.file.fileName,
+        }),
+        { auth: 'bearer' },
+      );
+      const mediaId = res.data?.id;
+      if (res.status && mediaId != null) {
+        return {
+          outcome: { index: entry.index, ok: true, mediaId },
+          points: parsePointsEarned(res.points_earned),
+        };
+      }
+      return { outcome: { index: entry.index, ok: false, errorCode: 'UPLOAD_FAILED' }, points: 0 };
+    } catch (e) {
+      if (isApiRequestError(e) && e.statusCode === 422) {
+        const code = batchRejectionCode(e.body);
+        const message = batchRejectionMessage(e.body);
+        return {
+          outcome: {
+            index: entry.index,
+            ok: false,
+            errorCode: code === 'STORAGE_EXPIRED' ? code : 'INVALID_FILE',
+            ...(message ? { errorMessage: message } : {}),
+          },
+          points: 0,
+        };
+      }
+      const code =
+        isApiRequestError(e) && e.statusCode === 413 ? 'FILE_TOO_LARGE' : 'UPLOAD_FAILED';
+      return { outcome: { index: entry.index, ok: false, errorCode: code }, points: 0 };
     }
   }
 

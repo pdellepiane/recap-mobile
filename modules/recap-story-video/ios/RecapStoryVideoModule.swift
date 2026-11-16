@@ -39,6 +39,23 @@ public class RecapStoryVideoModule: Module {
       self.recorder = nil
     }.runOnQueue(.main)
 
+    // endMs <= 0: whole file. Resolves with the input URI when it is already small enough.
+    AsyncFunction("compressVideo") { (inputPath: String, outputPath: String, startMs: Double, endMs: Double, promise: Promise) in
+      RecapVideoCompressor.compress(
+        inputPath: inputPath,
+        outputPath: outputPath,
+        startMs: startMs,
+        endMs: endMs
+      ) { result in
+        switch result {
+        case .success(let path):
+          promise.resolve(path)
+        case .failure(let error):
+          promise.reject(error)
+        }
+      }
+    }
+
     OnDestroy {
       DispatchQueue.main.async { [recorder = self.recorder] in
         recorder?.cancel()

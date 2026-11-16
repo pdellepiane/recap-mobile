@@ -65,6 +65,7 @@
       ],
       "react-native-bottom-tabs",
       "expo-secure-store",
+      "expo-video",
       [
         "expo-image-picker",
         {

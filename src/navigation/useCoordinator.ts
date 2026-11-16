@@ -170,6 +170,13 @@ export const useCoordinator = () => {
       goToEventDetailCamera: (eventId: string, title?: string) => {
         router.push(routePaths.eventDetailCamera(eventId, title) as Href);
       },
+      goToEventMediaPreview: (eventId: string) => {
+        router.push(routePaths.eventMediaPreview(eventId) as Href);
+      },
+      /** Pops camera + preview modals back to the event detail screen. */
+      dismissToEventDetail: (eventId: string) => {
+        router.dismissTo(routePaths.eventDetail(eventId) as Href);
+      },
       /** Switches detail tab while keeping the completed challenge in the query string. */
       goToEventDetailTabWithCompletedChallenge: (
         eventId: string,

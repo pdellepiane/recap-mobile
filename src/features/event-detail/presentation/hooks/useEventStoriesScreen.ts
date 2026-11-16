@@ -1,15 +1,16 @@
 import { hostsLineForDetailView } from '../../data/eventDetailDerived';
 import {
   buildEventStoriesBundle,
+  eventStorySlideDurationMs,
   mergeEventStorySlides,
   type EventStoriesBundle,
   type EventStorySlide,
 } from '../../data/eventStories';
 import { EVENT_STORIES_BOTTOM_CHROME_HEIGHT } from '../components/stories/EventStoriesChrome';
 import { useEventDetailRoute } from '../context/EventDetailRouteContext';
-import { peekWarmingEventStories, warmEventStories } from './warmEventStories';
 import { useEventStoriesViewer } from './useEventStoriesViewer';
 import { useSwipeDownToClose } from './useSwipeDownToClose';
+import { peekWarmingEventStories, warmEventStories } from './warmEventStories';
 import { eventRepository } from '@/src/core/di/container';
 import { useAbortController } from '@/src/core/hooks/useAbortController';
 import { isAbortError } from '@/src/core/http/isAbortError';
@@ -112,8 +113,20 @@ export function useEventStoriesScreen(eventId: string) {
     goBack();
   }, [goBack]);
 
-  const { currentIndex, progress, goPrev, goNext, pauseProgress, resumeProgress } =
-    useEventStoriesViewer(slideCount, onFinish);
+  const durationMsForIndex = useCallback(
+    (index: number) => eventStorySlideDurationMs(slides[index]),
+    [slides],
+  );
+  const {
+    currentIndex,
+    progress,
+    goPrev,
+    goNext,
+    pauseProgress,
+    resumeProgress,
+    isHeld,
+    setMediaWaiting,
+  } = useEventStoriesViewer(slideCount, onFinish, durationMsForIndex);
   const nextPhotoUrl = slides[currentIndex + 1]?.imageUrl.trim() ?? '';
 
   useEffect(() => {
@@ -192,5 +205,7 @@ export function useEventStoriesScreen(eventId: string) {
     setVote,
     pauseProgress,
     resumeProgress,
+    isHeld,
+    setMediaWaiting,
   };
 }

@@ -5,16 +5,33 @@ const STORY_DURATION_MS = 5500;
 type SegmentTiming = {
   segmentStartMs: number;
   segmentOffsetMs: number;
-  isPaused: boolean;
+  /** User is holding the story. */
+  isHeld: boolean;
+  /** Current video is loading / buffering. */
+  isWaiting: boolean;
   raf: number;
 };
+
+/** Moves the clock only when the effective paused state (held or waiting) flips. */
+function applyPauseState(timing: SegmentTiming, isHeld: boolean, isWaiting: boolean): void {
+  const wasPaused = timing.isHeld || timing.isWaiting;
+  timing.isHeld = isHeld;
+  timing.isWaiting = isWaiting;
+  const nowPaused = isHeld || isWaiting;
+  if (!wasPaused && nowPaused) {
+    timing.segmentOffsetMs += Date.now() - timing.segmentStartMs;
+  } else if (wasPaused && !nowPaused) {
+    timing.segmentStartMs = Date.now();
+  }
+}
 
 /**
  * Advances the stories carousel with a progress bar; calls `onFinish` after the last slide.
  * Hold to pause via {@link pauseProgress} / {@link resumeProgress}.
  * Tap previous on the first slide restarts that story from the beginning.
  * Left/right taps always start the destination story at 0s.
- * Recap passes per-group duration; event stories keep the default beat.
+ * Recap passes per-group duration; event stories pass per-slide duration (videos).
+ * {@link setMediaWaiting} freezes the bar while a video loads/buffers.
  */
 export function useEventStoriesViewer(
   slideCount: number,
@@ -23,6 +40,7 @@ export function useEventStoriesViewer(
 ) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [isHeld, setIsHeld] = useState(false);
   const indexRef = useRef(0);
   const slideCountRef = useRef(slideCount);
   slideCountRef.current = slideCount;
@@ -32,7 +50,8 @@ export function useEventStoriesViewer(
   const timingRef = useRef<SegmentTiming>({
     segmentStartMs: 0,
     segmentOffsetMs: 0,
-    isPaused: false,
+    isHeld: false,
+    isWaiting: false,
     raf: 0,
   });
 
@@ -42,20 +61,28 @@ export function useEventStoriesViewer(
 
   const pauseProgress = useCallback(() => {
     const timing = timingRef.current;
-    if (timing.isPaused) {
+    if (timing.isHeld) {
       return;
     }
-    timing.isPaused = true;
-    timing.segmentOffsetMs += Date.now() - timing.segmentStartMs;
+    applyPauseState(timing, true, timing.isWaiting);
+    setIsHeld(true);
   }, []);
 
   const resumeProgress = useCallback(() => {
     const timing = timingRef.current;
-    if (!timing.isPaused) {
+    if (!timing.isHeld) {
       return;
     }
-    timing.isPaused = false;
-    timing.segmentStartMs = Date.now();
+    applyPauseState(timing, false, timing.isWaiting);
+    setIsHeld(false);
+  }, []);
+
+  const setMediaWaiting = useCallback((waiting: boolean) => {
+    const timing = timingRef.current;
+    if (timing.isWaiting === waiting) {
+      return;
+    }
+    applyPauseState(timing, timing.isHeld, waiting);
   }, []);
 
   useEffect(() => {
@@ -67,14 +94,16 @@ export function useEventStoriesViewer(
     const timing = timingRef.current;
     timing.segmentStartMs = Date.now();
     timing.segmentOffsetMs = 0;
-    timing.isPaused = false;
+    // A new slide starts un-held; `isWaiting` is owned by the mounted video.
+    timing.isHeld = false;
+    setIsHeld(false);
 
     const tick = () => {
       if (cancelled) {
         return;
       }
 
-      if (timing.isPaused) {
+      if (timing.isHeld || timing.isWaiting) {
         timing.raf = requestAnimationFrame(tick);
         return;
       }
@@ -139,5 +168,15 @@ export function useEventStoriesViewer(
     setCurrentIndex(indexRef.current);
   }, [onFinish, resetSegment]);
 
-  return { currentIndex, progress, goPrev, goNext, pauseProgress, resumeProgress };
+  return {
+    currentIndex,
+    progress,
+    goPrev,
+    goNext,
+    pauseProgress,
+    resumeProgress,
+    /** True while the user holds the story (pause video playback too). */
+    isHeld,
+    setMediaWaiting,
+  };
 }

@@ -2,21 +2,24 @@ import { AppImage, colors } from '@/src/ui';
 import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 
 type Props = {
-  photoUri: string;
+  /** Blurred backdrop; omitted for video-only uploads. */
+  photoUri?: string;
   uploadingLabel: string;
 };
 
 export function EventDetailCameraUploadOverlay({ photoUri, uploadingLabel }: Props) {
   return (
     <>
-      <AppImage
-        source={{ uri: photoUri }}
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
-        blurRadius={Platform.OS === 'android' ? 18 : 35}
-        accessibilityIgnoresInvertColors
-      />
-      <View style={styles.scrim} />
+      {photoUri ? (
+        <AppImage
+          source={{ uri: photoUri }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          blurRadius={Platform.OS === 'android' ? 18 : 35}
+          accessibilityIgnoresInvertColors
+        />
+      ) : null}
+      <View style={[styles.scrim, photoUri ? null : styles.scrimSolid]} />
       <View style={styles.center} pointerEvents="none">
         <ActivityIndicator size="large" color={colors.states.active} />
         <Text style={styles.label}>{uploadingLabel}</Text>
@@ -30,6 +33,9 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.overlay.black35,
     zIndex: 3,
+  },
+  scrimSolid: {
+    backgroundColor: colors.overlay.black70,
   },
   center: {
     ...StyleSheet.absoluteFillObject,

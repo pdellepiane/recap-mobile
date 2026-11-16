@@ -1,3 +1,4 @@
+import { EventMediaVideo } from '../components/EventMediaVideo';
 import { EventRecapDimmer } from '../components/recap/EventRecapDimmer';
 import { EventRecapMedia } from '../components/recap/EventRecapMedia';
 import { EventStoriesChrome } from '../components/stories/EventStoriesChrome';
@@ -39,6 +40,8 @@ export function EventStoriesScreenPage({ eventId }: Props) {
     setVote,
     pauseProgress,
     resumeProgress,
+    isHeld,
+    setMediaWaiting,
   } = useEventStoriesScreen(eventId);
 
   if (!isReady || !bundle) {
@@ -70,11 +73,19 @@ export function EventStoriesScreenPage({ eventId }: Props) {
               accessibilityRole="button"
               accessibilityLabel={t('stories.holdToPause')}
             >
-              <EventRecapMedia
-                imageUrl={slide?.imageUrl}
-                recyclingKey={slide?.id}
-                fitToScreen
-              />
+              {slide?.videoUrl ? (
+                <EventMediaVideo
+                  key={slide.id}
+                  uri={slide.videoUrl}
+                  posterUri={slide.imageUrl}
+                  playing={!isHeld}
+                  contentFit="contain"
+                  showLoadingIndicator
+                  onWaitingChange={setMediaWaiting}
+                />
+              ) : (
+                <EventRecapMedia imageUrl={slide?.imageUrl} recyclingKey={slide?.id} fitToScreen />
+              )}
             </Pressable>
           </Animated.View>
         </Animated.View>

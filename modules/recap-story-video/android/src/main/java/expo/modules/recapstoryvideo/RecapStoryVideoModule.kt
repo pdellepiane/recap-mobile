@@ -11,6 +11,7 @@ import java.util.concurrent.Executors
 class RecapStoryVideoModule : Module() {
   private val encoderQueue = Executors.newSingleThreadExecutor()
   private var recorder: RecapStoryViewRecorder? = null
+  private var compressor: RecapVideoCompressor? = null
 
   override fun definition() = ModuleDefinition {
     Name("RecapStoryVideo")
@@ -48,5 +49,36 @@ class RecapStoryVideoModule : Module() {
       recorder?.cancel()
       recorder = null
     }.runOnQueue(Queues.MAIN)
+
+    // Transformer needs a Looper thread; its listener calls back on main.
+    // endMs <= 0: whole file. Resolves with the input URI when it is already small enough.
+    AsyncFunction("compressVideo") { inputPath: String, outputPath: String, startMs: Double, endMs: Double, promise: Promise ->
+      val context = appContext.reactContext
+      if (context == null) {
+        promise.reject(RecapStoryVideoException("No React context"))
+        return@AsyncFunction
+      }
+      compressor?.cancel()
+      val next = RecapVideoCompressor(context.applicationContext)
+      compressor = next
+      next.compress(inputPath, outputPath, startMs.toLong(), endMs.toLong()) { result ->
+        if (compressor === next) {
+          compressor = null
+        }
+        result.fold(
+          onSuccess = { uri -> promise.resolve(uri) },
+          onFailure = { error ->
+            promise.reject(
+              error as? CodedException ?: RecapStoryVideoException(error.message ?: "Could not compress video"),
+            )
+          },
+        )
+      }
+    }.runOnQueue(Queues.MAIN)
+
+    OnDestroy {
+      compressor?.cancel()
+      compressor = null
+    }
   }
 }

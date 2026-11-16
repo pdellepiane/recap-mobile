@@ -32,6 +32,14 @@ export default function EventIdLayout() {
             animation: 'slide_from_bottom',
           }}
         />
+        <Stack.Screen
+          name="media-preview"
+          options={{
+            presentation: 'fullScreenModal',
+            gestureEnabled: false,
+            animation: 'slide_from_right',
+          }}
+        />
         <Stack.Screen name="challenge-quiz" />
         <Stack.Screen name="challenge-quiz-results" />
         <Stack.Screen

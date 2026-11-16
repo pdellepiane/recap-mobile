@@ -1,4 +1,8 @@
-import type { AlbumPhoto } from '../../../data/eventAlbum';
+import { isAlbumVideo, type AlbumPhoto } from '../../../data/eventAlbum';
+import {
+  EventDetailAlbumVideoBadge,
+  EventDetailAlbumVideoPlaceholder,
+} from './EventDetailAlbumVideoBadge';
 import { images } from '@/src/assets/images';
 import { useTranslation } from '@/src/i18n';
 import { appendRemoteImageEpoch, AppImage, colors, useRemoteImageCacheEpoch } from '@/src/ui';
@@ -45,10 +49,12 @@ export const EventDetailAlbumTile = memo(function EventDetailAlbumTile({
     () => heightProp ?? width / photo.aspectRatio,
     [heightProp, photo.aspectRatio, width],
   );
-  const photoUri = useMemo(
-    () => appendRemoteImageEpoch(photo.thumbnailUri ?? photo.uri, mediaCacheEpoch),
-    [mediaCacheEpoch, photo.thumbnailUri, photo.uri],
-  );
+  const isVideo = isAlbumVideo(photo);
+  const photoUri = useMemo(() => {
+    // Video files cannot be drawn as images; wait for the server thumbnail.
+    const source = isVideo ? photo.thumbnailUri : (photo.thumbnailUri ?? photo.uri);
+    return source ? appendRemoteImageEpoch(source, mediaCacheEpoch) : null;
+  }, [isVideo, mediaCacheEpoch, photo.thumbnailUri, photo.uri]);
   const liked = photo.likedByMe === true;
   const heartColor = useMemo(() => (liked ? colors.states.error : colors.neutral.primary), [liked]);
   const authorAvatarUri = useMemo(
@@ -70,15 +76,26 @@ export const EventDetailAlbumTile = memo(function EventDetailAlbumTile({
         onPress={onPhotoPress}
         disabled={!onAlbumPhotoPress}
         accessibilityRole="button"
-        accessibilityLabel={t('eventDetail.photoA11y', { author: photo.authorShort })}
+        accessibilityLabel={t(isVideo ? 'eventDetail.videoA11y' : 'eventDetail.photoA11y', {
+          author: photo.authorShort,
+        })}
       >
-        <AppImage
-          source={{ uri: photoUri }}
-          style={tileImageStyle}
-          contentFit="cover"
-          cachePolicy="memory-disk"
-          transition={150}
-        />
+        {photoUri ? (
+          <AppImage
+            source={{ uri: photoUri }}
+            style={tileImageStyle}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            transition={150}
+          />
+        ) : (
+          <View style={tileImageStyle}>
+            <EventDetailAlbumVideoPlaceholder label={t('eventDetail.videoProcessing')} />
+          </View>
+        )}
+        {isVideo && photoUri ? (
+          <EventDetailAlbumVideoBadge durationSeconds={photo.durationSeconds} />
+        ) : null}
       </Pressable>
       <View style={styles.tileOverlay} pointerEvents="box-none">
         <View style={styles.tileMetaRow} pointerEvents="box-none">

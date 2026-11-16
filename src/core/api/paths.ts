@@ -68,11 +68,27 @@ export const eventPaths = {
   /** POST /api/events/:id/media/:mediaId/likes — toggle/record like (Bearer). */
   mediaLike: (eventId: string | number, mediaId: string | number) =>
     `api/events/${encodeURIComponent(String(eventId))}/media/${encodeURIComponent(String(mediaId))}/likes`,
+  /**
+   * POST /api/events/:id/media/batch — several photos/videos in one multipart request (`files[]`).
+   * Partial success (200 with one item per file). 404 while the feature is off: fall back to POST /media.
+   */
+  mediaBatch: (id: string | number) => `api/events/${encodeURIComponent(String(id))}/media/batch`,
   /** POST /api/events/:id/media/search — selfie face search (Bearer, multipart). */
   mediaSearch: (id: string | number) => `api/events/${encodeURIComponent(String(id))}/media/search`,
   /** POST /api/events/:id/photos/export — host requests a zip download link by email (Bearer). */
   photosExport: (id: string | number) =>
     `api/events/${encodeURIComponent(String(id))}/photos/export`,
+  /** GET /api/events/:id/people — album people, most photographed first (Bearer). */
+  people: (id: string | number) => `api/events/${encodeURIComponent(String(id))}/people`,
+  /** PATCH /api/events/:id/people/:personId — host rename and/or hide (Bearer). */
+  person: (eventId: string | number, personId: string | number) =>
+    `api/events/${encodeURIComponent(String(eventId))}/people/${encodeURIComponent(String(personId))}`,
+  /** GET /api/events/:id/people/:personId/media — photos of one person (Bearer). */
+  personMedia: (eventId: string | number, personId: string | number) =>
+    `api/events/${encodeURIComponent(String(eventId))}/people/${encodeURIComponent(String(personId))}/media`,
+  /** POST /api/events/:id/people/:personId/merge — host merges this person into another (Bearer). */
+  personMerge: (eventId: string | number, personId: string | number) =>
+    `api/events/${encodeURIComponent(String(eventId))}/people/${encodeURIComponent(String(personId))}/merge`,
   /** GET /api/events/:id/recap — grouped recap stories (Bearer). */
   recap: (id: string | number) => `api/events/${encodeURIComponent(String(id))}/recap`,
   /** PATCH /api/events/:id/recap/settings — host section visibility for guests (Bearer). */

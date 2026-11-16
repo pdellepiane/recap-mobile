@@ -43,6 +43,10 @@ type Props = {
   onGoNext: () => void;
   onPauseProgress: () => void;
   onResumeProgress: () => void;
+  /** User is holding the story (gallery videos pause too). */
+  isProgressHeld?: boolean;
+  /** Gallery video loading / buffering. */
+  onMediaWaiting?: (waiting: boolean) => void;
   onClose: () => void;
   isSharing: boolean;
   /** True once share progress is running and the recorder is about to start. */
@@ -77,6 +81,8 @@ export function EventRecapViewer({
   onGoNext,
   onPauseProgress,
   onResumeProgress,
+  isProgressHeld = false,
+  onMediaWaiting,
   onClose,
   isSharing,
   sharePlayback,
@@ -115,6 +121,8 @@ export function EventRecapViewer({
                 topInset={topInset}
                 onPauseProgress={onPauseProgress}
                 onResumeProgress={onResumeProgress}
+                paused={isProgressHeld}
+                onMediaWaiting={onMediaWaiting}
               />
             </Animated.View>
             <EventRecapChromeLayer

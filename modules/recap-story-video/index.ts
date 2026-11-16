@@ -5,6 +5,12 @@ type RecapStoryVideoNativeModule = {
   startRecording(viewTag: number, outputPath: string, maxWidth: number, fps: number): Promise<void>;
   stopRecording(): Promise<string>;
   cancelRecording(): Promise<void>;
+  compressVideo(
+    inputPath: string,
+    outputPath: string,
+    startMs: number,
+    endMs: number,
+  ): Promise<string>;
 };
 
 const nativeModule =
@@ -42,4 +48,23 @@ export function cancelRecapStoryRecording(): Promise<void> {
     return Promise.resolve();
   }
   return nativeModule.cancelRecording();
+}
+
+/**
+ * Re-encodes a local video into a small mp4 at `outputPath` (H.264, short side ≤ 720 px, ~3 Mbps,
+ * AAC) and resolves with its file URI. With `endMs > 0` it also cuts `[startMs, endMs]`
+ * (frame-accurate). When there is no cut and the source is already ≤ 720p at a low bitrate,
+ * nothing is written and it resolves with `inputPath`'s URI.
+ * iOS: AVAssetReader/AVAssetWriter; Android: Media3 Transformer.
+ */
+export function compressRecapVideo(
+  inputPath: string,
+  outputPath: string,
+  startMs: number,
+  endMs: number,
+): Promise<string> {
+  if (!nativeModule) {
+    return Promise.reject(new Error('recap_story_video_unavailable'));
+  }
+  return nativeModule.compressVideo(inputPath, outputPath, startMs, endMs);
 }

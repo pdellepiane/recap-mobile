@@ -19,10 +19,21 @@ const BUBBLE_HEIGHT = 36;
 const TAIL_HEIGHT = 6;
 const TAIL_WIDTH = 12;
 const TICK_WIDTH = 3;
-/** Intermediate plan / RC guest totals (exclude 0 and max labels). */
-const TICK_GUESTS = CREATE_EVENT_GUEST_STEPS.filter(
-  (guests) => guests > 0 && guests < CREATE_EVENT_GUEST_MAX,
-);
+/** Steps are spaced evenly along the track, not proportionally to guest count. */
+const LAST_STEP = CREATE_EVENT_GUEST_STEPS.length - 1;
+/** Intermediate steps (the first and last are the scale labels). */
+const TICK_RATIOS = CREATE_EVENT_GUEST_STEPS.slice(1, -1).map((_, index) => (index + 1) / LAST_STEP);
+
+function ratioForGuests(guests: number): number {
+  const index = CREATE_EVENT_GUEST_STEPS.indexOf(
+    snapCreateEventGuests(guests) as (typeof CREATE_EVENT_GUEST_STEPS)[number],
+  );
+  return Math.max(0, index) / LAST_STEP;
+}
+
+function guestsForRatio(ratio: number): number {
+  return CREATE_EVENT_GUEST_STEPS[Math.round(ratio * LAST_STEP)];
+}
 
 export function CreateEventGuestSlider({ value, onChange }: Props) {
   const onChangeRef = useRef(onChange);
@@ -33,7 +44,7 @@ export function CreateEventGuestSlider({ value, onChange }: Props) {
   const [width, setWidth] = useState(1);
   const [bubbleWidth, setBubbleWidth] = useState(44);
   const snapped = snapCreateEventGuests(value);
-  const ratio = Math.min(1, Math.max(0, snapped / CREATE_EVENT_GUEST_MAX));
+  const ratio = ratioForGuests(snapped);
 
   const pan = useRef(
     PanResponder.create({
@@ -60,7 +71,7 @@ export function CreateEventGuestSlider({ value, onChange }: Props) {
       return;
     }
     const nextRatio = Math.min(1, Math.max(0, x / track));
-    onChangeRef.current(snapCreateEventGuests(nextRatio * CREATE_EVENT_GUEST_MAX));
+    onChangeRef.current(guestsForRatio(nextRatio));
   }
 
   const center = ratio * width;
@@ -109,13 +120,10 @@ export function CreateEventGuestSlider({ value, onChange }: Props) {
       <View style={styles.scale}>
         <Text style={styles.scaleText}>{CREATE_EVENT_GUEST_STEPS[0]}</Text>
         <Text style={styles.scaleText}>{CREATE_EVENT_GUEST_MAX}</Text>
-        {TICK_GUESTS.map((guests) => (
+        {TICK_RATIOS.map((tickRatio) => (
           <View
-            key={guests}
-            style={[
-              styles.tick,
-              { left: (guests / CREATE_EVENT_GUEST_MAX) * width - TICK_WIDTH / 2 },
-            ]}
+            key={tickRatio}
+            style={[styles.tick, { left: tickRatio * width - TICK_WIDTH / 2 }]}
           />
         ))}
       </View>

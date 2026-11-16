@@ -2,7 +2,10 @@ import { EventDetailTab } from '../../../../navigation/eventDetailTabs';
 import type { AlbumPhoto } from '../../data/eventAlbum';
 import { cacheEventAlbumPhotos, setCachedEventAlbumPhoto } from '../../data/eventAlbumPhotoCache';
 import { reapplyFinishedPhotoLikes } from '../../data/finishedChallengeResults';
-import { takePendingEventAlbumPhoto } from '../../data/pendingEventAlbumPhoto';
+import {
+  takeEventAlbumNeedsRefresh,
+  takePendingEventAlbumPhoto,
+} from '../../data/pendingEventAlbumPhoto';
 import { eventRepository } from '@/src/core/di/container';
 import { isAbortError } from '@/src/core/http/isAbortError';
 import type { Event } from '@/src/domain/entities';
@@ -176,6 +179,10 @@ export function useEventDetailAlbum({
       }
       const pending = takePendingEventAlbumPhoto(eventId);
       if (!pending?.uri) {
+        if (takeEventAlbumNeedsRefresh(eventId)) {
+          setActiveTab(EventDetailTab.Album);
+          void queryClient.invalidateQueries({ queryKey: albumQueryKey });
+        }
         return undefined;
       }
       const width = pending.width && pending.width > 0 ? pending.width : 1;
@@ -231,31 +238,35 @@ export function useEventDetailAlbum({
     if (!eventId || !isOrganizer || exportingRef.current) {
       return;
     }
-    Alert.alert(t('eventDetail.albumExportConfirmTitle'), t('eventDetail.albumExportConfirmMessage'), [
-      { text: t('eventDetail.albumExportConfirmCancel'), style: 'cancel' },
-      {
-        text: t('eventDetail.albumExportConfirmSend'),
-        onPress: () => {
-          exportingRef.current = true;
-          void (async () => {
-            try {
-              const ok = await eventRepository.exportEventPhotos(eventId);
-              if (!ok) {
-                showShortUserMessage(t('eventDetail.albumExportError'));
-                return;
+    Alert.alert(
+      t('eventDetail.albumExportConfirmTitle'),
+      t('eventDetail.albumExportConfirmMessage'),
+      [
+        { text: t('eventDetail.albumExportConfirmCancel'), style: 'cancel' },
+        {
+          text: t('eventDetail.albumExportConfirmSend'),
+          onPress: () => {
+            exportingRef.current = true;
+            void (async () => {
+              try {
+                const ok = await eventRepository.exportEventPhotos(eventId);
+                if (!ok) {
+                  showShortUserMessage(t('eventDetail.albumExportError'));
+                  return;
+                }
+                showSuccessToast(t('eventDetail.albumExportSuccess'));
+              } catch (e) {
+                if (!isAbortError(e)) {
+                  showShortUserMessage(t('eventDetail.albumExportError'));
+                }
+              } finally {
+                exportingRef.current = false;
               }
-              showSuccessToast(t('eventDetail.albumExportSuccess'));
-            } catch (e) {
-              if (!isAbortError(e)) {
-                showShortUserMessage(t('eventDetail.albumExportError'));
-              }
-            } finally {
-              exportingRef.current = false;
-            }
-          })();
+            })();
+          },
         },
-      },
-    ]);
+      ],
+    );
   }, [eventId, isOrganizer, t]);
 
   useEffect(() => {

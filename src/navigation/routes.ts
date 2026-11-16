@@ -27,6 +27,8 @@ export const routePaths = {
   eventDetailEdit: (eventId: string) => `/event/${eventId}/edit`,
   eventDetailOpenChallenge: (eventId: string, challengeId: string) =>
     `/event/${eventId}?tab=${encodeURIComponent(EventDetailTab.Challenges)}&openChallengeId=${encodeURIComponent(challengeId)}`,
+  /** Album upload preview: picked photos/videos strip + video trim. */
+  eventMediaPreview: (eventId: string) => `/event/${eventId}/media-preview`,
   eventDetailCamera: (eventId: string, title?: string) =>
     title?.trim()
       ? `/event/${eventId}/camera?title=${encodeURIComponent(title)}`

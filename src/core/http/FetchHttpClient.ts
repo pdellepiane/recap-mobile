@@ -62,6 +62,7 @@ export class FetchHttpClient implements HttpClient {
 
       if (token) {
         headers.Authorization = `Bearer ${token}`;
+        console.log('Authorization:', headers.Authorization);
       }
     }
     return headers;

@@ -155,8 +155,16 @@ export function useEventRecapScreen(eventId: string) {
     [bundle],
   );
 
-  const { currentIndex, progress, goPrev, goNext, pauseProgress, resumeProgress } =
-    useEventStoriesViewer(slideCount, onFinish, durationMsForIndex);
+  const {
+    currentIndex,
+    progress,
+    goPrev,
+    goNext,
+    pauseProgress,
+    resumeProgress,
+    isHeld,
+    setMediaWaiting,
+  } = useEventStoriesViewer(slideCount, onFinish, durationMsForIndex);
   const {
     panGesture,
     dimmerStyle,
@@ -373,6 +381,8 @@ export function useEventRecapScreen(eventId: string) {
     tapStripBottom,
     pauseProgress,
     resumeProgress,
+    isProgressHeld: isHeld,
+    setMediaWaiting,
     isSharing,
     sharePlayback: shareProgress != null,
     onSharePress,

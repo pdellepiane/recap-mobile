@@ -15,3 +15,14 @@ export function takePendingEventAlbumPhoto(eventId: string): PendingEventAlbumPh
   pendingByEventId.delete(eventId);
   return photo;
 }
+
+const refreshEventIds = new Set<string>();
+
+/** After a multi-file upload: the album tab should open and refetch when the detail screen refocuses. */
+export function markEventAlbumNeedsRefresh(eventId: string) {
+  refreshEventIds.add(eventId);
+}
+
+export function takeEventAlbumNeedsRefresh(eventId: string): boolean {
+  return refreshEventIds.delete(eventId);
+}

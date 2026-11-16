@@ -7,6 +7,7 @@ export * from './eventChallengeSuggestions';
 export * from './eventDetail';
 export * from './eventGuestsPayload';
 export * from './eventMedia';
+export * from './eventPeople';
 export * from './eventRanking';
 export * from './eventRecap';
 export * from './eventReactions';

@@ -25,6 +25,10 @@ type Props = {
   topInset?: number;
   onPauseProgress: () => void;
   onResumeProgress: () => void;
+  /** User is holding the story (gallery videos pause too). */
+  paused?: boolean;
+  /** Gallery video loading / buffering. */
+  onMediaWaiting?: (waiting: boolean) => void;
 };
 
 function RecapSlideBody({
@@ -32,14 +36,26 @@ function RecapSlideBody({
   progress,
   capturing,
   sharePlayback,
+  paused,
+  onMediaWaiting,
 }: {
   slide: RecapSlide;
   progress: number;
   capturing: boolean;
   sharePlayback: boolean;
+  paused: boolean;
+  onMediaWaiting?: (waiting: boolean) => void;
 }) {
   if (slide.kind === 'gallery') {
-    return <EventRecapGalleryStory photos={slide.photos} progress={progress} />;
+    return (
+      <EventRecapGalleryStory
+        photos={slide.photos}
+        progress={progress}
+        capturing={capturing}
+        paused={paused}
+        onMediaWaiting={onMediaWaiting}
+      />
+    );
   }
   if (slide.kind === 'topPhotos') {
     const photoIndex = recapIndexFromProgress(progress, slide.photos.length);
@@ -74,6 +90,8 @@ export function EventRecapMediaLayer({
   topInset = 0,
   onPauseProgress,
   onResumeProgress,
+  paused = false,
+  onMediaWaiting,
 }: Props) {
   const { t } = useTranslation();
 
@@ -91,6 +109,8 @@ export function EventRecapMediaLayer({
           progress={progress}
           capturing={capturing}
           sharePlayback={sharePlayback}
+          paused={paused}
+          onMediaWaiting={onMediaWaiting}
         />
       </Pressable>
       {includeBrandLogo ? (

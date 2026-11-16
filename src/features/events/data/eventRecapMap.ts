@@ -1,4 +1,8 @@
-import { normalizeMediaLikesCount } from './eventMediaMap';
+import {
+  eventMediaKind,
+  isEventMediaProcessingFailed,
+  normalizeMediaLikesCount,
+} from './eventMediaMap';
 import { mapRankingApiItemsToRows } from './eventRankingMap';
 import { resolveApiAssetUrl } from '@/src/core/api/resolveApiAssetUrl';
 import type {
@@ -74,8 +78,50 @@ function photosFromMediaItems(raw: unknown): RecapPhoto[] {
   }));
 }
 
+function isGalleryMediaItem(value: unknown): value is EventMediaApiItem {
+  if (isPhotoMediaItem(value)) {
+    return true;
+  }
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+  const item = value as EventMediaApiItem;
+  return (
+    eventMediaKind(item) === 'video' &&
+    Boolean(item.path?.trim()) &&
+    !isEventMediaProcessingFailed(item)
+  );
+}
+
+function videoDurationMs(raw: unknown): number | undefined {
+  const n = typeof raw === 'string' ? Number(raw.trim()) : raw;
+  return typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.round(n * 1000) : undefined;
+}
+
+/** Gallery photos and videos in API order. Videos use their thumbnail as `imageUrl`. */
+function galleryItemsFromMediaItems(raw: unknown): RecapPhoto[] {
+  const rows = Array.isArray(raw) ? raw : raw == null ? [] : [raw];
+  return rows.filter(isGalleryMediaItem).map((item): RecapPhoto => {
+    const base = {
+      id: String(item.id),
+      likes: normalizeMediaLikesCount(item.likes_count),
+    };
+    if (eventMediaKind(item) !== 'video') {
+      return { ...base, imageUrl: resolveApiAssetUrl(item.path) };
+    }
+    const thumbnailPath = item.thumbnail_path?.trim();
+    const durationMs = videoDurationMs(item.duration_seconds);
+    return {
+      ...base,
+      imageUrl: thumbnailPath ? resolveApiAssetUrl(thumbnailPath) : '',
+      videoUrl: resolveApiAssetUrl(item.path),
+      ...(durationMs ? { durationMs } : {}),
+    };
+  });
+}
+
 function galleryStory(raw: unknown): RecapSlide[] {
-  const photos = photosFromMediaItems(raw);
+  const photos = galleryItemsFromMediaItems(raw);
   if (photos.length === 0) {
     return [];
   }

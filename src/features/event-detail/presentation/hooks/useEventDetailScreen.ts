@@ -25,15 +25,15 @@ import analytics from '@/src/core/analytics';
 import { EventType } from '@/src/core/api';
 import { eventRepository } from '@/src/core/di/container';
 import { useAbortController } from '@/src/core/hooks/useAbortController';
-import { isAbortError } from '@/src/core/http/isAbortError';
 import { isApiRequestError } from '@/src/core/http/ApiRequestError';
+import { isAbortError } from '@/src/core/http/isAbortError';
 import { queryClient } from '@/src/core/query/queryClient';
 import type { Event } from '@/src/domain/entities';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
 import type { EventDetailReactionPressPayload } from '@/src/features/event-detail/data/eventReactions';
+import { parseEventApiDateMs } from '@/src/features/events/data/eventDateTime';
 import { isDuringEventStartPlus24hWindow } from '@/src/features/home/presentation/components/utils/eventCalendar';
 import { getEventType } from '@/src/features/home/presentation/utils/eventDisplay';
-import { parseEventApiDateMs } from '@/src/features/events/data/eventDateTime';
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
 import {
@@ -42,8 +42,8 @@ import {
   useRemoteImageCacheEpoch,
   type SpawnFloatingReaction,
 } from '@/src/ui';
-import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect } from '@react-navigation/native';
+import * as ImagePicker from 'expo-image-picker';
 import {
   useCallback,
   useEffect,
@@ -347,10 +347,7 @@ export function useEventDetailScreen({
   const guestsAttendingCount = useMemo(() => eventGuestsGoing(event).length, [event]);
   const guestsPendingCount = useMemo(() => guestsPendingCountFromEvent(event), [event]);
   const participantNamesLine = useMemo(() => eventParticipantNamesLine(event), [event]);
-  const hostFaces = useMemo(
-    () => eventHostFaces(event, session?.user),
-    [event, session?.user],
-  );
+  const hostFaces = useMemo(() => eventHostFaces(event, session?.user), [event, session?.user]);
   const hostsLine = useMemo(() => {
     const userId = session?.user.id?.trim() ?? '';
     const others = hostFaces.filter((face) => face.id !== userId);
@@ -409,14 +406,14 @@ export function useEventDetailScreen({
     if (!eventId) {
       return;
     }
-    if (!isEventLiveForCamera) {
-      Alert.alert(
-        t('eventDetail.cameraOnlyWhenLiveTitle'),
-        t('eventDetail.cameraOnlyWhenLiveMessage'),
-        [{ text: t('common.ok') }],
-      );
-      return;
-    }
+    // if (!isEventLiveForCamera) {
+    //   Alert.alert(
+    //     t('eventDetail.cameraOnlyWhenLiveTitle'),
+    //     t('eventDetail.cameraOnlyWhenLiveMessage'),
+    //     [{ text: t('common.ok') }],
+    //   );
+    //   return;
+    // }
     void analytics.trackEvent(analytics.events.tap_event_detail_camera_fab, {
       eventId,
       tab: activeTab,
@@ -501,9 +498,9 @@ export function useEventDetailScreen({
 
   const showStoriesEntry = Boolean(
     event &&
-      isOrganizerRoleKnown &&
-      !canEditEvent &&
-      !isOrganizerAnSomeDayBeforeStart(event.date, isOrganizer, new Date()),
+    isOrganizerRoleKnown &&
+    !canEditEvent &&
+    !isOrganizerAnSomeDayBeforeStart(event.date, isOrganizer, new Date()),
   );
 
   useEffect(() => {

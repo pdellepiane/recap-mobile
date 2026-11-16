@@ -1,4 +1,4 @@
-import type { AlbumPhoto } from '../../data/eventAlbum';
+import { isAlbumVideo, type AlbumPhoto } from '../../data/eventAlbum';
 import { canDeleteEventAlbumPhoto } from '../../data/eventAlbumPhotoAccess';
 import {
   getCachedEventAlbumPhoto,
@@ -211,7 +211,10 @@ export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
       why: 'user_request',
     });
 
-    showShortUserMessage(t('eventDetail.albumPhotoDownloading'));
+    const video = isAlbumVideo(photo);
+    showShortUserMessage(
+      t(video ? 'eventDetail.albumVideoDownloading' : 'eventDetail.albumPhotoDownloading'),
+    );
     try {
       const permission = await MediaLibrary.requestPermissionsAsync();
       if (!permission.granted) {
@@ -223,11 +226,17 @@ export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
         return;
       }
 
-      const extension = photo.uri.split('?')[0].split('.').pop() || 'jpg';
-      const fileUri = `${cacheDirectory}event-album-photo-${photo.id}-${Date.now()}.${extension}`;
+      const lastSegment = photo.uri.split('?')[0].split('/').pop() ?? '';
+      const extension =
+        (lastSegment.includes('.') ? lastSegment.split('.').pop() : '') || (video ? 'mp4' : 'jpg');
+      const fileUri = `${cacheDirectory}event-album-${video ? 'video' : 'photo'}-${photo.id}-${Date.now()}.${extension}`;
       const download = await downloadAsync(photo.uri, fileUri);
       await MediaLibrary.saveToLibraryAsync(download.uri);
-      showShortUserMessage(t('eventDetail.albumPhotoDownloadSuccess'));
+      showShortUserMessage(
+        t(
+          video ? 'eventDetail.albumVideoDownloadSuccess' : 'eventDetail.albumPhotoDownloadSuccess',
+        ),
+      );
       void analytics.trackEvent(analytics.events.tap_photo_download, {
         what: 'download_successful',
         why: 'saved_to_library',
@@ -377,6 +386,12 @@ export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
   );
 
   const canRemove = canDeleteEventAlbumPhoto(photo, isOrganizer);
+  const isVideo = isAlbumVideo(photo);
+  const videoPosterUri = useMemo(
+    () =>
+      photo?.thumbnailUri ? appendRemoteImageEpoch(photo.thumbnailUri, mediaCacheEpoch) : undefined,
+    [mediaCacheEpoch, photo?.thumbnailUri],
+  );
 
   return {
     photo,
@@ -395,6 +410,10 @@ export function useEventAlbumPhotoScreen({ eventId, mediaId }: Params) {
     liked: photo?.likedByMe === true,
     canLike: photo ? !photo.id.startsWith('local-') : false,
     canRemove,
+    isVideo,
+    /** Video file URL (no cache-buster: query params can break range requests on S3 signed URLs). */
+    videoUri: isVideo ? (photo?.uri ?? null) : null,
+    videoPosterUri,
     imageZoomStyle,
     imageGesture,
     onImageLayout,
