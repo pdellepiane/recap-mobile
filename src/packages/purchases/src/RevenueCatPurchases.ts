@@ -1,10 +1,11 @@
 import type { Purchases } from './Purchases';
-import { PurchaseFailedError, PurchasesUnavailableError } from './errors';
+import { PurchaseFailedError, PurchasesUnavailableError, describePurchasesError } from './errors';
 import type {
   CustomerPurchaseInfo,
   PurchaseOffering,
   PurchasePackageSummary,
   PurchaseResult,
+  PurchasesDiagnostics,
 } from './models';
 import { NativeModules, Platform, TurboModuleRegistry } from 'react-native';
 import type { CustomerInfo, PurchasesOffering, PurchasesPackage } from 'react-native-purchases';
@@ -21,6 +22,12 @@ export type RevenueCatConfig = {
   offeringIdentifier?: string;
   /** RevenueCat package identifier, e.g. `one-shot-recharge`. */
   packageIdentifier?: string;
+  /**
+   * Called once for every RevenueCat/store failure (cancellations excluded), with
+   * `operation`, `offering`, `platform` and the {@link describePurchasesError} fields.
+   * Use it to forward to Sentry / analytics.
+   */
+  onError?: (error: unknown, context: Record<string, unknown>) => void;
 };
 
 type PurchasesSdk = typeof import('react-native-purchases').default;
@@ -44,6 +51,7 @@ export class RevenueCatPurchases implements Purchases {
   private readonly testApiKey?: string;
   private readonly offeringIdentifier?: string;
   private readonly packageIdentifier?: string;
+  private readonly onError?: RevenueCatConfig['onError'];
   private starting: Promise<void> | null = null;
 
   constructor(config: RevenueCatConfig) {
@@ -52,10 +60,25 @@ export class RevenueCatPurchases implements Purchases {
     this.testApiKey = blankToUndefined(config.testApiKey);
     this.offeringIdentifier = blankToUndefined(config.offeringIdentifier);
     this.packageIdentifier = blankToUndefined(config.packageIdentifier);
+    this.onError = config.onError;
   }
 
   isAvailable(): boolean {
     return this.platformKey() != null && nativePurchasesLinked();
+  }
+
+  getDiagnostics(): PurchasesDiagnostics {
+    const key = this.platformKey();
+    const nativeLinked = nativePurchasesLinked();
+    return {
+      purchases_available: key != null && nativeLinked,
+      purchases_platform: Platform.OS,
+      purchases_key_present: key != null,
+      purchases_key_prefix: key ? key.slice(0, 5) : null,
+      purchases_native_linked: nativeLinked,
+      purchases_offering: this.offeringIdentifier ?? 'current',
+      purchases_test_store: this.testApiKey != null,
+    };
   }
 
   async configure(appUserId?: string): Promise<void> {
@@ -65,12 +88,18 @@ export class RevenueCatPurchases implements Purchases {
     if (!this.starting) {
       this.starting = this.start(appUserId).catch((error: unknown) => {
         this.starting = null;
+        this.report(error, 'configure');
         throw error;
       });
     }
     await this.starting;
     if (appUserId) {
-      await this.identify(appUserId);
+      try {
+        await this.identify(appUserId);
+      } catch (error) {
+        this.report(error, 'logIn');
+        throw error;
+      }
     }
   }
 
@@ -85,21 +114,30 @@ export class RevenueCatPurchases implements Purchases {
     }
     try {
       const offerings = await sdk.getOfferings();
-      if (this.offeringIdentifier) {
-        const preferred = offerings.all[this.offeringIdentifier];
-        if (preferred) {
-          return [toOffering(preferred)];
-        }
+      const available = Object.keys(offerings.all).join(',') || 'none';
+      const selected = this.offeringIdentifier
+        ? offerings.all[this.offeringIdentifier]
+        : offerings.current;
+      if (this.offeringIdentifier && !selected) {
+        this.report(
+          new Error(`Offering "${this.offeringIdentifier}" not returned by RevenueCat`),
+          'getOfferings',
+          { available_offerings: available },
+        );
         return [];
       }
-      if (offerings.current) {
-        return [toOffering(offerings.current)];
+      const result = selected
+        ? [toOffering(selected)]
+        : Object.values(offerings.all).map(toOffering);
+      if (result.every((offering) => offering.packages.length === 0)) {
+        // RevenueCat drops packages whose store product could not be fetched.
+        this.report(new Error('Offering has no purchasable packages'), 'getOfferings', {
+          available_offerings: available,
+        });
       }
-      return Object.values(offerings.all).map(toOffering);
+      return result;
     } catch (error) {
-      if (__DEV__) {
-        console.warn('[RevenueCatPurchases] getOfferings failed', error);
-      }
+      this.report(error, 'getOfferings');
       return [];
     }
   }
@@ -113,8 +151,13 @@ export class RevenueCatPurchases implements Purchases {
     if (!sdk) {
       return null;
     }
-    const selected = await findPackage(sdk, this.packageIdentifier, this.offeringIdentifier);
-    return selected ? toPackage(selected) : null;
+    try {
+      const selected = await findPackage(sdk, this.packageIdentifier, this.offeringIdentifier);
+      return selected ? toPackage(selected) : null;
+    } catch (error) {
+      this.report(error, 'getOneTimePackage');
+      throw error;
+    }
   }
 
   async purchasePackage(packageId: string): Promise<PurchaseResult> {
@@ -124,12 +167,22 @@ export class RevenueCatPurchases implements Purchases {
     if (!sdk) {
       throw new PurchasesUnavailableError();
     }
-    const selected = await findPackage(sdk, packageId, this.offeringIdentifier);
+    let selected: PurchasesPackage | null;
+    try {
+      selected = await findPackage(sdk, packageId, this.offeringIdentifier);
+    } catch (error) {
+      this.report(error, 'purchasePackage', { package_id: packageId, step: 'findPackage' });
+      throw new PurchaseFailedError(error);
+    }
     if (!selected) {
-      throw new PurchaseFailedError(new Error(`Unknown package ${packageId}`));
+      const error = new Error(`Unknown package ${packageId}`);
+      this.report(error, 'purchasePackage', { package_id: packageId, step: 'findPackage' });
+      throw new PurchaseFailedError(error);
     }
     if (isSubscriptionPackage(selected)) {
-      throw new PurchaseFailedError(new Error(`Package ${packageId} is a subscription`));
+      const error = new Error(`Package ${packageId} is a subscription`);
+      this.report(error, 'purchasePackage', { package_id: packageId, step: 'findPackage' });
+      throw new PurchaseFailedError(error);
     }
     try {
       const { customerInfo } = await sdk.purchasePackage(selected);
@@ -138,6 +191,11 @@ export class RevenueCatPurchases implements Purchases {
       if (isUserCancelled(error)) {
         return { success: false, customerInfo: null, userCancelled: true };
       }
+      this.report(error, 'purchasePackage', {
+        package_id: packageId,
+        product_id: selected.product.identifier,
+        step: 'purchase',
+      });
       throw new PurchaseFailedError(error);
     }
   }
@@ -156,6 +214,7 @@ export class RevenueCatPurchases implements Purchases {
       if (isUserCancelled(error)) {
         return { success: false, customerInfo: null, userCancelled: true };
       }
+      this.report(error, 'restorePurchases');
       throw new PurchaseFailedError(error);
     }
   }
@@ -169,7 +228,12 @@ export class RevenueCatPurchases implements Purchases {
     if (!sdk) {
       return null;
     }
-    return toCustomerInfo(await sdk.getCustomerInfo());
+    try {
+      return toCustomerInfo(await sdk.getCustomerInfo());
+    } catch (error) {
+      this.report(error, 'getCustomerInfo');
+      throw error;
+    }
   }
 
   async logOut(): Promise<void> {
@@ -178,13 +242,35 @@ export class RevenueCatPurchases implements Purchases {
     }
     try {
       await this.configure();
+    } catch {
+      return; // Already reported by configure().
+    }
+    try {
       const sdk = loadPurchases();
       if (!sdk || (await sdk.isAnonymous())) {
         return;
       }
       await sdk.logOut();
-    } catch {
+    } catch (error) {
       // Signing out of the app still succeeds if RevenueCat rejects logOut.
+      this.report(error, 'logOut');
+    }
+  }
+
+  /** Forwards a failure to `onError`. Reporting must never break a purchase flow. */
+  private report(error: unknown, operation: string, extra: Record<string, unknown> = {}): void {
+    if (__DEV__) {
+      console.warn(`[RevenueCatPurchases] ${operation} failed`, error);
+    }
+    try {
+      this.onError?.(error, {
+        operation,
+        ...this.getDiagnostics(),
+        ...describePurchasesError(error),
+        ...extra,
+      });
+    } catch {
+      // Ignore reporter failures.
     }
   }
 
