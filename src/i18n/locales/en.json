@@ -158,6 +158,7 @@
     "createFailed": "Couldn't create the event. Try again.",
     "createMissingName": "Add an event name to continue.",
     "payFailed": "The payment didn't go through. Try again.",
+    "payUnavailable": "Payments aren't available right now. Try again later.",
     "created": "Event created",
     "uploadCover": "Upload a cover",
     "uploadImage": "UPLOAD IMAGE",

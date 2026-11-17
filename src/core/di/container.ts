@@ -1,3 +1,4 @@
+import analytics from '@/src/core/analytics';
 import {
   apiBaseUrl,
   revenueCatAndroidKey,
@@ -6,15 +7,18 @@ import {
   revenueCatPackage,
   revenueCatTestKey,
   revenueCatUseTestStore,
+  sentryDsn,
+  sentryEnvironment,
 } from '@/src/core/config/appEnvironment';
 import { FetchHttpClient } from '@/src/core/http/FetchHttpClient';
 import { getAuthAccessToken } from '@/src/core/http/authSession';
-import { RevenueCatPurchases, type Purchases } from '@/src/core/purchases';
+import { RevenueCatPurchases, type Purchases } from '@/src/packages/purchases/src';
 import { AuthRepository } from '@/src/features/auth/data/repositories/AuthRepository';
-import { ClipRepository } from '@/src/features/clip/data/repositories/ClipRepository';
 import { getPersistedAccessToken } from '@/src/features/auth/data/sessionStorage';
+import { ClipRepository } from '@/src/features/clip/data/repositories/ClipRepository';
 import { EventRepository } from '@/src/features/events/data/repositories/EventRepository';
 import { NotificationRepository } from '@/src/features/notifications/data/repositories/NotificationRepository';
+import { SentryErrorReporter, type ErrorReporter } from '@/src/packages/sentry';
 
 /**
  * Email OTP + JWT + logout and authenticated event endpoints use the API selected at build time.
@@ -37,6 +41,11 @@ const authHttp = new FetchHttpClient(apiBaseUrl, { getAccessToken: authAccessTok
 
 const eventsApi = new FetchHttpClient(apiBaseUrl, { getAccessToken: authAccessTokenForRequests });
 
+export const errorReporter: ErrorReporter = new SentryErrorReporter({
+  dsn: sentryDsn,
+  environment: sentryEnvironment,
+});
+
 export const authRepository = new AuthRepository(authHttp);
 export const clipRepository = new ClipRepository(authHttp);
 export const eventRepository = new EventRepository(eventsApi);
@@ -47,4 +56,12 @@ export const purchases: Purchases = new RevenueCatPurchases({
   testApiKey: revenueCatUseTestStore ? revenueCatTestKey : undefined,
   offeringIdentifier: revenueCatOffering,
   packageIdentifier: revenueCatPackage,
+  onError: (error, context) => {
+    errorReporter.captureException(error, { ...context, area: 'purchases' });
+    void analytics.trackEvent(analytics.events.purchases_error, {
+      what: 'purchases_error',
+      why: String(context.operation ?? 'unknown'),
+      ...context,
+    });
+  },
 });

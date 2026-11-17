@@ -50,6 +50,11 @@ export const ANALYTICS_EVENTS = {
   create_event_purchase_succeeded: 'create_event_purchase_succeeded',
   create_event_purchase_cancelled: 'create_event_purchase_cancelled',
   create_event_purchase_failed: 'create_event_purchase_failed',
+  create_event_prices_unavailable: 'create_event_prices_unavailable',
+  /** Any RevenueCat/store failure reported by the purchases adapter. */
+  purchases_error: 'purchases_error',
+  /** Once per app launch: purchases setup snapshot (keys present, native module, offering). */
+  purchases_status: 'purchases_status',
   open_create_challenge_sheet: 'open_create_challenge_sheet',
 
   // QR & Join

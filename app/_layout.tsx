@@ -1,4 +1,5 @@
 import { AnalyticsRouteObserver } from '@/src/core/analytics/AnalyticsRouteObserver';
+import { errorReporter } from '@/src/core/di/container';
 import { queryClient } from '@/src/core/query/queryClient';
 import { AppsFlyerSync } from '@/src/features/appsflyer/presentation/AppsFlyerSync';
 import { DeviceIdOnLaunchSync } from '@/src/features/appsflyer/presentation/DeviceIdOnLaunchSync';
@@ -38,6 +39,7 @@ const navigationTheme = {
   },
 };
 
+errorReporter.init();
 SplashScreen.preventAutoHideAsync();
 Appearance.setColorScheme('dark');
 
@@ -52,7 +54,7 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function RootLayout() {
+function RootLayout() {
   const [loaded] = useFonts({
     'PlusJakartaSans-Regular': require('../assets/fonts/PlusJakartaSans-Regular.ttf'),
     'PlusJakartaSans-Medium': require('../assets/fonts/PlusJakartaSans-Medium.ttf'),
@@ -159,3 +161,5 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+export default errorReporter.wrap(RootLayout);

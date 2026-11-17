@@ -158,6 +158,7 @@
     "createFailed": "No se pudo crear el evento. Inténtalo de nuevo.",
     "createMissingName": "Agrega un nombre para el evento.",
     "payFailed": "El pago no se completó. Inténtalo de nuevo.",
+    "payUnavailable": "Los pagos no están disponibles en este momento. Inténtalo más tarde.",
     "created": "Evento creado",
     "uploadCover": "Sube una portada",
     "uploadImage": "SUBIR IMAGEN",

@@ -22,6 +22,9 @@ import React, {
   useState,
 } from 'react';
 
+/** `purchases_status` is sent once per app launch, not on every session change. */
+let purchasesStatusTracked = false;
+
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 type AuthContextValue = {
@@ -153,8 +156,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!isReady) {
       return;
     }
-    void purchases.configure(session?.user.id).catch(() => undefined);
-    console.log('AuthProvider: purchases configured', session?.user.id);
+    void purchases
+      .configure(session?.user.id)
+      .then(
+        () => true,
+        () => false,
+      )
+      .then((configured) => {
+        if (purchasesStatusTracked) {
+          return;
+        }
+        purchasesStatusTracked = true;
+        void analytics.trackEvent(analytics.events.purchases_status, {
+          what: 'purchases_status',
+          why: 'app_start',
+          purchases_configured: configured,
+          ...purchases.getDiagnostics(),
+        });
+      });
   }, [isReady, session?.user.id]);
 
   const clearLocalSession = useCallback(async () => {

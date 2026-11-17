@@ -1,5 +1,5 @@
 import analytics from '@/src/core/analytics';
-import { eventRepository } from '@/src/core/di/container';
+import { errorReporter, eventRepository, purchases } from '@/src/core/di/container';
 import { isApiRequestError } from '@/src/core/http/ApiRequestError';
 import { queryClient } from '@/src/core/query/queryClient';
 import { useAuth } from '@/src/features/auth/presentation/context/AuthContext';
@@ -21,6 +21,7 @@ import {
   isCreateEventPurchaseAvailable,
   purchaseCreateEventPass,
 } from '@/src/features/create-event/data/createEventPurchase';
+import { describePurchasesError } from '@/src/packages/purchases/src';
 import { useTranslation } from '@/src/i18n';
 import { useCoordinator } from '@/src/navigation/useCoordinator';
 import { showUserToast } from '@/src/ui';
@@ -50,13 +51,32 @@ export function useCreateEventGuestsScreen() {
     try {
       const next = await getCreateEventProductPrices();
       setProductPrices(next);
-      setPricesError(purchaseAvailable && Object.keys(next).length === 0);
+      const empty = Object.keys(next).length === 0;
+      setPricesError(purchaseAvailable && empty);
+      if (empty) {
+        // `sdk_unavailable` = build has no RevenueCat key / native module;
+        // `no_prices` = SDK ran but the store returned no priced products.
+        void analytics.trackEvent(analytics.events.create_event_prices_unavailable, {
+          what: 'create_event_prices_unavailable',
+          why: 'load_prices',
+          reason: purchaseAvailable ? 'no_prices' : 'sdk_unavailable',
+          ...purchases.getDiagnostics(),
+        });
+      }
     } catch (error) {
       if (__DEV__) {
         console.warn('[createEvent] loadPrices failed', error);
       }
       setProductPrices({});
       setPricesError(purchaseAvailable);
+      errorReporter.captureException(error, { area: 'purchases', operation: 'loadPrices' });
+      void analytics.trackEvent(analytics.events.create_event_prices_unavailable, {
+        what: 'create_event_prices_unavailable',
+        why: 'load_prices',
+        reason: 'error',
+        ...purchases.getDiagnostics(),
+        ...describePurchasesError(error),
+      });
     } finally {
       setPricesLoading(false);
     }
@@ -128,14 +148,24 @@ export function useCreateEventGuestsScreen() {
 
   const purchaseAndCreate = async () => {
     if (!purchaseAvailable) {
+      // Never create a paid event without a completed store purchase.
       void analytics.trackEvent(analytics.events.create_event_purchase_unavailable, {
         what: 'create_event_purchase_unavailable',
         why: 'user_create_event',
+        plan: plan.key,
+        ...purchases.getDiagnostics(),
       });
-      await createEvent();
+      showUserToast(t('createEvent.payUnavailable'));
       return;
     }
     if (!plan.productId || !planPrice) {
+      void analytics.trackEvent(analytics.events.create_event_purchase_failed, {
+        what: 'create_event_purchase_failed',
+        why: 'user_create_event',
+        result: plan.productId ? 'no_price' : 'no_product_id',
+        plan: plan.key,
+        ...purchases.getDiagnostics(),
+      });
       showUserToast(t('createEvent.payFailed'));
       return;
     }
@@ -160,6 +190,8 @@ export function useCreateEventGuestsScreen() {
         what: 'create_event_purchase_failed',
         why: 'user_create_event',
         result,
+        plan: plan.key,
+        ...purchases.getDiagnostics(),
       });
       showUserToast(t('createEvent.payFailed'));
       return;

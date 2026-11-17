@@ -1,6 +1,6 @@
-import { purchases } from '@/src/core/di/container';
-import type { PurchasePackageSummary } from '@/src/core/purchases';
-import { PurchasesUnavailableError } from '@/src/core/purchases';
+import { errorReporter, purchases } from '@/src/core/di/container';
+import type { PurchasePackageSummary } from '@/src/packages/purchases/src';
+import { PurchasesUnavailableError } from '@/src/packages/purchases/src';
 
 /**
  * One-time guest pass. Consumable — each paid create buys again.
@@ -37,7 +37,17 @@ async function listOneTimePackages(): Promise<PurchasePackageSummary[]> {
       })),
     );
   }
-  return packages.filter(isPricedOneTime);
+  const priced = packages.filter(isPricedOneTime);
+  if (priced.length === 0) {
+    // Release builds swallow this silently; surface it so TestFlight/prod issues are visible.
+    errorReporter.captureMessage('RevenueCat returned no priced one-time packages', 'warning', {
+      offerings: offerings.map((offering) => ({
+        id: offering.identifier,
+        packages: offering.packages.map((pkg) => `${pkg.productId}=${pkg.priceString || '∅'}`),
+      })),
+    });
+  }
+  return priced;
 }
 
 function packageMatchesProduct(pkg: PurchasePackageSummary, productId: string): boolean {
