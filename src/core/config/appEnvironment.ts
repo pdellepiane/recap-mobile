@@ -70,19 +70,24 @@ export const useAlbumPeopleFixtures = ['1', 'true', 'yes'].includes(
   process.env.EXPO_PUBLIC_ALBUM_PEOPLE_FIXTURES?.trim().toLowerCase() ?? '',
 );
 
-function optionalEnv(name: string): string | undefined {
-  const trimmed = process.env[name]?.trim();
+/**
+ * Trims an env value. Always pass `process.env.EXPO_PUBLIC_X` written out in full:
+ * Expo only inlines static `process.env.EXPO_PUBLIC_*` reads into the bundle, so a
+ * dynamic `process.env[name]` is `undefined` in release builds (TestFlight / store).
+ */
+function optionalEnv(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
   return trimmed ? trimmed : undefined;
 }
 
 /** RevenueCat public SDK keys — safe in the client bundle. Empty keeps IAP inert. */
-export const revenueCatIosKey = optionalEnv('EXPO_PUBLIC_REVENUECAT_IOS_KEY');
-export const revenueCatAndroidKey = optionalEnv('EXPO_PUBLIC_REVENUECAT_ANDROID_KEY');
+export const revenueCatIosKey = optionalEnv(process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY);
+export const revenueCatAndroidKey = optionalEnv(process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY);
 /**
  * Test Store key (`test_…`). Only used when `EXPO_PUBLIC_REVENUECAT_USE_TEST_STORE=1`
  * in `__DEV__`. Otherwise use `appl_` / `goog_` against real App Store / Play.
  */
-export const revenueCatTestKey = optionalEnv('EXPO_PUBLIC_REVENUECAT_TEST_KEY');
+export const revenueCatTestKey = optionalEnv(process.env.EXPO_PUBLIC_REVENUECAT_TEST_KEY);
 /** When `1` in `__DEV__`, configure RevenueCat with the Test Store key. */
 export const revenueCatUseTestStore =
   __DEV__ &&
@@ -91,6 +96,11 @@ export const revenueCatUseTestStore =
     process.env.EXPO_PUBLIC_REVENUECAT_USE_TEST_STORE?.trim().toLowerCase() ?? '',
   );
 /** Offering that holds the one-time packages (e.g. `event_passes`). Empty uses Current. */
-export const revenueCatOffering = optionalEnv('EXPO_PUBLIC_REVENUECAT_OFFERING');
+export const revenueCatOffering = optionalEnv(process.env.EXPO_PUBLIC_REVENUECAT_OFFERING);
 /** Optional package id inside the offering. Empty picks the first one-time package. */
-export const revenueCatPackage = optionalEnv('EXPO_PUBLIC_REVENUECAT_PACKAGE');
+export const revenueCatPackage = optionalEnv(process.env.EXPO_PUBLIC_REVENUECAT_PACKAGE);
+
+/** Sentry public DSN — safe in the client bundle. Empty keeps error reporting off (always off in __DEV__). */
+export const sentryDsn = optionalEnv(process.env.EXPO_PUBLIC_SENTRY_DSN);
+export const sentryEnvironment =
+  optionalEnv(process.env.EXPO_PUBLIC_SENTRY_ENVIRONMENT) ?? (__DEV__ ? 'development' : 'production');

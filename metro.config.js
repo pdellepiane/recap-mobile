@@ -1,8 +1,9 @@
-const { getDefaultConfig } = require('expo/metro-config');
+// Sentry wrapper = Expo default config + debug IDs for source maps.
+const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const config = getDefaultConfig(__dirname);
+const config = getSentryExpoConfig(__dirname);
 
 /**
  * Resolve uuid to its CommonJS build. uuid@9's package exports send Metro to
