@@ -4,11 +4,11 @@
  * store SKUs already registered (`recap_event_50` … `recap_event_400`), not
  * the unused `recap_plan_*` names from that reference.
  */
-export const CREATE_EVENT_FREE_GUEST_LIMIT = 20;
+export const CREATE_EVENT_FREE_GUEST_LIMIT = 5;
 export const CREATE_EVENT_GUEST_MAX = 400;
 /** First guest count that selects Plus (Recap + face search included). */
 export const CREATE_EVENT_RECAP_INCLUDED_GUESTS = 101;
-/** Slider stops: free (5–20) + RevenueCat `recap_event_50` … `recap_event_400`. */
+/** Slider stops: free (5) + RevenueCat `recap_event_50` … `recap_event_400`. */
 export const CREATE_EVENT_GUEST_STEPS = [5, 50, 100, 200, 400] as const;
 
 export type CreateEventPlanKey = 'free' | 'basic' | 'standard' | 'plus' | 'premium';
